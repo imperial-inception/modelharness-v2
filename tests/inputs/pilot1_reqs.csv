@@ -1,0 +1,3 @@
+req_id,parent_req_id,text,dal,verification_method,owner
+SYS-ALERT-001,,The Avionics Alert System shall notify the flight crew of critical sensor failures within certified latency limits.,DAL-A,Test,Systems_Engineering
+REQ-FMC-001,SYS-ALERT-001,"When the FMC detects a sensor failure, the FMC shall transmit a Failure Alert to the CAS within 200 ms.",DAL-A,Test,FMC_Team

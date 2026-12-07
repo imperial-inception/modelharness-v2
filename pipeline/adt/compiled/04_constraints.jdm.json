@@ -1,0 +1,218 @@
+{
+  "contentType": "application/vnd.gorules.decision",
+  "edges": [
+    {
+      "id": "edge_in_dt_constraints",
+      "sourceId": "input_node",
+      "targetId": "dt_constraints"
+    },
+    {
+      "id": "edge_out_dt_constraints",
+      "sourceId": "dt_constraints",
+      "targetId": "output_node"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "input_node",
+      "name": "Request",
+      "type": "inputNode"
+    },
+    {
+      "content": {
+        "hitPolicy": "first",
+        "inputs": [
+          {
+            "field": "claim_kind",
+            "id": "in_kind",
+            "name": "ClaimKind"
+          },
+          {
+            "field": "metric_or_method",
+            "id": "in_sub",
+            "name": "MetricOrMethod"
+          },
+          {
+            "field": "dal",
+            "id": "in_dal",
+            "name": "DAL"
+          }
+        ],
+        "outputs": [
+          {
+            "field": "rule_id",
+            "id": "out_rule_id",
+            "name": "RuleId"
+          },
+          {
+            "field": "sysml_construct",
+            "id": "out_construct",
+            "name": "SysMLConstruct"
+          },
+          {
+            "field": "target_package",
+            "id": "out_package",
+            "name": "TargetPackage"
+          },
+          {
+            "field": "conjugation_policy",
+            "id": "out_conj",
+            "name": "ConjugationPolicy"
+          },
+          {
+            "field": "redundancy_policy",
+            "id": "out_redund",
+            "name": "RedundancyPolicy"
+          },
+          {
+            "field": "validation_tags",
+            "id": "out_tags",
+            "name": "ValidationTags"
+          }
+        ],
+        "rules": [
+          {
+            "_id": "ADT-CON-001",
+            "in_dal": "\"DAL-A\", \"DAL-B\"",
+            "in_kind": "\"constraint\"",
+            "in_sub": "\"latency\"",
+            "out_conj": "\"none\"",
+            "out_construct": "\"assert_latency_budget_constraint\"",
+            "out_package": "\"Physical\"",
+            "out_redund": "\"none\"",
+            "out_rule_id": "\"ADT-CON-001\"",
+            "out_tags": "\"MH-07,MH-10\""
+          },
+          {
+            "_id": "ADT-CON-002",
+            "in_dal": "\"DAL-C\", \"DAL-D\", \"DAL-E\", \"QM\"",
+            "in_kind": "\"constraint\"",
+            "in_sub": "\"latency\"",
+            "out_conj": "\"none\"",
+            "out_construct": "\"assert_latency_budget_constraint\"",
+            "out_package": "\"Physical\"",
+            "out_redund": "\"none\"",
+            "out_rule_id": "\"ADT-CON-002\"",
+            "out_tags": "\"MH-07,MH-10\""
+          },
+          {
+            "_id": "ADT-CON-003",
+            "in_dal": "\"DAL-A\", \"DAL-B\", \"DAL-C\", \"DAL-D\", \"DAL-E\", \"QM\"",
+            "in_kind": "\"constraint\"",
+            "in_sub": "\"mass\"",
+            "out_conj": "\"none\"",
+            "out_construct": "\"assert_mass_budget_constraint\"",
+            "out_package": "\"Physical\"",
+            "out_redund": "\"none\"",
+            "out_rule_id": "\"ADT-CON-003\"",
+            "out_tags": "\"MH-07,MH-10\""
+          },
+          {
+            "_id": "ADT-CON-004",
+            "in_dal": "\"DAL-A\", \"DAL-B\", \"DAL-C\", \"DAL-D\", \"DAL-E\", \"QM\"",
+            "in_kind": "\"constraint\"",
+            "in_sub": "\"power\"",
+            "out_conj": "\"none\"",
+            "out_construct": "\"assert_power_budget_constraint\"",
+            "out_package": "\"Physical\"",
+            "out_redund": "\"none\"",
+            "out_rule_id": "\"ADT-CON-004\"",
+            "out_tags": "\"MH-07,MH-10\""
+          },
+          {
+            "_id": "ADT-VER-001",
+            "in_dal": "\"DAL-A\", \"DAL-B\", \"DAL-C\", \"DAL-D\", \"DAL-E\", \"QM\"",
+            "in_kind": "\"verification\"",
+            "in_sub": "\"Test\"",
+            "out_conj": "\"none\"",
+            "out_construct": "\"verification_case_test\"",
+            "out_package": "\"Verification\"",
+            "out_redund": "\"none\"",
+            "out_rule_id": "\"ADT-VER-001\"",
+            "out_tags": "\"MH-06,MH-12\""
+          },
+          {
+            "_id": "ADT-VER-002",
+            "in_dal": "\"DAL-A\", \"DAL-B\", \"DAL-C\", \"DAL-D\", \"DAL-E\", \"QM\"",
+            "in_kind": "\"verification\"",
+            "in_sub": "\"Analysis\"",
+            "out_conj": "\"none\"",
+            "out_construct": "\"verification_case_analysis\"",
+            "out_package": "\"Verification\"",
+            "out_redund": "\"none\"",
+            "out_rule_id": "\"ADT-VER-002\"",
+            "out_tags": "\"MH-06,MH-12\""
+          },
+          {
+            "_id": "ADT-VER-003",
+            "in_dal": "\"DAL-A\", \"DAL-B\", \"DAL-C\", \"DAL-D\", \"DAL-E\", \"QM\"",
+            "in_kind": "\"verification\"",
+            "in_sub": "\"Inspection\"",
+            "out_conj": "\"none\"",
+            "out_construct": "\"verification_case_inspection\"",
+            "out_package": "\"Verification\"",
+            "out_redund": "\"none\"",
+            "out_rule_id": "\"ADT-VER-003\"",
+            "out_tags": "\"MH-06,MH-12\""
+          },
+          {
+            "_id": "ADT-VER-004",
+            "in_dal": "\"DAL-A\", \"DAL-B\", \"DAL-C\", \"DAL-D\", \"DAL-E\", \"QM\"",
+            "in_kind": "\"verification\"",
+            "in_sub": "\"Demonstration\"",
+            "out_conj": "\"none\"",
+            "out_construct": "\"verification_case_demonstration\"",
+            "out_package": "\"Verification\"",
+            "out_redund": "\"none\"",
+            "out_rule_id": "\"ADT-VER-004\"",
+            "out_tags": "\"MH-06,MH-12\""
+          },
+          {
+            "_id": "ADT-REQ-001",
+            "in_dal": "\"DAL-A\", \"DAL-B\", \"DAL-C\", \"DAL-D\", \"DAL-E\", \"QM\"",
+            "in_kind": "\"requirement\"",
+            "in_sub": "\"top_level\"",
+            "out_conj": "\"none\"",
+            "out_construct": "\"requirement_top_level_with_provenance\"",
+            "out_package": "\"Requirements\"",
+            "out_redund": "\"none\"",
+            "out_rule_id": "\"ADT-REQ-001\"",
+            "out_tags": "\"MH-05,MH-11,MH-12\""
+          },
+          {
+            "_id": "ADT-REQ-002",
+            "in_dal": "\"DAL-A\", \"DAL-B\", \"DAL-C\", \"DAL-D\", \"DAL-E\", \"QM\"",
+            "in_kind": "\"requirement\"",
+            "in_sub": "\"derived\"",
+            "out_conj": "\"none\"",
+            "out_construct": "\"requirement_derived_with_derivation_and_provenance\"",
+            "out_package": "\"Requirements\"",
+            "out_redund": "\"none\"",
+            "out_rule_id": "\"ADT-REQ-002\"",
+            "out_tags": "\"MH-05,MH-11,MH-12\""
+          },
+          {
+            "_id": "ADT-SAT-001",
+            "in_dal": "\"DAL-A\", \"DAL-B\", \"DAL-C\", \"DAL-D\", \"DAL-E\", \"QM\"",
+            "in_kind": "\"satisfy\"",
+            "in_sub": "\"direct\"",
+            "out_conj": "\"none\"",
+            "out_construct": "\"satisfy_requirement_by_part\"",
+            "out_package": "\"Physical\"",
+            "out_redund": "\"none\"",
+            "out_rule_id": "\"ADT-SAT-001\"",
+            "out_tags": "\"MH-05\""
+          }
+        ]
+      },
+      "id": "dt_constraints",
+      "name": "ConstraintAndTraceabilityADT",
+      "type": "decisionTableNode"
+    },
+    {
+      "id": "output_node",
+      "name": "Response",
+      "type": "outputNode"
+    }
+  ]
+}

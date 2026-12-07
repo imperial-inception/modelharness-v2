@@ -1,0 +1,221 @@
+{
+  "contentType": "application/vnd.gorules.decision",
+  "edges": [
+    {
+      "id": "edge_in_dt_behaviors",
+      "sourceId": "input_node",
+      "targetId": "dt_behaviors"
+    },
+    {
+      "id": "edge_out_dt_behaviors",
+      "sourceId": "dt_behaviors",
+      "targetId": "output_node"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "input_node",
+      "name": "Request",
+      "type": "inputNode"
+    },
+    {
+      "content": {
+        "hitPolicy": "first",
+        "inputs": [
+          {
+            "field": "behavior_kind",
+            "id": "in_kind",
+            "name": "BehaviorKind"
+          },
+          {
+            "field": "has_trigger",
+            "id": "in_trigger",
+            "name": "HasTrigger"
+          },
+          {
+            "field": "has_states",
+            "id": "in_states",
+            "name": "HasSubstates"
+          },
+          {
+            "field": "has_allocation_target",
+            "id": "in_alloc",
+            "name": "HasAllocationTarget"
+          }
+        ],
+        "outputs": [
+          {
+            "field": "rule_id",
+            "id": "out_rule_id",
+            "name": "RuleId"
+          },
+          {
+            "field": "sysml_construct",
+            "id": "out_construct",
+            "name": "SysMLConstruct"
+          },
+          {
+            "field": "target_package",
+            "id": "out_package",
+            "name": "TargetPackage"
+          },
+          {
+            "field": "conjugation_policy",
+            "id": "out_conj",
+            "name": "ConjugationPolicy"
+          },
+          {
+            "field": "redundancy_policy",
+            "id": "out_redund",
+            "name": "RedundancyPolicy"
+          },
+          {
+            "field": "validation_tags",
+            "id": "out_tags",
+            "name": "ValidationTags"
+          }
+        ],
+        "rules": [
+          {
+            "_id": "ADT-BEH-001",
+            "in_alloc": "true",
+            "in_kind": "\"state\"",
+            "in_states": "true",
+            "in_trigger": "true",
+            "out_conj": "\"none\"",
+            "out_construct": "\"state_def_exhibit_and_allocate\"",
+            "out_package": "\"Logical\"",
+            "out_redund": "\"none\"",
+            "out_rule_id": "\"ADT-BEH-001\"",
+            "out_tags": "\"MH-02,MH-05\""
+          },
+          {
+            "_id": "ADT-BEH-002",
+            "in_alloc": "true",
+            "in_kind": "\"state\"",
+            "in_states": "true",
+            "in_trigger": "false",
+            "out_conj": "\"none\"",
+            "out_construct": "\"state_def_exhibit_and_allocate\"",
+            "out_package": "\"Logical\"",
+            "out_redund": "\"none\"",
+            "out_rule_id": "\"ADT-BEH-002\"",
+            "out_tags": "\"MH-02,MH-05\""
+          },
+          {
+            "_id": "ADT-BEH-003",
+            "in_alloc": "true",
+            "in_kind": "\"state\"",
+            "in_states": "false",
+            "in_trigger": "true",
+            "out_conj": "\"none\"",
+            "out_construct": "\"state_def_single_and_allocate\"",
+            "out_package": "\"Logical\"",
+            "out_redund": "\"none\"",
+            "out_rule_id": "\"ADT-BEH-003\"",
+            "out_tags": "\"MH-02\""
+          },
+          {
+            "_id": "ADT-BEH-004",
+            "in_alloc": "true",
+            "in_kind": "\"state\"",
+            "in_states": "false",
+            "in_trigger": "false",
+            "out_conj": "\"none\"",
+            "out_construct": "\"state_def_single_and_allocate\"",
+            "out_package": "\"Logical\"",
+            "out_redund": "\"none\"",
+            "out_rule_id": "\"ADT-BEH-004\"",
+            "out_tags": "\"MH-02\""
+          },
+          {
+            "_id": "ADT-BEH-005",
+            "in_alloc": "true",
+            "in_kind": "\"action\"",
+            "in_states": "false",
+            "in_trigger": "true",
+            "out_conj": "\"none\"",
+            "out_construct": "\"triggered_action_perform_and_allocate\"",
+            "out_package": "\"Logical\"",
+            "out_redund": "\"none\"",
+            "out_rule_id": "\"ADT-BEH-005\"",
+            "out_tags": "\"MH-02,MH-05\""
+          },
+          {
+            "_id": "ADT-BEH-006",
+            "in_alloc": "true",
+            "in_kind": "\"action\"",
+            "in_states": "false",
+            "in_trigger": "false",
+            "out_conj": "\"none\"",
+            "out_construct": "\"action_perform_and_allocate\"",
+            "out_package": "\"Logical\"",
+            "out_redund": "\"none\"",
+            "out_rule_id": "\"ADT-BEH-006\"",
+            "out_tags": "\"MH-02\""
+          },
+          {
+            "_id": "ADT-BEH-007",
+            "in_alloc": "false",
+            "in_kind": "\"state\"",
+            "in_states": "true",
+            "in_trigger": "true",
+            "out_conj": "\"none\"",
+            "out_construct": "\"state_def_exhibit_unallocated\"",
+            "out_package": "\"Logical\"",
+            "out_redund": "\"none\"",
+            "out_rule_id": "\"ADT-BEH-007\"",
+            "out_tags": "\"MH-02\""
+          },
+          {
+            "_id": "ADT-BEH-008",
+            "in_alloc": "false",
+            "in_kind": "\"state\"",
+            "in_states": "true",
+            "in_trigger": "false",
+            "out_conj": "\"none\"",
+            "out_construct": "\"state_def_exhibit_unallocated\"",
+            "out_package": "\"Logical\"",
+            "out_redund": "\"none\"",
+            "out_rule_id": "\"ADT-BEH-008\"",
+            "out_tags": "\"MH-02\""
+          },
+          {
+            "_id": "ADT-BEH-009",
+            "in_alloc": "false",
+            "in_kind": "\"action\"",
+            "in_states": "false",
+            "in_trigger": "true",
+            "out_conj": "\"none\"",
+            "out_construct": "\"triggered_action_perform_unallocated\"",
+            "out_package": "\"Logical\"",
+            "out_redund": "\"none\"",
+            "out_rule_id": "\"ADT-BEH-009\"",
+            "out_tags": "\"MH-02\""
+          },
+          {
+            "_id": "ADT-BEH-010",
+            "in_alloc": "false",
+            "in_kind": "\"action\"",
+            "in_states": "false",
+            "in_trigger": "false",
+            "out_conj": "\"none\"",
+            "out_construct": "\"action_perform_unallocated\"",
+            "out_package": "\"Logical\"",
+            "out_redund": "\"none\"",
+            "out_rule_id": "\"ADT-BEH-010\"",
+            "out_tags": "\"MH-02\""
+          }
+        ]
+      },
+      "id": "dt_behaviors",
+      "name": "BehaviorAllocationADT",
+      "type": "decisionTableNode"
+    },
+    {
+      "id": "output_node",
+      "name": "Response",
+      "type": "outputNode"
+    }
+  ]
+}

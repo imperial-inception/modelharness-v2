@@ -1,0 +1,8 @@
+req_id,parent_req_id,text,dal,verification_method,owner
+SYS-IMA-001,,The ARINC 664 IMA Platform shall acquire external air data and distribute flight-critical and maintenance data deterministically across the avionics network.,DAL-A,Analysis,IMA_Architecture
+REQ-IMA-001,SYS-IMA-001,The CCR shall house the GPM and execute hosted air data monitoring and fault evaluation functions.,DAL-A,Inspection,CCR_Team
+REQ-IMA-002,SYS-IMA-001,"When the external AirDataSensor outputs an AirDataSample, the RDC shall acquire the AirDataSample through the IMA Platform boundary port within 20 ms.",DAL-A,Test,RDC_Team
+REQ-IMA-003,SYS-IMA-001,The RDC shall transmit AirDataFrame to the GPM over dual-redundant ARINC 664 ChannelA via ACS_A and ChannelB via ACS_B with no shared switch.,DAL-A,Test,Network_Team
+REQ-IMA-004,SYS-IMA-001,The end-to-end air data transport latency from RDC through ACS_A to GPM shall not exceed 100 ms.,DAL-A,Analysis,Network_Team
+REQ-IMA-005,SYS-IMA-001,"When the GPM detects an AirDataFault state, the GPM shall transmit a FlightAlert to the CAS over dual-redundant ARINC 664 ChannelA via ACS_A and ChannelB via ACS_B within 150 ms.",DAL-A,Test,GPM_Team
+REQ-IMA-006,SYS-IMA-001,The GPM shall transmit non-critical MaintenanceLog records to the MaintenanceTerminal over a single ARINC 664 ChannelA link via ACS_A.,DAL-D,Demonstration,Maintenance_Team

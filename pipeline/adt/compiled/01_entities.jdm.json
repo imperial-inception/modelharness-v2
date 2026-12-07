@@ -1,0 +1,230 @@
+{
+  "contentType": "application/vnd.gorules.decision",
+  "edges": [
+    {
+      "id": "edge_in_dt_entities",
+      "sourceId": "input_node",
+      "targetId": "dt_entities"
+    },
+    {
+      "id": "edge_out_dt_entities",
+      "sourceId": "dt_entities",
+      "targetId": "output_node"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "input_node",
+      "name": "Request",
+      "type": "inputNode"
+    },
+    {
+      "content": {
+        "hitPolicy": "first",
+        "inputs": [
+          {
+            "field": "role",
+            "id": "in_role",
+            "name": "BoundaryRole"
+          },
+          {
+            "field": "library_type",
+            "id": "in_lib",
+            "name": "LibraryType"
+          },
+          {
+            "field": "has_parent",
+            "id": "in_hosted",
+            "name": "HasParentContainer"
+          }
+        ],
+        "outputs": [
+          {
+            "field": "rule_id",
+            "id": "out_rule_id",
+            "name": "RuleId"
+          },
+          {
+            "field": "sysml_construct",
+            "id": "out_construct",
+            "name": "SysMLConstruct"
+          },
+          {
+            "field": "target_package",
+            "id": "out_package",
+            "name": "TargetPackage"
+          },
+          {
+            "field": "conjugation_policy",
+            "id": "out_conj",
+            "name": "ConjugationPolicy"
+          },
+          {
+            "field": "redundancy_policy",
+            "id": "out_redund",
+            "name": "RedundancyPolicy"
+          },
+          {
+            "field": "validation_tags",
+            "id": "out_tags",
+            "name": "ValidationTags"
+          }
+        ],
+        "rules": [
+          {
+            "_id": "ADT-ENT-001",
+            "in_hosted": "false",
+            "in_lib": "\"SystemOfInterest\"",
+            "in_role": "\"soi\"",
+            "out_conj": "\"boundary_receiver_conjugated\"",
+            "out_construct": "\"part_def_soi\"",
+            "out_package": "\"Physical\"",
+            "out_redund": "\"none\"",
+            "out_rule_id": "\"ADT-ENT-001\"",
+            "out_tags": "\"MH-08,MH-11\""
+          },
+          {
+            "_id": "ADT-ENT-002",
+            "in_hosted": "false",
+            "in_lib": "\"ExternalActor\"",
+            "in_role": "\"external\"",
+            "out_conj": "\"sender_base\"",
+            "out_construct": "\"part_def_external_actor\"",
+            "out_package": "\"Physical\"",
+            "out_redund": "\"none\"",
+            "out_rule_id": "\"ADT-ENT-002\"",
+            "out_tags": "\"MH-08\""
+          },
+          {
+            "_id": "ADT-ENT-003",
+            "in_hosted": "false",
+            "in_lib": "\"CCR\"",
+            "in_role": "\"internal\"",
+            "out_conj": "\"port_direction_enforced\"",
+            "out_construct": "\"part_def_ccr\"",
+            "out_package": "\"Physical\"",
+            "out_redund": "\"none\"",
+            "out_rule_id": "\"ADT-ENT-003\"",
+            "out_tags": "\"MH-03,MH-08\""
+          },
+          {
+            "_id": "ADT-ENT-004",
+            "in_hosted": "true",
+            "in_lib": "\"GPM\"",
+            "in_role": "\"internal\"",
+            "out_conj": "\"sender_base_receiver_conjugated\"",
+            "out_construct": "\"part_def_hosted_gpm\"",
+            "out_package": "\"Physical\"",
+            "out_redund": "\"none\"",
+            "out_rule_id": "\"ADT-ENT-004\"",
+            "out_tags": "\"MH-03,MH-08,MH-10\""
+          },
+          {
+            "_id": "ADT-ENT-005",
+            "in_hosted": "false",
+            "in_lib": "\"GPM\"",
+            "in_role": "\"internal\"",
+            "out_conj": "\"sender_base_receiver_conjugated\"",
+            "out_construct": "\"part_def_gpm\"",
+            "out_package": "\"Physical\"",
+            "out_redund": "\"none\"",
+            "out_rule_id": "\"ADT-ENT-005\"",
+            "out_tags": "\"MH-03,MH-10\""
+          },
+          {
+            "_id": "ADT-ENT-006",
+            "in_hosted": "false",
+            "in_lib": "\"ACS\"",
+            "in_role": "\"internal\"",
+            "out_conj": "\"switch_in_conjugated_out_base\"",
+            "out_construct": "\"part_def_acs_switch\"",
+            "out_package": "\"Physical\"",
+            "out_redund": "\"switch_node\"",
+            "out_rule_id": "\"ADT-ENT-006\"",
+            "out_tags": "\"MH-03,MH-09,MH-10\""
+          },
+          {
+            "_id": "ADT-ENT-007",
+            "in_hosted": "false",
+            "in_lib": "\"ARS\"",
+            "in_role": "\"internal\"",
+            "out_conj": "\"switch_in_conjugated_out_base\"",
+            "out_construct": "\"part_def_ars_switch\"",
+            "out_package": "\"Physical\"",
+            "out_redund": "\"switch_node\"",
+            "out_rule_id": "\"ADT-ENT-007\"",
+            "out_tags": "\"MH-03,MH-09,MH-10\""
+          },
+          {
+            "_id": "ADT-ENT-008",
+            "in_hosted": "false",
+            "in_lib": "\"RDC\"",
+            "in_role": "\"internal\"",
+            "out_conj": "\"sender_base_receiver_conjugated\"",
+            "out_construct": "\"part_def_rdc\"",
+            "out_package": "\"Physical\"",
+            "out_redund": "\"none\"",
+            "out_rule_id": "\"ADT-ENT-008\"",
+            "out_tags": "\"MH-03,MH-08,MH-10\""
+          },
+          {
+            "_id": "ADT-ENT-009",
+            "in_hosted": "false",
+            "in_lib": "\"LRU\"",
+            "in_role": "\"internal\"",
+            "out_conj": "\"sender_base_receiver_conjugated\"",
+            "out_construct": "\"part_def_lru\"",
+            "out_package": "\"Physical\"",
+            "out_redund": "\"none\"",
+            "out_rule_id": "\"ADT-ENT-009\"",
+            "out_tags": "\"MH-03,MH-10\""
+          },
+          {
+            "_id": "ADT-ENT-010",
+            "in_hosted": "true",
+            "in_lib": "\"LRU\"",
+            "in_role": "\"internal\"",
+            "out_conj": "\"sender_base_receiver_conjugated\"",
+            "out_construct": "\"part_def_hosted_lru\"",
+            "out_package": "\"Physical\"",
+            "out_redund": "\"none\"",
+            "out_rule_id": "\"ADT-ENT-010\"",
+            "out_tags": "\"MH-03,MH-10\""
+          },
+          {
+            "_id": "ADT-ENT-011",
+            "in_hosted": "true",
+            "in_lib": "\"ACS\"",
+            "in_role": "\"internal\"",
+            "out_conj": "\"switch_in_conjugated_out_base\"",
+            "out_construct": "\"part_def_hosted_acs_switch\"",
+            "out_package": "\"Physical\"",
+            "out_redund": "\"switch_node\"",
+            "out_rule_id": "\"ADT-ENT-011\"",
+            "out_tags": "\"MH-03,MH-09,MH-10\""
+          },
+          {
+            "_id": "ADT-ENT-012",
+            "in_hosted": "true",
+            "in_lib": "\"RDC\"",
+            "in_role": "\"internal\"",
+            "out_conj": "\"sender_base_receiver_conjugated\"",
+            "out_construct": "\"part_def_hosted_rdc\"",
+            "out_package": "\"Physical\"",
+            "out_redund": "\"none\"",
+            "out_rule_id": "\"ADT-ENT-012\"",
+            "out_tags": "\"MH-03,MH-08,MH-10\""
+          }
+        ]
+      },
+      "id": "dt_entities",
+      "name": "EntityMappingADT",
+      "type": "decisionTableNode"
+    },
+    {
+      "id": "output_node",
+      "name": "Response",
+      "type": "outputNode"
+    }
+  ]
+}

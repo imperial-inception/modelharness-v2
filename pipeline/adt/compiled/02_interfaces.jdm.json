@@ -1,0 +1,247 @@
+{
+  "contentType": "application/vnd.gorules.decision",
+  "edges": [
+    {
+      "id": "edge_in_dt_interfaces",
+      "sourceId": "input_node",
+      "targetId": "dt_interfaces"
+    },
+    {
+      "id": "edge_out_dt_interfaces",
+      "sourceId": "dt_interfaces",
+      "targetId": "output_node"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "input_node",
+      "name": "Request",
+      "type": "inputNode"
+    },
+    {
+      "content": {
+        "hitPolicy": "first",
+        "inputs": [
+          {
+            "field": "verb",
+            "id": "in_verb",
+            "name": "FlowVerb"
+          },
+          {
+            "field": "dal",
+            "id": "in_dal",
+            "name": "DAL"
+          },
+          {
+            "field": "is_boundary_crossing",
+            "id": "in_boundary",
+            "name": "BoundaryCrossing"
+          },
+          {
+            "field": "has_dual_switches",
+            "id": "in_dual",
+            "name": "DualSwitchesSpecified"
+          }
+        ],
+        "outputs": [
+          {
+            "field": "rule_id",
+            "id": "out_rule_id",
+            "name": "RuleId"
+          },
+          {
+            "field": "sysml_construct",
+            "id": "out_construct",
+            "name": "SysMLConstruct"
+          },
+          {
+            "field": "target_package",
+            "id": "out_package",
+            "name": "TargetPackage"
+          },
+          {
+            "field": "conjugation_policy",
+            "id": "out_conj",
+            "name": "ConjugationPolicy"
+          },
+          {
+            "field": "redundancy_policy",
+            "id": "out_redund",
+            "name": "RedundancyPolicy"
+          },
+          {
+            "field": "validation_tags",
+            "id": "out_tags",
+            "name": "ValidationTags"
+          }
+        ],
+        "rules": [
+          {
+            "_id": "ADT-IF-001",
+            "in_boundary": "true",
+            "in_dal": "\"DAL-A\", \"DAL-B\", \"DAL-C\", \"DAL-D\", \"DAL-E\", \"QM\"",
+            "in_dual": "",
+            "in_verb": "\"acquire\", \"receive\", \"ingest\", \"output\"",
+            "out_conj": "\"sender_base_receiver_conjugated_with_soi_bind\"",
+            "out_construct": "\"boundary_port_bind_and_flow\"",
+            "out_package": "\"Physical\"",
+            "out_redund": "\"boundary_direct\"",
+            "out_rule_id": "\"ADT-IF-001\"",
+            "out_tags": "\"MH-03,MH-04,MH-08\""
+          },
+          {
+            "_id": "ADT-IF-002",
+            "in_boundary": "true",
+            "in_dal": "\"DAL-A\", \"DAL-B\", \"DAL-C\", \"DAL-D\", \"DAL-E\", \"QM\"",
+            "in_dual": "",
+            "in_verb": "\"transmit\", \"send\", \"forward\", \"distribute\", \"transport\", \"relay\", \"deliver\"",
+            "out_conj": "\"sender_base_receiver_conjugated_with_soi_bind\"",
+            "out_construct": "\"boundary_port_bind_and_flow\"",
+            "out_package": "\"Physical\"",
+            "out_redund": "\"boundary_direct\"",
+            "out_rule_id": "\"ADT-IF-002\"",
+            "out_tags": "\"MH-03,MH-04,MH-08\""
+          },
+          {
+            "_id": "ADT-IF-003",
+            "in_boundary": "false",
+            "in_dal": "\"DAL-A\"",
+            "in_dual": "true",
+            "in_verb": "\"transmit\", \"send\", \"forward\", \"publish\", \"distribute\", \"transport\", \"relay\", \"deliver\"",
+            "out_conj": "\"sender_base_receiver_conjugated\"",
+            "out_construct": "\"arinc664_dual_channel_flow\"",
+            "out_package": "\"Physical\"",
+            "out_redund": "\"dual_channel_distinct_switches\"",
+            "out_rule_id": "\"ADT-IF-003\"",
+            "out_tags": "\"MH-03,MH-04,MH-09\""
+          },
+          {
+            "_id": "ADT-IF-004",
+            "in_boundary": "false",
+            "in_dal": "\"DAL-B\"",
+            "in_dual": "true",
+            "in_verb": "\"transmit\", \"send\", \"forward\", \"publish\", \"distribute\", \"transport\", \"relay\", \"deliver\"",
+            "out_conj": "\"sender_base_receiver_conjugated\"",
+            "out_construct": "\"arinc664_dual_channel_flow\"",
+            "out_package": "\"Physical\"",
+            "out_redund": "\"dual_channel_distinct_switches\"",
+            "out_rule_id": "\"ADT-IF-004\"",
+            "out_tags": "\"MH-03,MH-04,MH-09\""
+          },
+          {
+            "_id": "ADT-IF-005",
+            "in_boundary": "false",
+            "in_dal": "\"DAL-A\", \"DAL-B\"",
+            "in_dual": "false",
+            "in_verb": "\"transmit\", \"send\", \"forward\", \"publish\", \"distribute\", \"transport\", \"relay\", \"deliver\"",
+            "out_conj": "\"sender_base_receiver_conjugated\"",
+            "out_construct": "\"direct_critical_flow\"",
+            "out_package": "\"Physical\"",
+            "out_redund": "\"dual_channel_required\"",
+            "out_rule_id": "\"ADT-IF-005\"",
+            "out_tags": "\"MH-03,MH-04,MH-09\""
+          },
+          {
+            "_id": "ADT-IF-006",
+            "in_boundary": "false",
+            "in_dal": "\"DAL-C\"",
+            "in_dual": "false",
+            "in_verb": "\"transmit\", \"send\", \"forward\", \"publish\", \"log\", \"transport\", \"relay\", \"deliver\"",
+            "out_conj": "\"sender_base_receiver_conjugated\"",
+            "out_construct": "\"arinc664_single_channel_flow\"",
+            "out_package": "\"Physical\"",
+            "out_redund": "\"single_channel_exempt\"",
+            "out_rule_id": "\"ADT-IF-006\"",
+            "out_tags": "\"MH-03,MH-04\""
+          },
+          {
+            "_id": "ADT-IF-007",
+            "in_boundary": "false",
+            "in_dal": "\"DAL-D\"",
+            "in_dual": "false",
+            "in_verb": "\"transmit\", \"send\", \"forward\", \"publish\", \"log\", \"transport\", \"relay\", \"deliver\"",
+            "out_conj": "\"sender_base_receiver_conjugated\"",
+            "out_construct": "\"arinc664_single_channel_flow\"",
+            "out_package": "\"Physical\"",
+            "out_redund": "\"single_channel_exempt\"",
+            "out_rule_id": "\"ADT-IF-007\"",
+            "out_tags": "\"MH-03,MH-04\""
+          },
+          {
+            "_id": "ADT-IF-008",
+            "in_boundary": "false",
+            "in_dal": "\"DAL-E\", \"QM\"",
+            "in_dual": "false",
+            "in_verb": "\"transmit\", \"send\", \"forward\", \"publish\", \"log\", \"transport\", \"relay\", \"deliver\"",
+            "out_conj": "\"sender_base_receiver_conjugated\"",
+            "out_construct": "\"arinc664_single_channel_flow\"",
+            "out_package": "\"Physical\"",
+            "out_redund": "\"single_channel_exempt\"",
+            "out_rule_id": "\"ADT-IF-008\"",
+            "out_tags": "\"MH-03,MH-04\""
+          },
+          {
+            "_id": "ADT-IF-009",
+            "in_boundary": "false",
+            "in_dal": "\"DAL-C\", \"DAL-D\", \"DAL-E\", \"QM\"",
+            "in_dual": "true",
+            "in_verb": "\"transmit\", \"send\", \"forward\", \"publish\", \"log\", \"transport\", \"relay\", \"deliver\"",
+            "out_conj": "\"sender_base_receiver_conjugated\"",
+            "out_construct": "\"arinc664_dual_channel_flow\"",
+            "out_package": "\"Physical\"",
+            "out_redund": "\"dual_channel_optional\"",
+            "out_rule_id": "\"ADT-IF-009\"",
+            "out_tags": "\"MH-03,MH-04\""
+          },
+          {
+            "_id": "ADT-IF-010",
+            "in_boundary": "false",
+            "in_dal": "\"DAL-A\", \"DAL-B\"",
+            "in_dual": "true",
+            "in_verb": "\"route\", \"switch\"",
+            "out_conj": "\"sender_base_receiver_conjugated\"",
+            "out_construct": "\"arinc664_dual_channel_flow\"",
+            "out_package": "\"Physical\"",
+            "out_redund": "\"dual_channel_distinct_switches\"",
+            "out_rule_id": "\"ADT-IF-010\"",
+            "out_tags": "\"MH-03,MH-04,MH-09\""
+          },
+          {
+            "_id": "ADT-IF-011",
+            "in_boundary": "false",
+            "in_dal": "\"DAL-A\", \"DAL-B\"",
+            "in_dual": "true",
+            "in_verb": "\"notify\", \"alert\"",
+            "out_conj": "\"sender_base_receiver_conjugated\"",
+            "out_construct": "\"arinc664_dual_channel_flow\"",
+            "out_package": "\"Physical\"",
+            "out_redund": "\"dual_channel_distinct_switches\"",
+            "out_rule_id": "\"ADT-IF-011\"",
+            "out_tags": "\"MH-03,MH-04,MH-09\""
+          },
+          {
+            "_id": "ADT-IF-012",
+            "in_boundary": "false",
+            "in_dal": "\"DAL-A\", \"DAL-B\", \"DAL-C\", \"DAL-D\"",
+            "in_dual": "false",
+            "in_verb": "\"acquire\", \"receive\", \"ingest\"",
+            "out_conj": "\"sender_base_receiver_conjugated\"",
+            "out_construct": "\"internal_point_to_point_flow\"",
+            "out_package": "\"Physical\"",
+            "out_redund": "\"none\"",
+            "out_rule_id": "\"ADT-IF-012\"",
+            "out_tags": "\"MH-03,MH-04\""
+          }
+        ]
+      },
+      "id": "dt_interfaces",
+      "name": "InterfaceFlowADT",
+      "type": "decisionTableNode"
+    },
+    {
+      "id": "output_node",
+      "name": "Response",
+      "type": "outputNode"
+    }
+  ]
+}

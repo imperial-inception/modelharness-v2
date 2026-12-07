@@ -1,0 +1,8 @@
+req_id,parent_req_id,text,dal,verification_method,owner
+SYS-ALERT-001,,The Avionics Alert System shall notify the flight crew of critical sensor failures within certified latency limits.,DAL-A,Test,Systems_Engineering
+REQ-FMC-001,SYS-ALERT-001,"When the FMC detects a sensor failure, the FMC shall transmit a Failure Alert to the CAS within 200 ms.",DAL-A,Test,FMC_Team
+REQ-IMA-002,SYS-ALERT-001,"When the external AirDataSensor outputs an AirDataSample, the RDC shall acquire the AirDataSample through the AlertSystem boundary port within 20 ms.",DAL-A,Test,RDC_Team
+REQ-IMA-003,SYS-ALERT-001,The RDC shall transmit AirDataFrame to the GPM over dual-redundant ARINC 664 ChannelA via ACS_A and ChannelB via ACS_B with no shared switch.,DAL-A,Test,Network_Team
+REQ-IMA-006,SYS-ALERT-001,The GPM shall transmit non-critical MaintenanceLog records to the MaintenanceTerminal over a single ARINC 664 ChannelA link via ACS_A.,DAL-D,Demonstration,Maintenance_Team
+REQ-BAD-001,SYS-ALERT-001,The avionics system shall respond quickly and safely under abnormal conditions.,DAL-A,Test,Systems_Engineering
+REQ-BAD-002,SYS-ALERT-001,The flight system should minimize latency efficiently and adequately.,,Review,

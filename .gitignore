@@ -1,0 +1,29 @@
+# Virtual environments & local secrets
+.venv/
+venv/
+.env
+.env.local
+
+# Python build, packaging & caches
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+htmlcov/
+.coverage
+
+# ChromaDB local persistence / temp artifacts
+chroma_db/
+*.sqlite3
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

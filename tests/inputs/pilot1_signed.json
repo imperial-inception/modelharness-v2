@@ -1,0 +1,227 @@
+{
+  "package_name": "Pilot1_FMC_CAS_Compiled",
+  "soi_name": "AlertSystem",
+  "bundles": [
+    {
+      "req_id": "REQ-FMC-001",
+      "parent_req_id": "SYS-ALERT-001",
+      "raw_text": "When the FMC detects a sensor failure, the FMC shall transmit a Failure Alert to the CAS within 200 ms.",
+      "dal": "DAL-A",
+      "verification_method": "Test",
+      "owner": "FMC_Team",
+      "source_text_hash": "4ff4c0a7be3e1e59a4562311a63931c96fb0e98e76dd12164a6c6f1883a01110",
+      "claims": [
+        {
+          "claim_type": "entity",
+          "name": "Flight Management Computer",
+          "role": "internal",
+          "library_type": "LRU",
+          "parent_entity": null,
+          "processing_latency_ms": 40.0,
+          "mass_kg": null,
+          "power_draw_w": null,
+          "switch_id": null,
+          "channel": "None"
+        },
+        {
+          "claim_type": "entity",
+          "name": "Crew Alerting System",
+          "role": "internal",
+          "library_type": "LRU",
+          "parent_entity": null,
+          "processing_latency_ms": 60.0,
+          "mass_kg": null,
+          "power_draw_w": null,
+          "switch_id": null,
+          "channel": "None"
+        },
+        {
+          "claim_type": "entity",
+          "name": "ACS_A",
+          "role": "internal",
+          "library_type": "ACS",
+          "parent_entity": null,
+          "processing_latency_ms": 50.0,
+          "mass_kg": null,
+          "power_draw_w": null,
+          "switch_id": "ACS_A",
+          "channel": "ChannelA"
+        },
+        {
+          "claim_type": "entity",
+          "name": "ACS_B",
+          "role": "internal",
+          "library_type": "ACS",
+          "parent_entity": null,
+          "processing_latency_ms": 50.0,
+          "mass_kg": null,
+          "power_draw_w": null,
+          "switch_id": "ACS_B",
+          "channel": "ChannelB"
+        },
+        {
+          "claim_type": "interface_flow",
+          "flow_id": "sensorFaultFlow",
+          "source_entity": "AirDataSensor",
+          "target_entity": "FMC",
+          "payload": "SensorFaultSignal",
+          "verb": "acquire",
+          "dal": "DAL-A",
+          "port_type_name": "SensorFaultPort",
+          "channel_a_switch": null,
+          "channel_b_switch": null,
+          "is_boundary_crossing": true,
+          "trigger_state": null
+        },
+        {
+          "claim_type": "interface_flow",
+          "flow_id": "alertFlow",
+          "source_entity": "Flight Management Computer",
+          "target_entity": "Crew Alerting System",
+          "payload": "FailureAlert",
+          "verb": "transmit",
+          "dal": "DAL-A",
+          "port_type_name": "AlertPort",
+          "channel_a_switch": "ACS_A",
+          "channel_b_switch": "ACS_B",
+          "is_boundary_crossing": false,
+          "trigger_state": "SensorFailure"
+        },
+        {
+          "claim_type": "behavior_state",
+          "behavior_kind": "state",
+          "name": "SensorHealthState",
+          "allocated_to": "FMC",
+          "trigger_condition": "sensor failure",
+          "states": [
+            "Normal",
+            "SensorFailure"
+          ]
+        },
+        {
+          "claim_type": "behavior_state",
+          "behavior_kind": "action",
+          "name": "DetectSensorFailure",
+          "allocated_to": "FMC",
+          "trigger_condition": "sensor failure",
+          "states": []
+        },
+        {
+          "claim_type": "behavior_state",
+          "behavior_kind": "action",
+          "name": "TransmitFailureAlert",
+          "allocated_to": "FMC",
+          "trigger_condition": "sensor failure",
+          "states": []
+        },
+        {
+          "claim_type": "constraint",
+          "name": "fmcToCasLatency",
+          "metric": "latency",
+          "operator": "<=",
+          "limit_value": 200.0,
+          "limit_unit": "ms",
+          "path_entities": [
+            "FMC",
+            "ACS_A",
+            "CAS"
+          ],
+          "target_flow_id": "alertFlow"
+        },
+        {
+          "claim_type": "verification",
+          "verification_name": "VerifyFmcFailureAlert",
+          "method": "Test",
+          "dal": "DAL-A"
+        }
+      ],
+      "rag_citations": [
+        "glossary:FMC",
+        "glossary:CAS",
+        "glossary:ACS_A",
+        "glossary:ACS_B",
+        "example:EX-01"
+      ],
+      "confidence": 0.97,
+      "source_spans": [
+        {
+          "claim_index": 5,
+          "text_excerpt": "transmit a Failure Alert to the CAS",
+          "start_char": 48,
+          "end_char": 83
+        },
+        {
+          "claim_index": 9,
+          "text_excerpt": "within 200 ms",
+          "start_char": 84,
+          "end_char": 97
+        }
+      ],
+      "ambiguity_flags": [],
+      "satisfied_by": "FMC"
+    },
+    {
+      "req_id": "SYS-ALERT-001",
+      "parent_req_id": null,
+      "raw_text": "The Avionics Alert System shall notify the flight crew of critical sensor failures within certified latency limits.",
+      "dal": "DAL-A",
+      "verification_method": "Test",
+      "owner": "Systems_Engineering",
+      "source_text_hash": "21f93f01dd5c014b03f29fbb0ea71677353958cf6b0785e5c135b43c91591148",
+      "claims": [
+        {
+          "claim_type": "entity",
+          "name": "AlertSystem",
+          "role": "soi",
+          "library_type": "SystemOfInterest",
+          "parent_entity": null,
+          "processing_latency_ms": null,
+          "mass_kg": null,
+          "power_draw_w": null,
+          "switch_id": null,
+          "channel": "None"
+        },
+        {
+          "claim_type": "entity",
+          "name": "AirDataSensor",
+          "role": "external",
+          "library_type": "ExternalActor",
+          "parent_entity": null,
+          "processing_latency_ms": null,
+          "mass_kg": null,
+          "power_draw_w": null,
+          "switch_id": null,
+          "channel": "None"
+        },
+        {
+          "claim_type": "verification",
+          "verification_name": "VerifySystemAlert",
+          "method": "Test",
+          "dal": "DAL-A"
+        }
+      ],
+      "rag_citations": [
+        "glossary:AlertSystem",
+        "glossary:AirDataSensor"
+      ],
+      "confidence": 0.99,
+      "source_spans": [
+        {
+          "claim_index": 0,
+          "text_excerpt": "Avionics Alert System",
+          "start_char": 4,
+          "end_char": 25
+        }
+      ],
+      "ambiguity_flags": [],
+      "satisfied_by": "AlertSystem"
+    }
+  ],
+  "quarantined_ids": [],
+  "reviewer_id": "chief_systems_eng",
+  "timestamp": "2026-12-07T00:00:00Z",
+  "rationale": "Approved Pilot 1 Gate 1 signed baseline.",
+  "bundle_sha256": "f6fa8d5e7d4ba3252bf36299f3471304da5d02bf046c9ca6dc732bcd2f4e8fc9",
+  "human_overridden": false,
+  "req_version": "1.0"
+}

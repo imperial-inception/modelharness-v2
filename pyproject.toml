@@ -1,0 +1,48 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "modelharness-v2"
+version = "0.1.0"
+description = "Governed Deterministic Requirements-to-SysML v2 Compiler & Read-Only Validation Sidecar for CATIA Magic / Cameo 2026x"
+readme = "docs/ARCHITECTURE.md"
+license = { text = "Apache-2.0" }
+requires-python = ">=3.12"
+dependencies = [
+    "sysml>=0.3.1",
+    "zen-engine>=2.1.8",
+    "pydantic>=2.10.0",
+    "pyyaml>=6.0.1",
+    "openai>=1.50.0",
+    "python-dotenv>=1.0.1",
+    "openpyxl>=3.1.5",
+    "rank-bm25>=0.2.2",
+]
+
+[project.optional-dependencies]
+rag = [
+    "chromadb>=1.5.0",
+    "ollama>=0.6.0",
+]
+ui = [
+    "streamlit>=1.60.0",
+]
+dev = [
+    "pytest>=8.0.0",
+]
+
+[project.scripts]
+mh = "cli:main"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests", "preflight_tests"]
+python_files = ["test_*.py"]
+addopts = "-v"
+
+[tool.setuptools]
+py-modules = ["cli"]
+
+[tool.setuptools.packages.find]
+include = ["core*", "validation*", "pipeline*", "ui*"]

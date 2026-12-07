@@ -1,0 +1,160 @@
+# Layer 2 Architecture Decision Table 01: Entities & Hardware Boundary Roles
+# Compiled deterministically by compile_jdm.py into GoRules zen-engine JDM JSON.
+# Unmatched inputs return {} and route to UNMAPPED_PATTERN Quarantine (never guess).
+
+table_id: dt_entities
+name: EntityMappingADT
+claim_type: entity
+hit_policy: first
+
+inputs:
+  - id: in_role
+    name: BoundaryRole
+    field: role
+  - id: in_lib
+    name: LibraryType
+    field: library_type
+  - id: in_hosted
+    name: HasParentContainer
+    field: has_parent
+
+outputs:
+  - id: out_rule_id
+    name: RuleId
+    field: rule_id
+  - id: out_construct
+    name: SysMLConstruct
+    field: sysml_construct
+  - id: out_package
+    name: TargetPackage
+    field: target_package
+  - id: out_conj
+    name: ConjugationPolicy
+    field: conjugation_policy
+  - id: out_redund
+    name: RedundancyPolicy
+    field: redundancy_policy
+  - id: out_tags
+    name: ValidationTags
+    field: validation_tags
+
+rules:
+  - id: ADT-ENT-001
+    when: { role: '"soi"', library_type: '"SystemOfInterest"', has_parent: 'false' }
+    then:
+      rule_id: '"ADT-ENT-001"'
+      sysml_construct: '"part_def_soi"'
+      target_package: '"Physical"'
+      conjugation_policy: '"boundary_receiver_conjugated"'
+      redundancy_policy: '"none"'
+      validation_tags: '"MH-08,MH-11"'
+
+  - id: ADT-ENT-002
+    when: { role: '"external"', library_type: '"ExternalActor"', has_parent: 'false' }
+    then:
+      rule_id: '"ADT-ENT-002"'
+      sysml_construct: '"part_def_external_actor"'
+      target_package: '"Physical"'
+      conjugation_policy: '"sender_base"'
+      redundancy_policy: '"none"'
+      validation_tags: '"MH-08"'
+
+  - id: ADT-ENT-003
+    when: { role: '"internal"', library_type: '"CCR"', has_parent: 'false' }
+    then:
+      rule_id: '"ADT-ENT-003"'
+      sysml_construct: '"part_def_ccr"'
+      target_package: '"Physical"'
+      conjugation_policy: '"port_direction_enforced"'
+      redundancy_policy: '"none"'
+      validation_tags: '"MH-03,MH-08"'
+
+  - id: ADT-ENT-004
+    when: { role: '"internal"', library_type: '"GPM"', has_parent: 'true' }
+    then:
+      rule_id: '"ADT-ENT-004"'
+      sysml_construct: '"part_def_hosted_gpm"'
+      target_package: '"Physical"'
+      conjugation_policy: '"sender_base_receiver_conjugated"'
+      redundancy_policy: '"none"'
+      validation_tags: '"MH-03,MH-08,MH-10"'
+
+  - id: ADT-ENT-005
+    when: { role: '"internal"', library_type: '"GPM"', has_parent: 'false' }
+    then:
+      rule_id: '"ADT-ENT-005"'
+      sysml_construct: '"part_def_gpm"'
+      target_package: '"Physical"'
+      conjugation_policy: '"sender_base_receiver_conjugated"'
+      redundancy_policy: '"none"'
+      validation_tags: '"MH-03,MH-10"'
+
+  - id: ADT-ENT-006
+    when: { role: '"internal"', library_type: '"ACS"', has_parent: 'false' }
+    then:
+      rule_id: '"ADT-ENT-006"'
+      sysml_construct: '"part_def_acs_switch"'
+      target_package: '"Physical"'
+      conjugation_policy: '"switch_in_conjugated_out_base"'
+      redundancy_policy: '"switch_node"'
+      validation_tags: '"MH-03,MH-09,MH-10"'
+
+  - id: ADT-ENT-007
+    when: { role: '"internal"', library_type: '"ARS"', has_parent: 'false' }
+    then:
+      rule_id: '"ADT-ENT-007"'
+      sysml_construct: '"part_def_ars_switch"'
+      target_package: '"Physical"'
+      conjugation_policy: '"switch_in_conjugated_out_base"'
+      redundancy_policy: '"switch_node"'
+      validation_tags: '"MH-03,MH-09,MH-10"'
+
+  - id: ADT-ENT-008
+    when: { role: '"internal"', library_type: '"RDC"', has_parent: 'false' }
+    then:
+      rule_id: '"ADT-ENT-008"'
+      sysml_construct: '"part_def_rdc"'
+      target_package: '"Physical"'
+      conjugation_policy: '"sender_base_receiver_conjugated"'
+      redundancy_policy: '"none"'
+      validation_tags: '"MH-03,MH-08,MH-10"'
+
+  - id: ADT-ENT-009
+    when: { role: '"internal"', library_type: '"LRU"', has_parent: 'false' }
+    then:
+      rule_id: '"ADT-ENT-009"'
+      sysml_construct: '"part_def_lru"'
+      target_package: '"Physical"'
+      conjugation_policy: '"sender_base_receiver_conjugated"'
+      redundancy_policy: '"none"'
+      validation_tags: '"MH-03,MH-10"'
+
+  - id: ADT-ENT-010
+    when: { role: '"internal"', library_type: '"LRU"', has_parent: 'true' }
+    then:
+      rule_id: '"ADT-ENT-010"'
+      sysml_construct: '"part_def_hosted_lru"'
+      target_package: '"Physical"'
+      conjugation_policy: '"sender_base_receiver_conjugated"'
+      redundancy_policy: '"none"'
+      validation_tags: '"MH-03,MH-10"'
+
+  - id: ADT-ENT-011
+    when: { role: '"internal"', library_type: '"ACS"', has_parent: 'true' }
+    then:
+      rule_id: '"ADT-ENT-011"'
+      sysml_construct: '"part_def_hosted_acs_switch"'
+      target_package: '"Physical"'
+      conjugation_policy: '"switch_in_conjugated_out_base"'
+      redundancy_policy: '"switch_node"'
+      validation_tags: '"MH-03,MH-09,MH-10"'
+
+  - id: ADT-ENT-012
+    when: { role: '"internal"', library_type: '"RDC"', has_parent: 'true' }
+    then:
+      rule_id: '"ADT-ENT-012"'
+      sysml_construct: '"part_def_hosted_rdc"'
+      target_package: '"Physical"'
+      conjugation_policy: '"sender_base_receiver_conjugated"'
+      redundancy_policy: '"none"'
+      validation_tags: '"MH-03,MH-08,MH-10"'

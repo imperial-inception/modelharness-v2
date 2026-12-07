@@ -1,0 +1,432 @@
+{
+  "package_name": "Pilot2_ARINC664_IMA_Compiled",
+  "soi_name": "IMAPlatform",
+  "bundles": [
+    {
+      "req_id": "REQ-IMA-001",
+      "parent_req_id": "SYS-IMA-001",
+      "raw_text": "The CCR shall house the GPM and execute hosted air data monitoring and fault evaluation functions.",
+      "dal": "DAL-A",
+      "verification_method": "Inspection",
+      "owner": "CCR_Team",
+      "source_text_hash": "7a4fc4a95ac94eb63a4105469aa1e3079cecf1a5829c6fbd49af426e7546037e",
+      "claims": [
+        {
+          "claim_type": "entity",
+          "name": "CCR",
+          "role": "internal",
+          "library_type": "CCR",
+          "parent_entity": null,
+          "processing_latency_ms": 5.0,
+          "mass_kg": null,
+          "power_draw_w": null,
+          "switch_id": null,
+          "channel": "None"
+        },
+        {
+          "claim_type": "entity",
+          "name": "GPM",
+          "role": "internal",
+          "library_type": "GPM",
+          "parent_entity": "CCR",
+          "processing_latency_ms": 35.0,
+          "mass_kg": null,
+          "power_draw_w": null,
+          "switch_id": null,
+          "channel": "None"
+        },
+        {
+          "claim_type": "behavior_state",
+          "behavior_kind": "state",
+          "name": "AirDataMonitorState",
+          "allocated_to": "GPM",
+          "trigger_condition": "air data monitoring",
+          "states": [
+            "Nominal",
+            "AirDataFault"
+          ]
+        },
+        {
+          "claim_type": "behavior_state",
+          "behavior_kind": "action",
+          "name": "EvaluateAirDataFault",
+          "allocated_to": "GPM",
+          "trigger_condition": null,
+          "states": []
+        },
+        {
+          "claim_type": "verification",
+          "verification_name": "VerifyCcrHosting",
+          "method": "Inspection",
+          "dal": "DAL-A"
+        }
+      ],
+      "rag_citations": [
+        "glossary:CCR",
+        "glossary:GPM"
+      ],
+      "confidence": 1.0,
+      "source_spans": [],
+      "ambiguity_flags": [],
+      "satisfied_by": "CCR"
+    },
+    {
+      "req_id": "REQ-IMA-002",
+      "parent_req_id": "SYS-IMA-001",
+      "raw_text": "When the external AirDataSensor outputs an AirDataSample, the RDC shall acquire the AirDataSample through the IMA Platform boundary port within 20 ms.",
+      "dal": "DAL-A",
+      "verification_method": "Test",
+      "owner": "RDC_Team",
+      "source_text_hash": "f98b0e0fa278ba53f284f3fc998a6c3e0bb26ee9940d5f10a6cdb621705a1a7f",
+      "claims": [
+        {
+          "claim_type": "entity",
+          "name": "AirDataSensor",
+          "role": "external",
+          "library_type": "ExternalActor",
+          "parent_entity": null,
+          "processing_latency_ms": null,
+          "mass_kg": null,
+          "power_draw_w": null,
+          "switch_id": null,
+          "channel": "None"
+        },
+        {
+          "claim_type": "entity",
+          "name": "RDC",
+          "role": "internal",
+          "library_type": "RDC",
+          "parent_entity": null,
+          "processing_latency_ms": 20.0,
+          "mass_kg": null,
+          "power_draw_w": null,
+          "switch_id": null,
+          "channel": "None"
+        },
+        {
+          "claim_type": "interface_flow",
+          "flow_id": "externalAirDataFlow",
+          "source_entity": "AirDataSensor",
+          "target_entity": "RDC",
+          "payload": "AirDataSample",
+          "verb": "acquire",
+          "dal": "DAL-A",
+          "port_type_name": "AirDataSensorPort",
+          "channel_a_switch": null,
+          "channel_b_switch": null,
+          "is_boundary_crossing": true,
+          "trigger_state": null
+        },
+        {
+          "claim_type": "behavior_state",
+          "behavior_kind": "action",
+          "name": "AcquireAirData",
+          "allocated_to": "RDC",
+          "trigger_condition": null,
+          "states": []
+        },
+        {
+          "claim_type": "constraint",
+          "name": "rdcAcquisitionBudget",
+          "metric": "latency",
+          "operator": "<=",
+          "limit_value": 20.0,
+          "limit_unit": "ms",
+          "path_entities": [
+            "RDC"
+          ],
+          "target_flow_id": "externalAirDataFlow"
+        },
+        {
+          "claim_type": "verification",
+          "verification_name": "VerifyRdcAcquisition",
+          "method": "Test",
+          "dal": "DAL-A"
+        }
+      ],
+      "rag_citations": [
+        "glossary:AirDataSensor",
+        "glossary:RDC"
+      ],
+      "confidence": 1.0,
+      "source_spans": [],
+      "ambiguity_flags": [],
+      "satisfied_by": "RDC"
+    },
+    {
+      "req_id": "REQ-IMA-003",
+      "parent_req_id": "SYS-IMA-001",
+      "raw_text": "The RDC shall transmit AirDataFrame to the GPM over dual-redundant ARINC 664 ChannelA via ACS_A and ChannelB via ACS_B with no shared switch.",
+      "dal": "DAL-A",
+      "verification_method": "Test",
+      "owner": "Network_Team",
+      "source_text_hash": "6ce4ac5e3037365d7196e042a293c120b72c2539811ea1c9e71ba39d442ac3bc",
+      "claims": [
+        {
+          "claim_type": "entity",
+          "name": "ACS_A",
+          "role": "internal",
+          "library_type": "ACS",
+          "parent_entity": null,
+          "processing_latency_ms": 15.0,
+          "mass_kg": null,
+          "power_draw_w": null,
+          "switch_id": "ACS_A",
+          "channel": "ChannelA"
+        },
+        {
+          "claim_type": "entity",
+          "name": "ACS_B",
+          "role": "internal",
+          "library_type": "ACS",
+          "parent_entity": null,
+          "processing_latency_ms": 15.0,
+          "mass_kg": null,
+          "power_draw_w": null,
+          "switch_id": "ACS_B",
+          "channel": "ChannelB"
+        },
+        {
+          "claim_type": "interface_flow",
+          "flow_id": "airDataFlow",
+          "source_entity": "RDC",
+          "target_entity": "GPM",
+          "payload": "AirDataFrame",
+          "verb": "transmit",
+          "dal": "DAL-A",
+          "port_type_name": "AirDataBusPort",
+          "channel_a_switch": "ACS_A",
+          "channel_b_switch": "ACS_B",
+          "is_boundary_crossing": false,
+          "trigger_state": null
+        },
+        {
+          "claim_type": "verification",
+          "verification_name": "VerifyRdcToGpmRedundancy",
+          "method": "Test",
+          "dal": "DAL-A"
+        }
+      ],
+      "rag_citations": [
+        "glossary:RDC",
+        "glossary:GPM",
+        "glossary:ACS_A",
+        "glossary:ACS_B"
+      ],
+      "confidence": 1.0,
+      "source_spans": [],
+      "ambiguity_flags": [],
+      "satisfied_by": "IMAPlatform"
+    },
+    {
+      "req_id": "REQ-IMA-004",
+      "parent_req_id": "SYS-IMA-001",
+      "raw_text": "The end-to-end air data transport latency from RDC through ACS_A to GPM shall not exceed 100 ms.",
+      "dal": "DAL-A",
+      "verification_method": "Analysis",
+      "owner": "Network_Team",
+      "source_text_hash": "50ab176931678c5dd182ab410d2a09a6f5f9e5b9db16a9e1c1f3f9b68d67b669",
+      "claims": [
+        {
+          "claim_type": "constraint",
+          "name": "airDataLatencyBudget",
+          "metric": "latency",
+          "operator": "<=",
+          "limit_value": 100.0,
+          "limit_unit": "ms",
+          "path_entities": [
+            "RDC",
+            "ACS_A",
+            "GPM"
+          ],
+          "target_flow_id": "airDataFlow"
+        },
+        {
+          "claim_type": "verification",
+          "verification_name": "VerifyAirDataLatency",
+          "method": "Analysis",
+          "dal": "DAL-A"
+        }
+      ],
+      "rag_citations": [
+        "glossary:RDC",
+        "glossary:ACS_A",
+        "glossary:GPM"
+      ],
+      "confidence": 1.0,
+      "source_spans": [],
+      "ambiguity_flags": [],
+      "satisfied_by": "IMAPlatform"
+    },
+    {
+      "req_id": "REQ-IMA-005",
+      "parent_req_id": "SYS-IMA-001",
+      "raw_text": "When the GPM detects an AirDataFault state, the GPM shall transmit a FlightAlert to the CAS over dual-redundant ARINC 664 ChannelA via ACS_A and ChannelB via ACS_B within 150 ms.",
+      "dal": "DAL-A",
+      "verification_method": "Test",
+      "owner": "GPM_Team",
+      "source_text_hash": "b7e23879b2d6a6adc8c6e93c4cbebf043a1674de56472155ee54d142e9a7e4dd",
+      "claims": [
+        {
+          "claim_type": "entity",
+          "name": "CAS",
+          "role": "internal",
+          "library_type": "LRU",
+          "parent_entity": null,
+          "processing_latency_ms": 50.0,
+          "mass_kg": null,
+          "power_draw_w": null,
+          "switch_id": null,
+          "channel": "None"
+        },
+        {
+          "claim_type": "interface_flow",
+          "flow_id": "flightAlertFlow",
+          "source_entity": "GPM",
+          "target_entity": "CAS",
+          "payload": "FlightAlert",
+          "verb": "transmit",
+          "dal": "DAL-A",
+          "port_type_name": "FlightAlertBusPort",
+          "channel_a_switch": "ACS_A",
+          "channel_b_switch": "ACS_B",
+          "is_boundary_crossing": false,
+          "trigger_state": "AirDataFault"
+        },
+        {
+          "claim_type": "constraint",
+          "name": "flightAlertLatencyBudget",
+          "metric": "latency",
+          "operator": "<=",
+          "limit_value": 150.0,
+          "limit_unit": "ms",
+          "path_entities": [
+            "GPM",
+            "ACS_A",
+            "CAS"
+          ],
+          "target_flow_id": "flightAlertFlow"
+        },
+        {
+          "claim_type": "verification",
+          "verification_name": "VerifyGpmToCasAlert",
+          "method": "Test",
+          "dal": "DAL-A"
+        }
+      ],
+      "rag_citations": [
+        "glossary:GPM",
+        "glossary:CAS",
+        "glossary:ACS_A",
+        "glossary:ACS_B"
+      ],
+      "confidence": 1.0,
+      "source_spans": [],
+      "ambiguity_flags": [],
+      "satisfied_by": "GPM"
+    },
+    {
+      "req_id": "REQ-IMA-006",
+      "parent_req_id": "SYS-IMA-001",
+      "raw_text": "The GPM shall transmit non-critical MaintenanceLog records to the MaintenanceTerminal over a single ARINC 664 ChannelA link via ACS_A.",
+      "dal": "DAL-D",
+      "verification_method": "Demonstration",
+      "owner": "Maintenance_Team",
+      "source_text_hash": "2fc7fc073c58f03cf7bb73c7356c6e89f73b20c50ea9fbae176c29d489bddad8",
+      "claims": [
+        {
+          "claim_type": "entity",
+          "name": "MaintenanceTerminal",
+          "role": "internal",
+          "library_type": "LRU",
+          "parent_entity": null,
+          "processing_latency_ms": 25.0,
+          "mass_kg": null,
+          "power_draw_w": null,
+          "switch_id": null,
+          "channel": "None"
+        },
+        {
+          "claim_type": "interface_flow",
+          "flow_id": "maintFlow",
+          "source_entity": "GPM",
+          "target_entity": "MaintenanceTerminal",
+          "payload": "MaintenanceLog",
+          "verb": "transmit",
+          "dal": "DAL-D",
+          "port_type_name": "MaintenanceBusPort",
+          "channel_a_switch": "ACS_A",
+          "channel_b_switch": null,
+          "is_boundary_crossing": false,
+          "trigger_state": null
+        },
+        {
+          "claim_type": "behavior_state",
+          "behavior_kind": "action",
+          "name": "RecordMaintenanceLog",
+          "allocated_to": "GPM",
+          "trigger_condition": null,
+          "states": []
+        },
+        {
+          "claim_type": "verification",
+          "verification_name": "VerifyMaintenanceLogging",
+          "method": "Demonstration",
+          "dal": "DAL-D"
+        }
+      ],
+      "rag_citations": [
+        "glossary:GPM",
+        "glossary:MaintenanceTerminal",
+        "glossary:ACS_A"
+      ],
+      "confidence": 1.0,
+      "source_spans": [],
+      "ambiguity_flags": [],
+      "satisfied_by": "GPM"
+    },
+    {
+      "req_id": "SYS-IMA-001",
+      "parent_req_id": null,
+      "raw_text": "The ARINC 664 IMA Platform shall acquire external air data and distribute flight-critical and maintenance data deterministically across the avionics network.",
+      "dal": "DAL-A",
+      "verification_method": "Analysis",
+      "owner": "IMA_Architecture",
+      "source_text_hash": "4f95f00dbc4655a2545db53f140b76160592c20a463ddb420282573247020936",
+      "claims": [
+        {
+          "claim_type": "entity",
+          "name": "IMAPlatform",
+          "role": "soi",
+          "library_type": "SystemOfInterest",
+          "parent_entity": null,
+          "processing_latency_ms": null,
+          "mass_kg": null,
+          "power_draw_w": null,
+          "switch_id": null,
+          "channel": "None"
+        },
+        {
+          "claim_type": "verification",
+          "verification_name": "VerifyImaPlatform",
+          "method": "Analysis",
+          "dal": "DAL-A"
+        }
+      ],
+      "rag_citations": [
+        "glossary:IMAPlatform"
+      ],
+      "confidence": 1.0,
+      "source_spans": [],
+      "ambiguity_flags": [],
+      "satisfied_by": "IMAPlatform"
+    }
+  ],
+  "quarantined_ids": [],
+  "reviewer_id": "ima_lead_eng",
+  "timestamp": "2026-12-07T00:00:00Z",
+  "rationale": "Approved Pilot 2 ARINC 664 IMA Gate 1 signed baseline.",
+  "bundle_sha256": "587715588d209695d18c81855dc819c130488ae3d47a6d62009eb06226e6013b",
+  "human_overridden": false,
+  "req_version": "1.0"
+}

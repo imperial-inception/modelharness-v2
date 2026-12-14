@@ -1,0 +1,14 @@
+projection_mode: vanilla
+library_packages:
+  - AvionicsLibrary
+  - TraceabilityLibrary
+default_item_supertype: ARINC664Frame
+default_port_supertype: ARINC664Port
+default_internal_part_type: LRU
+default_soi_type: SystemOfInterest
+default_external_type: ExternalActor
+switch_types:
+  - ACS
+  - ARS
+concept_tags: {}
+semantic_keywords: {}

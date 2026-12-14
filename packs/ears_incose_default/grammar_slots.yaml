@@ -1,0 +1,75 @@
+default_category: functional
+
+slots:
+  - slot_id: actor
+    label: "System / Subsystem Actor"
+    universal_role: actor_subject
+    description: "Architectural entity performing or exhibiting the required behavior."
+    cue_patterns: ['\bthe\s+[A-Za-z0-9_-]+\s+shall\b']
+  - slot_id: capability
+    label: "Required Capability / Function"
+    universal_role: action_capability
+    description: "Observable action, hosting structure, or functional response."
+    cue_patterns: ['\bshall\s+[a-z]+\b']
+  - slot_id: output_signal
+    label: "Output Interface / Payload"
+    universal_role: output_channel
+    description: "Outbound message, signal, or bus port transmitted by the actor."
+    cue_patterns: ['\b(transmit|send|output|publish|forward|distribute|notify)\b']
+  - slot_id: input_signal
+    label: "Input Interface / Payload"
+    universal_role: input_channel
+    description: "Inbound message, signal, or boundary port acquired by the actor."
+    cue_patterns: ['\b(acquire|receive|ingest|from|through)\b']
+  - slot_id: event_trigger
+    label: "Event Trigger ('When / If')"
+    universal_role: stimulus_trigger
+    description: "Discrete event or fault condition initiating the behavior."
+    cue_patterns: ['\b(when|if|upon)\b']
+  - slot_id: operating_state
+    label: "Operational Mode / State ('While')"
+    universal_role: scope_mode
+    description: "Active system or component operating mode scoping the requirement."
+    cue_patterns: ['\b(while|in\s+[A-Za-z0-9_-]+\s+(mode|state))\b']
+  - slot_id: performance_bound
+    label: "Quantitative Performance / Physical Bound"
+    universal_role: measurable_bound
+    description: "Measurable numeric limit with explicit engineering units."
+    cue_patterns: ['\b\d+(?:\.\d+)?\s*(ms|s|us|ns|kg|g|mg|W|mW|kW|Hz|kHz|MHz|Mbps|MBps|%|degC|K)\b']
+  - slot_id: engineering_rationale
+    label: "Engineering Rationale"
+    universal_role: rationale
+    description: "Contextual design justification or certification basis."
+    cue_patterns: ['\brationale\s*:']
+
+categories:
+  - category_id: functional
+    label: "Functional & State Behavior"
+    description: "System or component functional execution and mode transitions."
+    required_slots: ["actor", "capability"]
+    optional_slots: ["event_trigger", "operating_state", "output_signal", "input_signal", "performance_bound", "engineering_rationale"]
+    required_edges: ["satisfy", "verify"]
+    keyword_cues: ["execute", "house", "host", "transition", "detect", "monitor"]
+  - category_id: interface
+    label: "Interface & Data Exchange"
+    description: "Directed signal/frame exchange across internal switches or system boundaries."
+    required_slots: ["actor", "capability"]
+    optional_slots: ["output_signal", "input_signal", "event_trigger", "operating_state", "performance_bound", "engineering_rationale"]
+    required_edges: ["satisfy", "verify"]
+    keyword_cues: ["transmit", "acquire", "forward", "publish", "channel", "boundary port"]
+  - category_id: performance
+    label: "Quantitative Timing & Performance"
+    description: "End-to-end latency, response timing, or throughput bounds."
+    required_slots: ["actor", "performance_bound"]
+    optional_slots: ["capability", "operating_state", "event_trigger", "output_signal", "input_signal", "engineering_rationale"]
+    requires_measurable_bound: true
+    required_edges: ["satisfy", "verify"]
+    keyword_cues: ["latency", "within", "ms", "response"]
+  - category_id: physical_budget
+    label: "Physical Mass & Power Allocation"
+    description: "Hardware mass, power dissipation, and physical resource limits."
+    required_slots: ["actor", "performance_bound"]
+    optional_slots: ["capability", "engineering_rationale"]
+    requires_measurable_bound: true
+    required_edges: ["satisfy", "verify"]
+    keyword_cues: ["mass", "kg", "power", "watt"]

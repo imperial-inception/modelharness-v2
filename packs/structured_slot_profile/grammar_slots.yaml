@@ -1,0 +1,177 @@
+default_category: functional_performance
+
+slots:
+  - slot_id: subject_actor
+    label: "Subject / Actor"
+    universal_role: actor_subject
+    description: "System, prime item, or subsystem responsible for satisfying the requirement."
+    cue_patterns: ['\bthe\s+[A-Za-z0-9_ -]{2,45}\s+shall\b']
+  - slot_id: functional_action
+    label: "Functional Behavior"
+    universal_role: action_capability
+    description: "Active function, signal processing, or communication action performed."
+    cue_patterns: ['\bshall\s+(transmit|acquire|route|forward|compute|display|distribute|publish|execute|detect|isolate|monitor|provide)\b']
+  - slot_id: design_characteristic
+    label: "Design / Architecture Characteristic"
+    universal_role: action_capability
+    description: "Physical hosting, redundancy architecture, mass, power, or construction rule."
+    cue_patterns: ['\b(house|host|weigh|mass|power\s+draw|power\s+dissipation|partition|dual[- ]redundant\s+architecture|physical\s+enclosure)\b']
+  - slot_id: suitability_characteristic
+    label: "Operational Suitability / RAMS Characteristic"
+    universal_role: action_capability
+    description: "Availability, reliability, maintainability, or dispatch readiness attribute."
+    cue_patterns: ['\b(availability|reliability|mtbf|dispatch\s+readiness|fault\s+coverage|built[- ]in[- ]test\s+coverage)\b']
+  - slot_id: output_interface
+    label: "Output Interface / Bus"
+    universal_role: output_channel
+    description: "Outbound port, virtual link, or data bus carrying produced signals."
+    cue_patterns: ['\b(to\s+(?:the\s+)?[A-Za-z0-9_-]+|on\s+[A-Za-z0-9_-]+\s*(?:Port|Bus|Channel|Link)|via\s+[A-Za-z0-9_/-]+|over\s+[^\.,;]+Channel)\b']
+  - slot_id: input_interface
+    label: "Input Interface / Bus"
+    universal_role: input_channel
+    description: "Inbound port, sensor interface, or bus supplying triggering/input data."
+    cue_patterns: ['\b(from\s+(?:the\s+)?[A-Za-z0-9_-]+|on\s+input\s+[A-Za-z0-9_-]+|through\s+(?:the\s+)?[A-Za-z0-9_ -]+port|via\s+input\s+[A-Za-z0-9_-]+)\b']
+  - slot_id: event_trigger
+    label: "Triggering Event ('When / Upon')"
+    universal_role: stimulus_trigger
+    description: "Discrete boundary stimulus or fault event initiating a timed response."
+    cue_patterns: ['\b(when|upon|if)\b']
+  - slot_id: response_timing
+    label: "Triggered Response Deadline"
+    universal_role: measurable_bound
+    description: "Maximum elapsed time from triggering stimulus to output completion."
+    cue_patterns: ['\bwithin\s+\d+(?:\.\d+)?\s*(ms|s|us|ns)\b']
+  - slot_id: performance_target
+    label: "Measurable Performance / Budget Bound"
+    universal_role: measurable_bound
+    description: "Quantitative limit, range, or threshold with explicit engineering units."
+    cue_patterns: ['(?:(?:<=|>=|<|>)|\b(?:not\s+exceed|at\s+least|at\s+most|within|between)\b)\s*[-+]?\d+(?:\.\d+)?\s*(?:ms|s|us|ns|kg|g|lb|W|mW|kW|Hz|kHz|MHz|GHz|Gbps|Mbps|MBps|kbps|bps|%|pct|degC|K)\b']
+  - slot_id: operational_state
+    label: "Operational Mode / State ('While In')"
+    universal_role: scope_mode
+    description: "Explicit system or equipment operating mode during which the requirement applies."
+    cue_patterns: ['\b(while\s+(?:operating\s+)?in\s+[A-Za-z0-9_-]+|during\s+[A-Za-z0-9_-]+\s+mode|in\s+[A-Za-z0-9_-]+\s+(?:mode|state))\b']
+  - slot_id: environmental_exposure
+    label: "Environmental Exposure Condition"
+    universal_role: scope_mode
+    description: "Ambient thermal, vibration, pressure, or EMI exposure envelope."
+    cue_patterns: ['\b(ambient\s+temperature|thermal\s+exposure|temperature\s+(?:down\s+to|of|between)|[-+]?\d+(?:\.\d+)?\s*(?:degC|K))\b']
+  - slot_id: exposure_duration
+    label: "Exposure / Mission Duration"
+    universal_role: measurable_bound
+    description: "Sustained time duration over which environmental or suitability criteria hold."
+    cue_patterns: ['\bfor\s+(?:at\s+least\s+)?\d+(?:\.\d+)?\s*(s|min|h|hour|hours|d|day|days)\b']
+  - slot_id: rationale_statement
+    label: "Engineering Rationale"
+    universal_role: rationale
+    description: "Recorded engineering justification or safety basis for the requirement."
+    cue_patterns: ['\brationale\s*:']
+
+categories:
+  - category_id: functional_performance
+    label: "Functional & Performance"
+    description: >-
+      Active functional behavior with mandatory operational state and measurable performance;
+      event-triggered responses require the complete [response_timing, event_trigger, input_interface] triad.
+    required_slots:
+      - subject_actor
+      - functional_action
+      - operational_state
+      - performance_target
+    optional_slots:
+      - output_interface
+      - input_interface
+      - event_trigger
+      - response_timing
+      - rationale_statement
+    co_required_groups:
+      - ["response_timing", "event_trigger", "input_interface"]
+    forbidden_slots:
+      - design_characteristic
+      - suitability_characteristic
+      - environmental_exposure
+    requires_state: true
+    requires_measurable_bound: true
+    required_edges:
+      - allocate
+      - satisfy
+      - refine
+      - verify
+    section_prefixes: ["3.2"]
+    keyword_cues: ["transmit", "acquire", "route", "forward", "compute", "display", "distribute", "publish"]
+
+  - category_id: design
+    label: "Design & Physical Architecture"
+    description: "Hardware hosting, redundancy topology, physical mass, and power budget constraints."
+    required_slots:
+      - subject_actor
+      - design_characteristic
+    optional_slots:
+      - performance_target
+      - output_interface
+      - input_interface
+      - rationale_statement
+    forbidden_slots:
+      - event_trigger
+      - response_timing
+      - environmental_exposure
+      - suitability_characteristic
+    requires_state: false
+    requires_measurable_bound: false
+    required_edges:
+      - allocate
+      - satisfy
+      - verify
+    section_prefixes: ["3.3", "3.4"]
+    keyword_cues: ["house", "host", "mass", "weigh", "power draw", "power dissipation", "enclosure"]
+
+  - category_id: environmental
+    label: "Environmental Envelope"
+    description: "Thermal, altitude, or environmental operating conditions scoped to an active mode."
+    required_slots:
+      - subject_actor
+      - environmental_exposure
+      - operational_state
+    optional_slots:
+      - exposure_duration
+      - performance_target
+      - functional_action
+      - rationale_statement
+    forbidden_slots:
+      - design_characteristic
+      - suitability_characteristic
+      - event_trigger
+    requires_state: true
+    requires_measurable_bound: true
+    required_edges:
+      - allocate
+      - satisfy
+      - refine
+      - verify
+    section_prefixes: ["3.5", "3.7"]
+    keyword_cues: ["ambient temperature", "degC", "kelvin", "thermal exposure"]
+
+  - category_id: suitability
+    label: "Operational Suitability & RAMS"
+    description: "Quantitative availability, reliability, maintainability, and fault-coverage targets."
+    required_slots:
+      - subject_actor
+      - suitability_characteristic
+      - performance_target
+    optional_slots:
+      - operational_state
+      - exposure_duration
+      - rationale_statement
+    forbidden_slots:
+      - event_trigger
+      - response_timing
+      - environmental_exposure
+    requires_state: false
+    requires_measurable_bound: true
+    required_edges:
+      - allocate
+      - satisfy
+      - refine
+      - verify
+    section_prefixes: ["3.6"]
+    keyword_cues: ["availability", "reliability", "mtbf", "dispatch readiness"]

@@ -1,0 +1,82 @@
+pack_id: ears_incose_default
+name: "Open ISO/IEC/IEEE 29148 & INCOSE GtWR v4 (EARS Default)"
+version: "2.1.0"
+description: >-
+  Default open Systems Engineering governance pack implementing ISO/IEC/IEEE 29148,
+  INCOSE Guide to Writing Requirements v4, EARS clause patterns, and pure OMG SysML v2.
+
+assurance_levels:
+  - DAL-A
+  - DAL-B
+  - DAL-C
+  - DAL-D
+  - DAL-E
+  - QM
+
+critical_assurance_levels:
+  - DAL-A
+  - DAL-B
+
+verification_methods:
+  - Inspection
+  - Analysis
+  - Demonstration
+  - Test
+
+vague_terms:
+  - quickly
+  - safely
+  - adequate
+  - efficiently
+  - user-friendly
+  - fast
+  - reliable
+  - robust
+  - seamlessly
+  - properly
+  - timely
+  - reasonable
+  - as soon as possible
+  - appropriate
+
+rigor_rules:
+  - assurance_levels: ["DAL-A", "DAL-B"]
+    categories: ["performance", "interface"]
+    discouraged_methods: ["Inspection"]
+    recommended_methods: ["Test", "Analysis"]
+    advisory_message: >-
+      High-assurance quantitative performance/interface requirements should be verified
+      by Test or Analysis rather than Inspection alone.
+
+hierarchy:
+  levels:
+    - System
+    - Subsystem
+    - Component
+    - Software
+  level_prefixes:
+    "SYS-": System
+    "SUB-": Subsystem
+    "REQ-": Component
+    "SW-": Software
+  conservation_laws:
+    latency: additive
+    mass: additive
+    power: additive
+
+metrics:
+  - metric_id: latency
+    dimension: duration
+    sysml_value_type: DurationValue
+    part_attribute: processingLatency
+    default_unit: ms
+  - metric_id: mass
+    dimension: mass
+    sysml_value_type: MassValue
+    part_attribute: mass
+    default_unit: kg
+  - metric_id: power
+    dimension: power
+    sysml_value_type: PowerValue
+    part_attribute: powerDraw
+    default_unit: W

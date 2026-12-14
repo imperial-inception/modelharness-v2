@@ -1,0 +1,139 @@
+version: "2.1"
+domain: "modular_avionics_8lru_profile"
+
+entities:
+  - canonical_id: CommonCoreSystem
+    full_name: "Modular Avionics Common Core System"
+    aliases:
+      - "Common Core System"
+      - "CCS"
+      - "Modular Avionics System"
+      - "IMA Platform"
+      - "Alert System"
+    library_type: "AvionicsLibrary::SystemOfInterest"
+    role: "soi"
+    default_dal: "DAL-A"
+    description: "Top-level System-of-Interest hosting computing cabinets, switched network fabric, and distributed concentrators."
+
+  - canonical_id: CCR_Cabinet
+    full_name: "Common Computing Resource Cabinet"
+    aliases:
+      - "CCR_Cabinet"
+      - "CCR"
+      - "Common Computing Resource"
+      - "Computing Cabinet"
+    library_type: "ConceptProfileLibrary::ProfileCCR"
+    role: "internal"
+    default_dal: "DAL-A"
+    description: "Primary computing cabinet housing hosted processing modules and core switches."
+
+  - canonical_id: GPM_Flight
+    full_name: "Flight Guidance General Processing Module"
+    aliases:
+      - "GPM_Flight"
+      - "GPM"
+      - "General Processing Module"
+      - "Flight Processing Module"
+    library_type: "ConceptProfileLibrary::ProfileGPM"
+    role: "internal"
+    default_dal: "DAL-A"
+    description: "Hosted IMA compute module executing partitioned guidance and fault-detection software."
+
+  - canonical_id: ACS_A
+    full_name: "Avionics Core Switch Channel A"
+    aliases:
+      - "ACS_A"
+      - "ACS-A"
+      - "Core Switch A"
+      - "Channel A Core Switch"
+    library_type: "ConceptProfileLibrary::ProfileACS"
+    role: "internal"
+    default_dal: "DAL-A"
+    description: "Channel A core deterministic Ethernet switch."
+
+  - canonical_id: ACS_B
+    full_name: "Avionics Core Switch Channel B"
+    aliases:
+      - "ACS_B"
+      - "ACS-B"
+      - "Core Switch B"
+      - "Channel B Core Switch"
+    library_type: "ConceptProfileLibrary::ProfileACS"
+    role: "internal"
+    default_dal: "DAL-A"
+    description: "Independent Channel B core deterministic Ethernet switch."
+
+  - canonical_id: ARS_Fwd
+    full_name: "Forward Avionics Remote Switch"
+    aliases:
+      - "ARS_Fwd"
+      - "ARS"
+      - "Forward Remote Switch"
+      - "Avionics Remote Switch"
+    library_type: "ConceptProfileLibrary::ProfileARS"
+    role: "internal"
+    default_dal: "DAL-A"
+    description: "Forward bay remote switch concentrating distributed flight-deck and nose LRUs."
+
+  - canonical_id: RDC_AirData
+    full_name: "Air Data Remote Data Concentrator"
+    aliases:
+      - "RDC_AirData"
+      - "RDC"
+      - "Remote Data Concentrator"
+      - "Air Data Concentrator"
+    library_type: "ConceptProfileLibrary::ProfileRDC"
+    role: "internal"
+    default_dal: "DAL-A"
+    description: "Distributed data concentrator digitizing external air-data sensor inputs."
+
+  - canonical_id: GDU_Primary
+    full_name: "Primary Graphics Display Unit"
+    aliases:
+      - "GDU_Primary"
+      - "GDU"
+      - "Graphics Display Unit"
+      - "Primary Flight Display"
+      - "CAS"
+      - "Crew Alerting System"
+    library_type: "ConceptProfileLibrary::GDU"
+    role: "internal"
+    default_dal: "DAL-A"
+    description: "Flight-deck graphics display unit rendering primary alerts and flight guidance."
+
+  - canonical_id: FCM_Primary
+    full_name: "Primary Flight Control Module"
+    aliases:
+      - "FCM_Primary"
+      - "FCM"
+      - "Flight Control Module"
+      - "Flight Control Computer"
+      - "FMC"
+    library_type: "ConceptProfileLibrary::FCM"
+    role: "internal"
+    default_dal: "DAL-A"
+    description: "Closed-loop flight control computing LRU consuming guidance and air-data frames."
+
+  - canonical_id: NMS_Server
+    full_name: "Network & Maintenance Server"
+    aliases:
+      - "NMS_Server"
+      - "NMS"
+      - "Network Maintenance Server"
+      - "Maintenance Terminal"
+    library_type: "ConceptProfileLibrary::NMS"
+    role: "internal"
+    default_dal: "DAL-D"
+    description: "Non-critical DAL-D onboard diagnostic and maintenance recording server."
+
+  - canonical_id: AirDataSensor
+    full_name: "External Air Data Sensor Probe"
+    aliases:
+      - "AirDataSensor"
+      - "Air Data Sensor"
+      - "External Air Data Probe"
+      - "Pitot-Static Probe"
+    library_type: "AvionicsLibrary::ExternalActor"
+    role: "external"
+    default_dal: "DAL-A"
+    description: "External sensor outside the Common Core System boundary supplying air-data Measurements."

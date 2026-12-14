@@ -13,19 +13,24 @@ Strictly obeys Architectural Guardrail #10:
 
 from __future__ import annotations
 
+import hashlib
 import json
 import math
 import os
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Callable, Sequence
+from typing import TYPE_CHECKING, Any, Callable, Sequence
 
 import yaml
 from rank_bm25 import BM25Okapi
+from sysml import MetadataDefinition
 
-from core.parser_adapter import DEFAULT_LIBRARIES_DIR, load_sysml_model
-from core.schemas import EntityClaim, IntentBundle, InterfaceFlowClaim
+from core.parser_adapter import DEFAULT_LIBRARIES_DIR, _safe_getattr, load_sysml_model
+from core.schemas import EntityClaim, IntentBundle, InterfaceFlowClaim, SlotBundleClaim
+
+if TYPE_CHECKING:
+    from core.pack_loader import GovernancePack
 
 DEFAULT_GLOSSARY_PATH = DEFAULT_LIBRARIES_DIR / "domain_glossary.yaml"
 DEFAULT_LIBRARY_PATH = DEFAULT_LIBRARIES_DIR / "AvionicsLibrary.sysml"
@@ -143,6 +148,7 @@ class ThreeStoreRetriever:
         glossary_path: Path = DEFAULT_GLOSSARY_PATH,
         library_path: Path = DEFAULT_LIBRARY_PATH,
         examples_path: Path = DEFAULT_EXAMPLES_PATH,
+        pack: GovernancePack | None = None,
         active_model_path: str | Path | None = None,
         embedding_model: str | None = None,
         llm_provider: str | None = None,
@@ -154,9 +160,14 @@ class ThreeStoreRetriever:
         self._store2_docs: list[RAGDocument] = []
         self._store3_docs: list[RAGDocument] = []
         self._seen_store2_ids: set[str] = set()
+        self.pack = pack
 
-        self._load_store1(glossary_path, library_path)
-        self._load_store3(examples_path)
+        eff_glossary = pack.glossary_path if pack is not None else glossary_path
+        eff_examples = pack.examples_path if pack is not None else examples_path
+        eff_lib_paths = pack.all_library_files if pack is not None else (library_path,)
+
+        self._load_store1(eff_glossary, eff_lib_paths)
+        self._load_store3(eff_examples)
         if active_model_path is not None:
             self.index_active_sysml_model(active_model_path)
 
@@ -169,6 +180,28 @@ class ThreeStoreRetriever:
         self._embed_fn = embed_fn or _default_embed_fn(emb_model, base_url, prov, api_key)
         self._hybrid_enabled = self._embed_fn is not None
 
+    @classmethod
+    def from_pack(
+        cls,
+        pack: GovernancePack,
+        *,
+        active_model_path: str | Path | None = None,
+        embedding_model: str | None = None,
+        embed_fn: Callable[[list[str]], list[list[float]]] | None = None,
+    ) -> ThreeStoreRetriever:
+        return cls(
+            pack=pack,
+            active_model_path=active_model_path,
+            embedding_model=embedding_model,
+            embed_fn=embed_fn,
+        )
+
+    def store1_2_digest(self) -> str:
+        """Compute deterministic SHA-256 digest of Store 1 + Store 2 context for cache invalidation (`SA-4`)."""
+        items = sorted((d.citation_id, d.content) for d in [*self._store1_docs, *self._store2_docs])
+        canonical = json.dumps(items, separators=(",", ":"))
+        return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+
     @property
     def mode(self) -> str:
         return "hybrid_rrf" if self._hybrid_enabled else "bm25"
@@ -177,15 +210,16 @@ class ThreeStoreRetriever:
     def all_documents(self) -> list[RAGDocument]:
         return [*self._store1_docs, *self._store2_docs, *self._store3_docs]
 
-    def _load_store1(self, glossary_path: Path, library_path: Path) -> None:
-        """Store 1: Canonical System Glossary & AvionicsLibrary Catalog."""
+    def _load_store1(self, glossary_path: Path, library_paths: Sequence[Path]) -> None:
+        """Store 1: Canonical System Glossary & Pack Library Catalog (Part/Port/Item/Metadata Defs)."""
+        seen_lib_ids: set[str] = set()
         if glossary_path.exists():
             data = yaml.safe_load(glossary_path.read_text(encoding="utf-8")) or {}
             for ent in data.get("entities", []):
                 cid = str(ent["canonical_id"])
                 aliases = ", ".join(ent.get("aliases", []))
                 role = ent.get("role", "internal")
-                lib_type_short = str(ent.get("library_type", "AvionicsLibrary::LRU")).split("::")[-1].strip()
+                lib_type_short = str(ent.get("library_type", "LRU")).split("::")[-1].strip()
                 desc = ent.get("description", "")
                 content = (
                     f"Canonical ID: {cid} | Role: {role} | LibraryType: {lib_type_short} | "
@@ -201,24 +235,90 @@ class ThreeStoreRetriever:
                     )
                 )
 
-        if library_path.exists():
-            loaded_lib = load_sysml_model(library_path, include_workspace_libraries=False)
-            for part in loaded_lib.parts:
-                if not part.is_definition:
-                    continue
-                content = (
-                    f"Library PartDef AvionicsLibrary::{part.name} "
-                    f"(supertypes: {list(part.supertype_names)})"
-                )
-                self._store1_docs.append(
-                    RAGDocument(
-                        citation_id=f"library:{part.name}",
-                        store="glossary",
-                        title=part.name,
-                        content=content,
-                        search_text=f"AvionicsLibrary {part.name} {' '.join(part.supertype_names)}",
+        existing_libs = [p for p in library_paths if p.exists()]
+        for idx, lib_path in enumerate(existing_libs):
+            prior_libs = existing_libs[:idx]
+            with load_sysml_model(
+                lib_path,
+                extra_library_files=prior_libs,
+                include_workspace_libraries=True,
+            ) as loaded_lib:
+                pkg_label = lib_path.stem
+                for part in loaded_lib.parts:
+                    if not part.is_definition or not part.name:
+                        continue
+                    cid = f"library:{part.name}"
+                    if cid in seen_lib_ids:
+                        continue
+                    seen_lib_ids.add(cid)
+                    content = (
+                        f"Library PartDef {pkg_label}::{part.name} "
+                        f"(supertypes: {list(part.direct_supertypes or part.supertype_names)})"
                     )
-                )
+                    self._store1_docs.append(
+                        RAGDocument(
+                            citation_id=cid,
+                            store="glossary",
+                            title=part.name,
+                            content=content,
+                            search_text=f"{pkg_label} {part.name} {' '.join(part.supertype_names)}",
+                        )
+                    )
+
+                for pdef in loaded_lib.port_defs:
+                    if not pdef.name:
+                        continue
+                    cid = f"library:{pdef.name}"
+                    if cid in seen_lib_ids:
+                        continue
+                    seen_lib_ids.add(cid)
+                    self._store1_docs.append(
+                        RAGDocument(
+                            citation_id=cid,
+                            store="glossary",
+                            title=pdef.name,
+                            content=f"Library PortDef {pkg_label}::{pdef.name} (supertypes: {list(pdef.direct_supertypes)})",
+                            search_text=f"{pkg_label} {pdef.name} port {' '.join(pdef.direct_supertypes)}",
+                        )
+                    )
+
+                for idef in loaded_lib.item_defs:
+                    if not idef.name:
+                        continue
+                    cid = f"library:{idef.name}"
+                    if cid in seen_lib_ids:
+                        continue
+                    seen_lib_ids.add(cid)
+                    self._store1_docs.append(
+                        RAGDocument(
+                            citation_id=cid,
+                            store="glossary",
+                            title=idef.name,
+                            content=f"Library ItemDef {pkg_label}::{idef.name} (supertypes: {list(idef.direct_supertypes)})",
+                            search_text=f"{pkg_label} {idef.name} item {' '.join(idef.direct_supertypes)}",
+                        )
+                    )
+
+                if loaded_lib.model is not None:
+                    for el in loaded_lib.model.all():
+                        if isinstance(el, MetadataDefinition):
+                            mname = str(_safe_getattr(el, "declaredName") or "")
+                            if not mname or pkg_label not in str(_safe_getattr(el, "qualifiedName") or ""):
+                                continue
+                            cid = f"library:{mname}"
+                            if cid in seen_lib_ids:
+                                continue
+                            seen_lib_ids.add(cid)
+                            short = str(_safe_getattr(el, "declaredShortName") or "")
+                            self._store1_docs.append(
+                                RAGDocument(
+                                    citation_id=cid,
+                                    store="glossary",
+                                    title=mname,
+                                    content=f"Library MetadataDef {pkg_label}::{mname}" + (f" (<{short}>)" if short else ""),
+                                    search_text=f"{pkg_label} {mname} {short} metadata stereotype",
+                                )
+                            )
 
     def _load_store3(self, examples_path: Path) -> None:
         """Store 3: Approved Few-Shot Extraction Bank."""
@@ -252,46 +352,47 @@ class ThreeStoreRetriever:
 
     def index_active_sysml_model(self, sysml_path: str | Path) -> int:
         """Store 2: Dynamically index existing `.sysml` baseline via sysml-sdk (zero regex)."""
-        loaded = load_sysml_model(sysml_path)
-        added = 0
-        for part in loaded.parts:
-            cid = f"model:{part.name}"
-            if not part.name or cid in self._seen_store2_ids:
-                continue
-            self._seen_store2_ids.add(cid)
-            role = "external" if part.is_external else ("soi" if part.is_soi else "internal")
-            content = (
-                f"Active Model Part '{part.name}' ({part.qualified_name}) | Role: {role} | "
-                f"Types: {list(part.type_names or part.supertype_names)}"
-            )
-            self._store2_docs.append(
-                RAGDocument(
-                    citation_id=cid,
-                    store="active_model",
-                    title=part.name,
-                    content=content,
-                    search_text=f"{part.name} {part.qualified_name} {role} {' '.join(part.type_names)} {' '.join(part.supertype_names)}",
+        extra_libs = self.pack.all_library_files if self.pack is not None else None
+        with load_sysml_model(sysml_path, extra_library_files=extra_libs) as loaded:
+            added = 0
+            for part in loaded.parts:
+                cid = f"model:{part.name}"
+                if not part.name or cid in self._seen_store2_ids:
+                    continue
+                self._seen_store2_ids.add(cid)
+                role = "external" if part.is_external else ("soi" if part.is_soi else "internal")
+                content = (
+                    f"Active Model Part '{part.name}' ({part.qualified_name}) | Role: {role} | "
+                    f"Types: {list(part.type_names or part.supertype_names)}"
                 )
-            )
-            added += 1
+                self._store2_docs.append(
+                    RAGDocument(
+                        citation_id=cid,
+                        store="active_model",
+                        title=part.name,
+                        content=content,
+                        search_text=f"{part.name} {part.qualified_name} {role} {' '.join(part.type_names)} {' '.join(part.supertype_names)}",
+                    )
+                )
+                added += 1
 
-        for port in loaded.ports:
-            cid = f"model:{port.base_port_def_name or port.name}"
-            if cid in self._seen_store2_ids:
-                continue
-            self._seen_store2_ids.add(cid)
-            item_desc = ", ".join(f"{i.name}:{','.join(i.item_type_names)}" for i in port.items)
-            content = f"Active Model Port '{port.base_port_def_name}' (items: {item_desc})"
-            self._store2_docs.append(
-                RAGDocument(
-                    citation_id=cid,
-                    store="active_model",
-                    title=port.base_port_def_name or port.name,
-                    content=content,
-                    search_text=f"{port.name} {port.base_port_def_name or ''} {item_desc}",
+            for port in loaded.ports:
+                cid = f"model:{port.base_port_def_name or port.name}"
+                if cid in self._seen_store2_ids:
+                    continue
+                self._seen_store2_ids.add(cid)
+                item_desc = ", ".join(f"{i.name}:{','.join(i.item_type_names)}" for i in port.items)
+                content = f"Active Model Port '{port.base_port_def_name}' (items: {item_desc})"
+                self._store2_docs.append(
+                    RAGDocument(
+                        citation_id=cid,
+                        store="active_model",
+                        title=port.base_port_def_name or port.name,
+                        content=content,
+                        search_text=f"{port.name} {port.base_port_def_name or ''} {item_desc}",
+                    )
                 )
-            )
-            added += 1
+                added += 1
         return added
 
     def add_active_bundle(self, bundle: IntentBundle) -> int:
@@ -329,6 +430,22 @@ class ThreeStoreRetriever:
                         )
                     )
                     added += 1
+            elif isinstance(claim, SlotBundleClaim):
+                for sa in claim.slots:
+                    if sa.slot_id in ("subject_actor", "actor") and sa.value.strip():
+                        cid = f"model:{sa.value.strip()}"
+                        if cid not in self._seen_store2_ids:
+                            self._seen_store2_ids.add(cid)
+                            self._store2_docs.append(
+                                RAGDocument(
+                                    citation_id=cid,
+                                    store="active_model",
+                                    title=sa.value.strip(),
+                                    content=f"Batch Slot Actor '{sa.value.strip()}' (from {bundle.req_id})",
+                                    search_text=f"{sa.value.strip()} {bundle.req_id}",
+                                )
+                            )
+                            added += 1
         return added
 
     def _bm25_rank(self, docs: list[RAGDocument], query: str, top_k: int) -> list[RAGDocument]:

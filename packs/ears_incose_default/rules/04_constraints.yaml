@@ -1,0 +1,149 @@
+# Layer 2 Architecture Decision Table 04: Bound Constraints, Verification (IADT) & Traceability
+# Maps quantitative constraints, V-Model verification cases, derive, and satisfy constructs.
+
+table_id: dt_constraints
+name: ConstraintAndTraceabilityADT
+claim_type: constraint_and_verification
+hit_policy: first
+
+inputs:
+  - id: in_kind
+    name: ClaimKind
+    field: claim_kind
+  - id: in_sub
+    name: MetricOrMethod
+    field: metric_or_method
+  - id: in_dal
+    name: DAL
+    field: dal
+
+outputs:
+  - id: out_rule_id
+    name: RuleId
+    field: rule_id
+  - id: out_construct
+    name: SysMLConstruct
+    field: sysml_construct
+  - id: out_package
+    name: TargetPackage
+    field: target_package
+  - id: out_conj
+    name: ConjugationPolicy
+    field: conjugation_policy
+  - id: out_redund
+    name: RedundancyPolicy
+    field: redundancy_policy
+  - id: out_tags
+    name: ValidationTags
+    field: validation_tags
+
+rules:
+  - id: ADT-CON-001
+    when: { claim_kind: '"constraint"', metric_or_method: '"latency"', dal: '"DAL-A", "DAL-B"' }
+    then:
+      rule_id: '"ADT-CON-001"'
+      sysml_construct: '"assert_latency_budget_constraint"'
+      target_package: '"Physical"'
+      conjugation_policy: '"none"'
+      redundancy_policy: '"none"'
+      validation_tags: '"MH-07,MH-10"'
+
+  - id: ADT-CON-002
+    when: { claim_kind: '"constraint"', metric_or_method: '"latency"', dal: '"DAL-C", "DAL-D", "DAL-E", "QM"' }
+    then:
+      rule_id: '"ADT-CON-002"'
+      sysml_construct: '"assert_latency_budget_constraint"'
+      target_package: '"Physical"'
+      conjugation_policy: '"none"'
+      redundancy_policy: '"none"'
+      validation_tags: '"MH-07,MH-10"'
+
+  - id: ADT-CON-003
+    when: { claim_kind: '"constraint"', metric_or_method: '"mass"', dal: '"DAL-A", "DAL-B", "DAL-C", "DAL-D", "DAL-E", "QM"' }
+    then:
+      rule_id: '"ADT-CON-003"'
+      sysml_construct: '"assert_mass_budget_constraint"'
+      target_package: '"Physical"'
+      conjugation_policy: '"none"'
+      redundancy_policy: '"none"'
+      validation_tags: '"MH-07,MH-10"'
+
+  - id: ADT-CON-004
+    when: { claim_kind: '"constraint"', metric_or_method: '"power"', dal: '"DAL-A", "DAL-B", "DAL-C", "DAL-D", "DAL-E", "QM"' }
+    then:
+      rule_id: '"ADT-CON-004"'
+      sysml_construct: '"assert_power_budget_constraint"'
+      target_package: '"Physical"'
+      conjugation_policy: '"none"'
+      redundancy_policy: '"none"'
+      validation_tags: '"MH-07,MH-10"'
+
+  - id: ADT-VER-001
+    when: { claim_kind: '"verification"', metric_or_method: '"Test"', dal: '"DAL-A", "DAL-B", "DAL-C", "DAL-D", "DAL-E", "QM"' }
+    then:
+      rule_id: '"ADT-VER-001"'
+      sysml_construct: '"verification_case_test"'
+      target_package: '"Verification"'
+      conjugation_policy: '"none"'
+      redundancy_policy: '"none"'
+      validation_tags: '"MH-06,MH-12"'
+
+  - id: ADT-VER-002
+    when: { claim_kind: '"verification"', metric_or_method: '"Analysis"', dal: '"DAL-A", "DAL-B", "DAL-C", "DAL-D", "DAL-E", "QM"' }
+    then:
+      rule_id: '"ADT-VER-002"'
+      sysml_construct: '"verification_case_analysis"'
+      target_package: '"Verification"'
+      conjugation_policy: '"none"'
+      redundancy_policy: '"none"'
+      validation_tags: '"MH-06,MH-12"'
+
+  - id: ADT-VER-003
+    when: { claim_kind: '"verification"', metric_or_method: '"Inspection"', dal: '"DAL-A", "DAL-B", "DAL-C", "DAL-D", "DAL-E", "QM"' }
+    then:
+      rule_id: '"ADT-VER-003"'
+      sysml_construct: '"verification_case_inspection"'
+      target_package: '"Verification"'
+      conjugation_policy: '"none"'
+      redundancy_policy: '"none"'
+      validation_tags: '"MH-06,MH-12"'
+
+  - id: ADT-VER-004
+    when: { claim_kind: '"verification"', metric_or_method: '"Demonstration"', dal: '"DAL-A", "DAL-B", "DAL-C", "DAL-D", "DAL-E", "QM"' }
+    then:
+      rule_id: '"ADT-VER-004"'
+      sysml_construct: '"verification_case_demonstration"'
+      target_package: '"Verification"'
+      conjugation_policy: '"none"'
+      redundancy_policy: '"none"'
+      validation_tags: '"MH-06,MH-12"'
+
+  - id: ADT-REQ-001
+    when: { claim_kind: '"requirement"', metric_or_method: '"top_level"', dal: '"DAL-A", "DAL-B", "DAL-C", "DAL-D", "DAL-E", "QM"' }
+    then:
+      rule_id: '"ADT-REQ-001"'
+      sysml_construct: '"requirement_top_level_with_provenance"'
+      target_package: '"Requirements"'
+      conjugation_policy: '"none"'
+      redundancy_policy: '"none"'
+      validation_tags: '"MH-05,MH-11,MH-12"'
+
+  - id: ADT-REQ-002
+    when: { claim_kind: '"requirement"', metric_or_method: '"derived"', dal: '"DAL-A", "DAL-B", "DAL-C", "DAL-D", "DAL-E", "QM"' }
+    then:
+      rule_id: '"ADT-REQ-002"'
+      sysml_construct: '"requirement_derived_with_derivation_and_provenance"'
+      target_package: '"Requirements"'
+      conjugation_policy: '"none"'
+      redundancy_policy: '"none"'
+      validation_tags: '"MH-05,MH-11,MH-12"'
+
+  - id: ADT-SAT-001
+    when: { claim_kind: '"satisfy"', metric_or_method: '"direct"', dal: '"DAL-A", "DAL-B", "DAL-C", "DAL-D", "DAL-E", "QM"' }
+    then:
+      rule_id: '"ADT-SAT-001"'
+      sysml_construct: '"satisfy_requirement_by_part"'
+      target_package: '"Physical"'
+      conjugation_policy: '"none"'
+      redundancy_policy: '"none"'
+      validation_tags: '"MH-05"'

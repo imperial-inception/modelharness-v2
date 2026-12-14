@@ -34,6 +34,11 @@ def compile_yaml_rule_dict(spec: dict[str, Any]) -> dict[str, Any]:
 
     input_field_to_id = {inp["field"]: inp["id"] for inp in inputs}
     output_field_to_id = {out["field"]: out["id"] for out in outputs}
+    output_defaults = {
+        str(out["field"]): str(out["default"])
+        for out in spec["outputs"]
+        if "default" in out and out["default"] is not None
+    }
 
     compiled_rules: list[dict[str, str]] = []
     for row in spec["rules"]:
@@ -46,11 +51,14 @@ def compile_yaml_rule_dict(spec: dict[str, Any]) -> dict[str, Any]:
             entry[col_id] = "" if raw_cond is None else str(raw_cond)
 
         for field_name, col_id in output_field_to_id.items():
-            if field_name not in then_map:
+            if field_name in then_map:
+                entry[col_id] = str(then_map[field_name])
+            elif field_name in output_defaults:
+                entry[col_id] = output_defaults[field_name]
+            else:
                 raise ValueError(
                     f"ADT table '{table_id}' rule '{row['id']}' missing output field '{field_name}'."
                 )
-            entry[col_id] = str(then_map[field_name])
 
         compiled_rules.append(entry)
 

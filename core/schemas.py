@@ -10,18 +10,22 @@ import hashlib
 import json
 from typing import Annotated, Any, Literal, Sequence
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from core.parser_adapter import compute_requirement_hash
 
 STRICT_FROZEN_CONFIG = ConfigDict(extra="forbid", frozen=True, strict=True)
 
-DALLevel = Literal["DAL-A", "DAL-B", "DAL-C", "DAL-D", "DAL-E", "QM"]
-VerificationMethod = Literal["Inspection", "Analysis", "Demonstration", "Test"]
+DEFAULT_DAL_LEVELS: tuple[str, ...] = ("DAL-A", "DAL-B", "DAL-C", "DAL-D", "DAL-E", "QM")
+DEFAULT_VERIFICATION_METHODS: tuple[str, ...] = ("Inspection", "Analysis", "Demonstration", "Test")
+DEFAULT_CONSTRAINT_METRICS: tuple[str, ...] = ("latency", "mass", "power")
+
+DALLevel = Annotated[str, Field(min_length=1)]
+VerificationMethod = Annotated[str, Field(min_length=1)]
 BoundaryRole = Literal["soi", "internal", "external"]
 TargetPackage = Literal["Requirements", "Logical", "Physical", "Verification"]
 ConstraintOperator = Literal["<=", "<", ">=", ">", "=="]
-ConstraintMetric = Literal["latency", "mass", "power"]
+ConstraintMetric = Annotated[str, Field(min_length=1)]
 ScreeningStatus = Literal["PASS", "QUARANTINE"]
 
 
@@ -41,7 +45,7 @@ class StrictModel(BaseModel):
 
 
 class RequirementRow(StrictModel):
-    """Raw structured requirement row ingested from CSV/Excel or single-req input."""
+    """Raw structured requirement row ingested from CSV/Excel/ReqIF or single-req input."""
 
     req_id: str
     parent_req_id: str | None = None
@@ -49,6 +53,10 @@ class RequirementRow(StrictModel):
     dal: str = ""
     verification_method: str = ""
     owner: str = ""
+    category: str = ""
+    spec_level: str = ""
+    doc_section: str = ""
+    rationale_note: str = ""
 
 
 class QualityScreeningResult(StrictModel):
@@ -66,6 +74,12 @@ class QualityScreeningResult(StrictModel):
     vague_terms: tuple[str, ...] = ()
     quarantine_reasons: tuple[str, ...] = ()
     status: ScreeningStatus
+    inferred_category: str = ""
+    spec_level: str = ""
+    populated_slots: tuple[str, ...] = ()
+    missing_slots: tuple[str, ...] = ()
+    remediation_hints: tuple[str, ...] = ()
+    advisories: tuple[str, ...] = ()
 
 
 # ---------------------------------------------------------------------------
@@ -147,12 +161,68 @@ class VerificationClaim(StrictModel):
     dal: DALLevel
 
 
+class SlotAssignment(StrictModel):
+    """Extracted requirement anatomy slot assignment grounded to source requirement text."""
+
+    slot_id: str
+    value: str
+    source_span: str | None = None
+
+
+class EntityMetricAssignment(StrictModel):
+    """Pack-defined quantitative attribute bound to an entity without altering legacy EntityClaim hashes."""
+
+    entity: str
+    metric: str
+    value: float
+    unit: str
+
+
+class SlotBundleClaim(StrictModel):
+    """Pack-driven multi-slot requirement anatomy claim (`MH-SYS-01`, `MH-SYS-02` SHA-256 safe)."""
+
+    claim_type: Literal["slot_bundle"] = "slot_bundle"
+    category: str
+    spec_level: str = ""
+    doc_section: str = ""
+    rationale_note: str = ""
+    slots: tuple[SlotAssignment, ...] = ()
+    entity_metrics: tuple[EntityMetricAssignment, ...] = ()
+
+    @field_validator("slots", mode="after")
+    @classmethod
+    def _sort_slots(cls, v: tuple[SlotAssignment, ...]) -> tuple[SlotAssignment, ...]:
+        return tuple(sorted(v, key=lambda s: (s.slot_id, s.value)))
+
+    @field_validator("entity_metrics", mode="after")
+    @classmethod
+    def _sort_entity_metrics(
+        cls, v: tuple[EntityMetricAssignment, ...]
+    ) -> tuple[EntityMetricAssignment, ...]:
+        return tuple(sorted(v, key=lambda m: (m.entity, m.metric)))
+
+
+class QualitativeSpecClaim(StrictModel):
+    """Structured design, environmental, or suitability qualitative specification claim."""
+
+    claim_type: Literal["qualitative_spec"] = "qualitative_spec"
+    spec_id: str
+    subject_entity: str
+    spec_kind: str
+    statement: str
+    condition_state: str | None = None
+    duration_value: float | None = None
+    duration_unit: str | None = None
+
+
 ClaimUnion = Annotated[
     EntityClaim
     | InterfaceFlowClaim
     | BehaviorStateClaim
     | ConstraintClaim
-    | VerificationClaim,
+    | VerificationClaim
+    | SlotBundleClaim
+    | QualitativeSpecClaim,
     Field(discriminator="claim_type"),
 ]
 
@@ -196,6 +266,8 @@ class SignedBaseline(StrictModel):
     bundle_sha256: str
     human_overridden: bool = False
     req_version: str = "1.0"
+    pack_id: str = "ears_incose_default"
+    pack_sha256: str = ""
 
     @staticmethod
     def compute_bundles_sha256(bundles: Sequence[IntentBundle]) -> str:
@@ -221,6 +293,8 @@ class SignedBaseline(StrictModel):
         quarantined_ids: Sequence[str] = (),
         human_overridden: bool = False,
         req_version: str = "1.0",
+        pack_id: str = "ears_incose_default",
+        pack_sha256: str = "",
     ) -> SignedBaseline:
         """Create and sign a new SignedBaseline after verifying mandatory gate fields."""
         bundle_tuple = tuple(sorted(bundles, key=lambda b: b.req_id))
@@ -246,6 +320,8 @@ class SignedBaseline(StrictModel):
             bundle_sha256=digest,
             human_overridden=human_overridden,
             req_version=req_version,
+            pack_id=pack_id,
+            pack_sha256=pack_sha256,
         )
 
     def verify_signature(self) -> bool:
@@ -327,6 +403,10 @@ class GraphRequirement(StrictModel):
     owner: str
     parent_req_id: str | None = None
     provenance: GraphProvenance
+    category: str = ""
+    spec_level: str = ""
+    rationale_note: str = ""
+    populated_slots: tuple[tuple[str, str], ...] = ()
 
 
 class GraphDerivation(StrictModel):
@@ -353,6 +433,12 @@ class GraphPortUsage(StrictModel):
     is_conjugated: bool
 
 
+class GraphEntityMetric(StrictModel):
+    attr_name: str
+    value: float
+    unit: str
+
+
 class GraphEntity(StrictModel):
     canonical_id: str
     def_name: str
@@ -366,6 +452,7 @@ class GraphEntity(StrictModel):
     switch_id: str | None = None
     channel_a: bool | None = None
     channel_b: bool | None = None
+    extra_metrics: tuple[GraphEntityMetric, ...] = ()
 
 
 class GraphBinding(StrictModel):
@@ -455,6 +542,40 @@ class GraphConflict(StrictModel):
     message: str
 
 
+class SemanticEdgeSpec(StrictModel):
+    """Explicit multi-relationship edge emitted by `hit_policy: collect` pack rules."""
+
+    edge_kind: Literal["allocate", "satisfy", "refine", "trace", "derive", "verify"]
+    source_ref: str
+    target_ref: str
+    rule_id: str = ""
+    req_id: str = ""
+
+
+class GraphQualitativeSpec(StrictModel):
+    """Canonicalized qualitative design/environmental/suitability specification node."""
+
+    spec_id: str
+    def_name: str
+    usage_name: str
+    subject_entity: str
+    spec_kind: str
+    statement: str
+    condition_state: str | None = None
+    duration_value: float | None = None
+    duration_unit: str | None = None
+    source_req_id: str = ""
+
+
+class UnmanagedAstSlice(StrictModel):
+    """Raw UTF-8 byte-accurate Cameo element slice preserved across `--baseline` merges."""
+
+    owner_package: str
+    anchor_order: int
+    element_qname: str = ""
+    raw_sysml: str = ""
+
+
 class SemanticModelGraph(StrictModel):
     """Canonicalized, deduplicated, lexicographically sortable IR for Layer 5 SysML emission."""
 
@@ -488,6 +609,11 @@ class SemanticModelGraph(StrictModel):
     math_rollups: tuple[GraphMathRollup, ...] = ()
     conflicts: tuple[GraphConflict, ...] = ()
     directives_applied: tuple[ConstructDirective, ...] = ()
+    pack_id: str = "ears_incose_default"
+    semantic_edges: tuple[SemanticEdgeSpec, ...] = ()
+    qualitative_specs: tuple[GraphQualitativeSpec, ...] = ()
+    element_stereotypes: tuple[tuple[str, tuple[str, ...]], ...] = ()
+    unmanaged_slices: tuple[UnmanagedAstSlice, ...] = ()
 
     @property
     def provenance_by_req_id(self) -> dict[str, GraphProvenance]:

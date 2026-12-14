@@ -1,14 +1,17 @@
-"""ModelHarness v2 — Scoped AST Semantic Diff Engine.
+"""ModelHarness v2.1 — Scoped 10-Bucket AST Semantic Diff Engine (`MH-SYS-09`).
 
 Compares two `.sysml` revisions purely via Open-MBEE `sysml-sdk` projections (zero regex / line diffs)
-and generates a plain-English engineering impact summary covering:
-  1. Parts
-  2. Ports & Conjugation (`Port` <-> `~Port`)
-  3. Flows
-  4. Constraints & Quantitative Budgets
-  5. Requirements
-  6. Satisfaction Links (`satisfy`)
-  7. Verification Links (`verify`)
+and generates a plain-English Systems Engineering impact summary covering 10 MBSE buckets:
+  1. `parts` (definitions, usages, quantitative attribute budgets, and `@Metadata` stereotypes)
+  2. `ports` (types & conjugation `Port` <-> `~Port`)
+  3. `flows` (directed ICD flows & payloads)
+  4. `constraints` (asserted quantitative rollups & pass/fail margins)
+  5. `requirements` (requirement baseline & `@Provenance` text hashes)
+  6. `satisfy` (physical satisfaction links)
+  7. `verify` (V-model verification links & IADT methods)
+  8. `states_actions` (logical operational modes & functional actions)
+  9. `allocations` (`allocate` logical-to-physical mappings)
+ 10. `refine_trace` (`#refine`, `#trace`, and `#derivation` links)
 """
 
 from __future__ import annotations
@@ -17,7 +20,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Literal
 
-from core.parser_adapter import LoadedModel, load_sysml_model
+from core.parser_adapter import LoadedModel, Quantity, load_sysml_model
 
 DiffCategory = Literal[
     "parts",
@@ -27,6 +30,9 @@ DiffCategory = Literal[
     "requirements",
     "satisfy",
     "verify",
+    "states_actions",
+    "allocations",
+    "refine_trace",
 ]
 ChangeType = Literal["ADDED", "REMOVED", "MODIFIED"]
 
@@ -85,8 +91,20 @@ def _rel_key(qname: str, root_packages: list[str]) -> str:
     return qname
 
 
+def _rel_dot_chain(chain: str, root_packages: list[str]) -> str:
+    return ".".join(_rel_key(seg, root_packages) for seg in chain.split(".") if seg)
+
+
+def _fmt_part_attrs(attrs: dict[str, Any]) -> dict[str, Any]:
+    out: dict[str, Any] = {}
+    for k in sorted(attrs):
+        v = attrs[k]
+        out[k] = v.format_str() if isinstance(v, Quantity) else v
+    return out
+
+
 def diff_loaded_models(old_model: LoadedModel, new_model: LoadedModel) -> SemanticDiffReport:
-    """Compare two LoadedModel instances across the 7 scoped semantic buckets."""
+    """Compare two `LoadedModel` instances across all 10 scoped MBSE semantic buckets."""
     report = SemanticDiffReport(
         old_path=str(old_model.source_path),
         new_path=str(new_model.source_path),
@@ -102,7 +120,7 @@ def diff_loaded_models(old_model: LoadedModel, new_model: LoadedModel) -> Semant
     old_pkgs = old_model.target_packages
     new_pkgs = new_model.target_packages
 
-    # 1. Parts
+    # 1. Parts (Definitions, Usages, Attributes, and Stereotypes)
     old_parts = {_rel_key(p.qualified_name, old_pkgs): p for p in old_model.parts}
     new_parts = {_rel_key(p.qualified_name, new_pkgs): p for p in new_model.parts}
     for key in sorted(set(old_parts) | set(new_parts)):
@@ -110,7 +128,13 @@ def diff_loaded_models(old_model: LoadedModel, new_model: LoadedModel) -> Semant
         if op is None and np is not None:
             kind = "part def" if np.is_definition else "part"
             report.changes.append(
-                DiffChange("parts", "ADDED", key, f"Added {kind} '{key}' (types: {list(np.type_names)}).", after=list(np.type_names))
+                DiffChange(
+                    "parts",
+                    "ADDED",
+                    key,
+                    f"Added {kind} '{key}' (types: {list(np.type_names)}).",
+                    after=list(np.type_names),
+                )
             )
         elif np is None and op is not None:
             kind = "part def" if op.is_definition else "part"
@@ -127,6 +151,32 @@ def diff_loaded_models(old_model: LoadedModel, new_model: LoadedModel) -> Semant
                         f"Retyped part '{key}': {list(op.type_names)} -> {list(np.type_names)}.",
                         before=list(op.type_names),
                         after=list(np.type_names),
+                    )
+                )
+            oa = _fmt_part_attrs(op.attributes)
+            na = _fmt_part_attrs(np.attributes)
+            if oa != na:
+                report.changes.append(
+                    DiffChange(
+                        "parts",
+                        "MODIFIED",
+                        key,
+                        f"Modified quantitative attributes on part '{key}': {oa} -> {na}.",
+                        before=oa,
+                        after=na,
+                    )
+                )
+            om = sorted(op.metadata.keys())
+            nm = sorted(np.metadata.keys())
+            if om != nm:
+                report.changes.append(
+                    DiffChange(
+                        "parts",
+                        "MODIFIED",
+                        key,
+                        f"Modified metadata stereotypes on part '{key}': {om} -> {nm}.",
+                        before=om,
+                        after=nm,
                     )
                 )
 
@@ -226,7 +276,13 @@ def diff_loaded_models(old_model: LoadedModel, new_model: LoadedModel) -> Semant
         oc, nc = old_cons.get(key), new_cons.get(key)
         if oc is None and nc is not None:
             report.changes.append(
-                DiffChange("constraints", "ADDED", key, f"Added bound constraint '{key}' ({nc['actual']} {nc['operator']} {nc['limit']}).", after=nc)
+                DiffChange(
+                    "constraints",
+                    "ADDED",
+                    key,
+                    f"Added bound constraint '{key}' ({nc['actual']} {nc['operator']} {nc['limit']}).",
+                    after=nc,
+                )
             )
         elif nc is None and oc is not None:
             report.changes.append(
@@ -291,7 +347,13 @@ def diff_loaded_models(old_model: LoadedModel, new_model: LoadedModel) -> Semant
         )
     for req_k, sat_k in sorted(old_sats - new_sats):
         report.changes.append(
-            DiffChange("satisfy", "REMOVED", req_k, f"Removed satisfy link: '{sat_k}' no longer satisfies '{req_k}'.", before=sat_k)
+            DiffChange(
+                "satisfy",
+                "REMOVED",
+                req_k,
+                f"Removed satisfy link: '{sat_k}' no longer satisfies '{req_k}'.",
+                before=sat_k,
+            )
         )
 
     # 7. Verification Links (`verify`)
@@ -308,7 +370,13 @@ def diff_loaded_models(old_model: LoadedModel, new_model: LoadedModel) -> Semant
         req_k, ver_k = key
         if ov is None and nv is not None:
             report.changes.append(
-                DiffChange("verify", "ADDED", req_k, f"Added verify link: '{ver_k}' verifies '{req_k}' (method={nv[0]}, dal={nv[1]}).", after=nv)
+                DiffChange(
+                    "verify",
+                    "ADDED",
+                    req_k,
+                    f"Added verify link: '{ver_k}' verifies '{req_k}' (method={nv[0]}, dal={nv[1]}).",
+                    after=nv,
+                )
             )
         elif nv is None and ov is not None:
             report.changes.append(
@@ -316,8 +384,127 @@ def diff_loaded_models(old_model: LoadedModel, new_model: LoadedModel) -> Semant
             )
         elif ov != nv:
             report.changes.append(
-                DiffChange("verify", "MODIFIED", req_k, f"Modified verification spec on '{ver_k}' for '{req_k}': {ov} -> {nv}.", before=ov, after=nv)
+                DiffChange(
+                    "verify",
+                    "MODIFIED",
+                    req_k,
+                    f"Modified verification spec on '{ver_k}' for '{req_k}': {ov} -> {nv}.",
+                    before=ov,
+                    after=nv,
+                )
             )
+
+    # 8. Logical States & Actions (`states_actions`)
+    old_states = {_rel_key(s.qualified_name, old_pkgs): s for s in old_model.states}
+    new_states = {_rel_key(s.qualified_name, new_pkgs): s for s in new_model.states}
+    for key in sorted(set(old_states) | set(new_states)):
+        ost, nst = old_states.get(key), new_states.get(key)
+        if ost is None and nst is not None:
+            report.changes.append(
+                DiffChange(
+                    "states_actions",
+                    "ADDED",
+                    key,
+                    f"Added {'state def' if nst.is_definition else 'state'} '{key}'.",
+                    after=list(nst.substates),
+                )
+            )
+        elif nst is None and ost is not None:
+            report.changes.append(
+                DiffChange(
+                    "states_actions",
+                    "REMOVED",
+                    key,
+                    f"Removed {'state def' if ost.is_definition else 'state'} '{key}'.",
+                    before=list(ost.substates),
+                )
+            )
+        elif ost is not None and nst is not None and ost.substates != nst.substates:
+            report.changes.append(
+                DiffChange(
+                    "states_actions",
+                    "MODIFIED",
+                    key,
+                    f"Modified substates on '{key}': {list(ost.substates)} -> {list(nst.substates)}.",
+                    before=list(ost.substates),
+                    after=list(nst.substates),
+                )
+            )
+
+    old_acts = {_rel_key(a.qualified_name, old_pkgs): a for a in old_model.actions}
+    new_acts = {_rel_key(a.qualified_name, new_pkgs): a for a in new_model.actions}
+    for key in sorted(set(old_acts) | set(new_acts)):
+        oa, na = old_acts.get(key), new_acts.get(key)
+        if oa is None and na is not None:
+            report.changes.append(
+                DiffChange(
+                    "states_actions",
+                    "ADDED",
+                    key,
+                    f"Added {'action def' if na.is_definition else 'action'} '{key}'.",
+                )
+            )
+        elif na is None and oa is not None:
+            report.changes.append(
+                DiffChange(
+                    "states_actions",
+                    "REMOVED",
+                    key,
+                    f"Removed {'action def' if oa.is_definition else 'action'} '{key}'.",
+                )
+            )
+
+    # 9. Logical-to-Physical Allocations (`allocations`)
+    old_allocs = {
+        (_rel_dot_chain(a.source_qname, old_pkgs), _rel_dot_chain(a.target_qname, old_pkgs))
+        for a in old_model.allocations
+    }
+    new_allocs = {
+        (_rel_dot_chain(a.source_qname, new_pkgs), _rel_dot_chain(a.target_qname, new_pkgs))
+        for a in new_model.allocations
+    }
+    for src_a, dst_a in sorted(new_allocs - old_allocs):
+        report.changes.append(
+            DiffChange("allocations", "ADDED", src_a, f"Added allocation: '{src_a}' -> '{dst_a}'.", after=dst_a)
+        )
+    for src_a, dst_a in sorted(old_allocs - new_allocs):
+        report.changes.append(
+            DiffChange("allocations", "REMOVED", src_a, f"Removed allocation: '{src_a}' -> '{dst_a}'.", before=dst_a)
+        )
+
+    # 10. Refinement, Trace & Derivation Links (`refine_trace`)
+    def _collect_rt_edges(m: LoadedModel, pkgs: list[str]) -> set[tuple[str, str, str]]:
+        edges: set[tuple[str, str, str]] = set()
+        for d in m.derivations:
+            edges.add(("derivation", _rel_key(d.original_qname, pkgs), _rel_key(d.derived_qname, pkgs)))
+        for rf in m.refines:
+            edges.add(("refine", _rel_key(rf.source_qname or "", pkgs), _rel_key(rf.target_qname or "", pkgs)))
+        for tr in m.traces:
+            edges.add(("trace", _rel_key(tr.source_qname or "", pkgs), _rel_key(tr.target_qname or "", pkgs)))
+        return edges
+
+    old_rt = _collect_rt_edges(old_model, old_pkgs)
+    new_rt = _collect_rt_edges(new_model, new_pkgs)
+    for kind, src_e, dst_e in sorted(new_rt - old_rt):
+        report.changes.append(
+            DiffChange(
+                "refine_trace",
+                "ADDED",
+                f"{src_e}->{dst_e}",
+                f"Added #{kind} relationship: '{src_e}' -> '{dst_e}'.",
+                after={"kind": kind, "source": src_e, "target": dst_e},
+            )
+        )
+    for kind, src_e, dst_e in sorted(old_rt - new_rt):
+        report.changes.append(
+            DiffChange(
+                "refine_trace",
+                "REMOVED",
+                f"{src_e}->{dst_e}",
+                f"Removed #{kind} relationship: '{src_e}' -> '{dst_e}'.",
+                before={"kind": kind, "source": src_e, "target": dst_e},
+            )
+        )
 
     return report
 
@@ -328,7 +515,9 @@ def diff_model_files(
     *,
     include_workspace_libraries: bool = True,
 ) -> SemanticDiffReport:
-    """Load two `.sysml` files via `sysml-sdk` and compute their scoped semantic diff."""
-    old_loaded = load_sysml_model(old_path, include_workspace_libraries=include_workspace_libraries)
-    new_loaded = load_sysml_model(new_path, include_workspace_libraries=include_workspace_libraries)
-    return diff_loaded_models(old_loaded, new_loaded)
+    """Load two `.sysml` files via `sysml-sdk`, close sessions deterministically, and compute 10-bucket diff."""
+    with (
+        load_sysml_model(old_path, include_workspace_libraries=include_workspace_libraries) as old_loaded,
+        load_sysml_model(new_path, include_workspace_libraries=include_workspace_libraries) as new_loaded,
+    ):
+        return diff_loaded_models(old_loaded, new_loaded)

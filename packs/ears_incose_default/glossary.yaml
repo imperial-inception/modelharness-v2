@@ -1,0 +1,147 @@
+# ModelHarness v2 — Canonical System Glossary (RAG Store 1)
+# Maps human requirement terminology and aliases to canonical SysML v2 identifiers,
+# AvionicsLibrary base types, and System-of-Interest boundary roles (soi | internal | external).
+
+version: "1.0"
+domain: "aerospace_ima_arinc664"
+
+entities:
+  - canonical_id: AlertSystem
+    full_name: "Avionics Alert System"
+    aliases:
+      - "Alert System"
+      - "Avionics Alert System"
+      - "Failure Alert System"
+    library_type: "AvionicsLibrary::SystemOfInterest"
+    role: "soi"
+    default_dal: "DAL-A"
+    description: "Top-level System-of-Interest for Pilot 1 FMC-to-CAS failure alerting."
+
+  - canonical_id: IMAPlatform
+    full_name: "Integrated Modular Avionics Platform"
+    aliases:
+      - "IMA Platform"
+      - "IMA System"
+      - "ARINC 664 IMA System"
+    library_type: "AvionicsLibrary::SystemOfInterest"
+    role: "soi"
+    default_dal: "DAL-A"
+    description: "Top-level System-of-Interest for Pilot 2 ARINC 664 Part 7 IMA architecture."
+
+  - canonical_id: FMC
+    full_name: "Flight Management Computer"
+    aliases:
+      - "Flight Management Computer"
+      - "FMC"
+      - "Flight Management System Computer"
+    library_type: "AvionicsLibrary::LRU"
+    role: "internal"
+    default_dal: "DAL-A"
+    description: "Internal avionics LRU responsible for sensor fault detection and alert generation."
+
+  - canonical_id: CAS
+    full_name: "Crew Alerting System"
+    aliases:
+      - "Crew Alerting System"
+      - "CAS"
+      - "Cockpit Alerting System"
+      - "Flight Deck Alerting Display"
+    library_type: "AvionicsLibrary::LRU"
+    role: "internal"
+    default_dal: "DAL-A"
+    description: "Internal avionics LRU presenting critical alerts to the flight crew."
+
+  - canonical_id: AirDataSensor
+    full_name: "Air Data Sensor"
+    aliases:
+      - "Air Data Sensor"
+      - "External Air Data Sensor"
+      - "ADS"
+      - "Pitot-Static Air Data Probe"
+    library_type: "AvionicsLibrary::ExternalActor"
+    role: "external"
+    default_dal: "DAL-A"
+    description: "External sensor actor outside the SoI boundary supplying air data and fault signals."
+
+  - canonical_id: CCR
+    full_name: "Common Computing Resource"
+    aliases:
+      - "Common Computing Resource"
+      - "CCR"
+      - "IMA Cabinet"
+      - "Core Computing Rack"
+    library_type: "AvionicsLibrary::CCR"
+    role: "internal"
+    default_dal: "DAL-A"
+    description: "IMA hardware cabinet hosting General Processing Modules and core interconnect."
+
+  - canonical_id: GPM
+    full_name: "General Processing Module"
+    aliases:
+      - "General Processing Module"
+      - "GPM"
+      - "IMA Compute Module"
+    library_type: "AvionicsLibrary::GPM"
+    role: "internal"
+    default_dal: "DAL-A"
+    description: "Hosted IMA computing module executing partitioned flight-critical and maintenance apps."
+
+  - canonical_id: ACS_A
+    full_name: "Avionics Core Switch Channel A"
+    aliases:
+      - "ACS_A"
+      - "ACS-A"
+      - "Core Switch A"
+      - "AFDX Switch A"
+      - "Channel A Switch"
+    library_type: "AvionicsLibrary::ACS"
+    role: "internal"
+    default_dal: "DAL-A"
+    description: "Primary Channel A ARINC 664 Part 7 Avionics Core Switch."
+
+  - canonical_id: ACS_B
+    full_name: "Avionics Core Switch Channel B"
+    aliases:
+      - "ACS_B"
+      - "ACS-B"
+      - "Core Switch B"
+      - "AFDX Switch B"
+      - "Channel B Switch"
+    library_type: "AvionicsLibrary::ACS"
+    role: "internal"
+    default_dal: "DAL-A"
+    description: "Independent redundant Channel B ARINC 664 Part 7 Avionics Core Switch."
+
+  - canonical_id: ARS
+    full_name: "Avionics Remote Switch"
+    aliases:
+      - "Avionics Remote Switch"
+      - "ARS"
+      - "Remote AFDX Switch"
+    library_type: "AvionicsLibrary::ARS"
+    role: "internal"
+    default_dal: "DAL-A"
+    description: "Remote ARINC 664 Part 7 switch bridging distributed zones to core switches."
+
+  - canonical_id: RDC
+    full_name: "Remote Data Concentrator"
+    aliases:
+      - "Remote Data Concentrator"
+      - "RDC"
+      - "Sensor Data Concentrator"
+    library_type: "AvionicsLibrary::RDC"
+    role: "internal"
+    default_dal: "DAL-A"
+    description: "Internal IMA concentrator acquiring external sensor signals via SoI boundary ports."
+
+  - canonical_id: MaintenanceTerminal
+    full_name: "Central Maintenance Terminal"
+    aliases:
+      - "Maintenance Terminal"
+      - "Central Maintenance Terminal"
+      - "Onboard Maintenance System"
+      - "OMS"
+    library_type: "AvionicsLibrary::LRU"
+    role: "internal"
+    default_dal: "DAL-D"
+    description: "Non-critical DAL-D maintenance logging receiver exempt from dual-channel redundancy."

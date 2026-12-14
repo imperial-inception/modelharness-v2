@@ -1,0 +1,74 @@
+# Multi-Edge Relationship Mapping Table (`hit_policy: collect`)
+# Evaluates populated universal slot roles to emit simultaneous MBSE traceability edges.
+
+table_id: dt_relationships
+name: MultiRelationshipCollectADT
+claim_type: slot_bundle
+hit_policy: collect
+
+inputs:
+  - id: in_cat
+    name: Category
+    field: category
+  - id: in_slots
+    name: PopulatedSlots
+    field: populated_slots
+  - id: in_parent
+    name: HasParent
+    field: has_parent
+
+outputs:
+  - id: out_rule_id
+    name: RuleId
+    field: rule_id
+  - id: out_construct
+    name: SysMLConstruct
+    field: sysml_construct
+  - id: out_package
+    name: TargetPackage
+    field: target_package
+  - id: out_conj
+    name: ConjugationPolicy
+    field: conjugation_policy
+    default: '"none"'
+  - id: out_redund
+    name: RedundancyPolicy
+    field: redundancy_policy
+    default: '"none"'
+  - id: out_tags
+    name: ValidationTags
+    field: validation_tags
+    default: '"MH-05"'
+
+rules:
+  - id: ADT-REL-001
+    when: { category: '', populated_slots: 'contains($, "actor")', has_parent: '' }
+    then:
+      rule_id: '"ADT-REL-001"'
+      sysml_construct: '"edge_satisfy_actor"'
+      target_package: '"Physical"'
+      validation_tags: '"MH-05"'
+
+  - id: ADT-REL-002
+    when: { category: '', populated_slots: 'contains($, "capability")', has_parent: '' }
+    then:
+      rule_id: '"ADT-REL-002"'
+      sysml_construct: '"edge_allocate_capability"'
+      target_package: '"Physical"'
+      validation_tags: '"MH-05"'
+
+  - id: ADT-REL-003
+    when: { category: '', populated_slots: 'contains($, "performance_bound")', has_parent: '' }
+    then:
+      rule_id: '"ADT-REL-003"'
+      sysml_construct: '"edge_refine_measurement"'
+      target_package: '"Physical"'
+      validation_tags: '"MH-07,MH-10"'
+
+  - id: ADT-REL-004
+    when: { category: '', populated_slots: '', has_parent: 'true' }
+    then:
+      rule_id: '"ADT-REL-004"'
+      sysml_construct: '"edge_derive_parent"'
+      target_package: '"Requirements"'
+      validation_tags: '"MH-11"'

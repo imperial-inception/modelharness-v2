@@ -1,0 +1,73 @@
+version: "2.1"
+examples:
+  - id: SSP-EX-01
+    category: functional_performance
+    requirement: >-
+      While operating in FlightMode, when the RDC_AirData receives an AirDataSample from the AirDataSensor
+      through the CommonCoreSystem boundary port, the RDC_AirData shall acquire the AirDataSample within 15 ms.
+    dal: "DAL-A"
+    verification_method: "Test"
+    claims:
+      - claim_type: "slot_bundle"
+        category: "functional_performance"
+        spec_level: "Level3_Subsystem"
+        doc_section: "3.2.1"
+        slots:
+          - { slot_id: "subject_actor", value: "RDC_AirData" }
+          - { slot_id: "functional_action", value: "acquire AirDataSample" }
+          - { slot_id: "operational_state", value: "FlightMode" }
+          - { slot_id: "event_trigger", value: "receives AirDataSample" }
+          - { slot_id: "input_interface", value: "AirDataSensorPort" }
+          - { slot_id: "response_timing", value: "15 ms" }
+          - { slot_id: "performance_target", value: "<= 15 ms" }
+      - { claim_type: "entity", name: "AirDataSensor", role: "external", library_type: "ExternalActor" }
+      - { claim_type: "entity", name: "RDC_AirData", role: "internal", library_type: "ProfileRDC", processing_latency_ms: 12.0 }
+      - { claim_type: "interface_flow", flow_id: "airDataAcquireFlow", source_entity: "AirDataSensor", target_entity: "RDC_AirData", payload: "AirDataSample", verb: "acquire", dal: "DAL-A", port_type_name: "AirDataSensorPort", is_boundary_crossing: true }
+      - { claim_type: "behavior_state", behavior_kind: "state", name: "SystemFlightMode", allocated_to: "RDC_AirData", states: ["Standby", "FlightMode"] }
+      - { claim_type: "behavior_state", behavior_kind: "action", name: "AcquireAirDataSample", allocated_to: "RDC_AirData", trigger_condition: "receives AirDataSample" }
+      - { claim_type: "constraint", name: "rdcAcquireDeadline", metric: "latency", operator: "<=", limit_value: 15.0, limit_unit: "ms", path_entities: ["RDC_AirData"], target_flow_id: "airDataAcquireFlow" }
+      - { claim_type: "verification", verification_name: "VerifyRdcAcquireDeadline", method: "Test", dal: "DAL-A" }
+
+  - id: SSP-EX-02
+    category: design
+    requirement: >-
+      The combined hardware mass of CCR_Cabinet and RDC_AirData shall not exceed 24 kg.
+    dal: "DAL-C"
+    verification_method: "Analysis"
+    claims:
+      - claim_type: "slot_bundle"
+        category: "design"
+        spec_level: "Level2_PrimeItem"
+        doc_section: "3.4.1"
+        slots:
+          - { slot_id: "subject_actor", value: "CCR_Cabinet" }
+          - { slot_id: "design_characteristic", value: "combined hardware mass" }
+          - { slot_id: "performance_target", value: "<= 24 kg" }
+      - { claim_type: "entity", name: "CCR_Cabinet", role: "internal", library_type: "ProfileCCR", mass_kg: 16.5 }
+      - { claim_type: "entity", name: "RDC_AirData", role: "internal", library_type: "ProfileRDC", mass_kg: 4.5 }
+      - { claim_type: "constraint", name: "cabinetMassAllocation", metric: "mass", operator: "<=", limit_value: 24.0, limit_unit: "kg", path_entities: ["CCR_Cabinet", "RDC_AirData"] }
+      - { claim_type: "verification", verification_name: "VerifyCabinetMassAllocation", method: "Analysis", dal: "DAL-C" }
+
+  - id: SSP-EX-03
+    category: environmental
+    requirement: >-
+      While operating in ColdSoakStartup mode, the RDC_AirData shall maintain full operation at ambient temperature down to -55 degC for at least 2 h.
+    dal: "DAL-B"
+    verification_method: "Test"
+    claims:
+      - claim_type: "slot_bundle"
+        category: "environmental"
+        spec_level: "Level3_Subsystem"
+        doc_section: "3.7.1"
+        slots:
+          - { slot_id: "subject_actor", value: "RDC_AirData" }
+          - { slot_id: "operational_state", value: "ColdSoakStartup" }
+          - { slot_id: "environmental_exposure", value: "ambient temperature <= -55 degC" }
+          - { slot_id: "exposure_duration", value: "2 h" }
+          - { slot_id: "performance_target", value: "<= -55 degC" }
+        entity_metrics:
+          - { entity: "RDC_AirData", metric: "temperature", value: -55.0, unit: "degC" }
+      - { claim_type: "entity", name: "RDC_AirData", role: "internal", library_type: "ProfileRDC" }
+      - { claim_type: "behavior_state", behavior_kind: "state", name: "ColdSoakMode", allocated_to: "RDC_AirData", states: ["Nominal", "ColdSoakStartup"] }
+      - { claim_type: "constraint", name: "rdcColdSoakTempEnvelope", metric: "temperature", operator: "<=", limit_value: -55.0, limit_unit: "degC", path_entities: ["RDC_AirData"] }
+      - { claim_type: "verification", verification_name: "VerifyRdcColdSoakEnvelope", method: "Test", dal: "DAL-B" }

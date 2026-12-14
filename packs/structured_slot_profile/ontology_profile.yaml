@@ -1,0 +1,32 @@
+projection_mode: metadata_tags
+library_packages:
+  - AvionicsLibrary
+  - TraceabilityLibrary
+  - ConceptProfileLibrary
+default_item_supertype: ARINC664Frame
+default_port_supertype: ARINC664Port
+default_internal_part_type: ProfileLRU
+default_soi_type: SystemOfInterest
+default_external_type: ExternalActor
+switch_types:
+  - ACS
+  - ARS
+  - ProfileACS
+  - ProfileARS
+concept_tags:
+  requirement: RequirementMeta
+  system_of_interest: SystemContextNode
+  internal_part: ResourceArtifact
+  external_actor: ExternalInterfaceNode
+  function_action: SystemFunction
+  operational_state: OperationalMode
+  interface_port: InterfaceEndpoint
+  signal_item: SignalExchange
+  constraint_budget: PerformanceMeasure
+  verification_case: VerificationArtifact
+semantic_keywords:
+  internal_part: resourceArtifact
+  function_action: systemFunction
+  operational_state: operationalMode
+  signal_item: signalExchange
+  constraint_budget: performanceMeasure

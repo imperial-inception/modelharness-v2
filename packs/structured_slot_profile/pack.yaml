@@ -1,0 +1,105 @@
+pack_id: structured_slot_profile
+name: "Multi-Category Structured Slot Matrix & Concept Ontology Profile"
+version: "2.1.0"
+description: >-
+  Structured Systems Engineering governance pack enforcing a 4-category requirement
+  anatomy matrix (Functional/Performance, Design, Environmental, Suitability),
+  all-or-none event-trigger triads, multi-tier specification conservation laws,
+  and pluggable concept stereotypes (@Metadata and #SemanticMetadata).
+
+assurance_levels:
+  - DAL-A
+  - DAL-B
+  - DAL-C
+  - DAL-D
+  - DAL-E
+  - QM
+
+critical_assurance_levels:
+  - DAL-A
+  - DAL-B
+
+verification_methods:
+  - Inspection
+  - Analysis
+  - Demonstration
+  - Test
+
+vague_terms:
+  - quickly
+  - safely
+  - adequate
+  - efficiently
+  - user-friendly
+  - fast
+  - reliable
+  - robust
+  - seamlessly
+  - properly
+  - timely
+  - reasonable
+  - as soon as possible
+  - appropriate
+  - nominal performance
+  - sufficient margin
+
+rigor_rules:
+  - assurance_levels: ["DAL-A", "DAL-B"]
+    categories: ["functional_performance", "environmental", "suitability"]
+    discouraged_methods: ["Inspection"]
+    recommended_methods: ["Test", "Analysis"]
+    advisory_message: >-
+      High-criticality (DAL-A/DAL-B) quantitative performance, environmental, or
+      suitability requirements should specify Test or Analysis rather than Inspection.
+
+hierarchy:
+  levels:
+    - Level1_System
+    - Level2_PrimeItem
+    - Level3_Subsystem
+  level_prefixes:
+    "L1-": Level1_System
+    "L2-": Level2_PrimeItem
+    "L3-": Level3_Subsystem
+    "SYS-": Level1_System
+    "PRM-": Level2_PrimeItem
+    "SUB-": Level3_Subsystem
+  conservation_laws:
+    latency: additive
+    mass: additive
+    power: additive
+    temperature: worst_case_min
+    availability: probabilistic_product
+    data_rate: worst_case_min
+
+metrics:
+  - metric_id: latency
+    dimension: duration
+    sysml_value_type: DurationValue
+    part_attribute: processingLatency
+    default_unit: ms
+  - metric_id: mass
+    dimension: mass
+    sysml_value_type: MassValue
+    part_attribute: mass
+    default_unit: kg
+  - metric_id: power
+    dimension: power
+    sysml_value_type: PowerValue
+    part_attribute: powerDraw
+    default_unit: W
+  - metric_id: temperature
+    dimension: temperature
+    sysml_value_type: ThermodynamicTemperatureValue
+    part_attribute: minOperatingTemp
+    default_unit: degC
+  - metric_id: availability
+    dimension: ratio
+    sysml_value_type: ScalarQuantityValue
+    part_attribute: availabilityRating
+    default_unit: pct
+  - metric_id: data_rate
+    dimension: data_rate
+    sysml_value_type: TransferRateValue
+    part_attribute: throughputRate
+    default_unit: MBps

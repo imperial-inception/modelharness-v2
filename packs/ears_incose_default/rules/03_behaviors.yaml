@@ -1,0 +1,142 @@
+# Layer 2 Architecture Decision Table 03: Logical Behaviors & Physical Allocation
+# Enforces Logical vs. Physical hygiene: only genuine states/actions emitted in Logical and allocated to LRUs.
+
+table_id: dt_behaviors
+name: BehaviorAllocationADT
+claim_type: behavior_state
+hit_policy: first
+
+inputs:
+  - id: in_kind
+    name: BehaviorKind
+    field: behavior_kind
+  - id: in_trigger
+    name: HasTrigger
+    field: has_trigger
+  - id: in_states
+    name: HasSubstates
+    field: has_states
+  - id: in_alloc
+    name: HasAllocationTarget
+    field: has_allocation_target
+
+outputs:
+  - id: out_rule_id
+    name: RuleId
+    field: rule_id
+  - id: out_construct
+    name: SysMLConstruct
+    field: sysml_construct
+  - id: out_package
+    name: TargetPackage
+    field: target_package
+  - id: out_conj
+    name: ConjugationPolicy
+    field: conjugation_policy
+  - id: out_redund
+    name: RedundancyPolicy
+    field: redundancy_policy
+  - id: out_tags
+    name: ValidationTags
+    field: validation_tags
+
+rules:
+  - id: ADT-BEH-001
+    when: { behavior_kind: '"state"', has_trigger: 'true', has_states: 'true', has_allocation_target: 'true' }
+    then:
+      rule_id: '"ADT-BEH-001"'
+      sysml_construct: '"state_def_exhibit_and_allocate"'
+      target_package: '"Logical"'
+      conjugation_policy: '"none"'
+      redundancy_policy: '"none"'
+      validation_tags: '"MH-02,MH-05"'
+
+  - id: ADT-BEH-002
+    when: { behavior_kind: '"state"', has_trigger: 'false', has_states: 'true', has_allocation_target: 'true' }
+    then:
+      rule_id: '"ADT-BEH-002"'
+      sysml_construct: '"state_def_exhibit_and_allocate"'
+      target_package: '"Logical"'
+      conjugation_policy: '"none"'
+      redundancy_policy: '"none"'
+      validation_tags: '"MH-02,MH-05"'
+
+  - id: ADT-BEH-003
+    when: { behavior_kind: '"state"', has_trigger: 'true', has_states: 'false', has_allocation_target: 'true' }
+    then:
+      rule_id: '"ADT-BEH-003"'
+      sysml_construct: '"state_def_single_and_allocate"'
+      target_package: '"Logical"'
+      conjugation_policy: '"none"'
+      redundancy_policy: '"none"'
+      validation_tags: '"MH-02"'
+
+  - id: ADT-BEH-004
+    when: { behavior_kind: '"state"', has_trigger: 'false', has_states: 'false', has_allocation_target: 'true' }
+    then:
+      rule_id: '"ADT-BEH-004"'
+      sysml_construct: '"state_def_single_and_allocate"'
+      target_package: '"Logical"'
+      conjugation_policy: '"none"'
+      redundancy_policy: '"none"'
+      validation_tags: '"MH-02"'
+
+  - id: ADT-BEH-005
+    when: { behavior_kind: '"action"', has_trigger: 'true', has_states: 'false', has_allocation_target: 'true' }
+    then:
+      rule_id: '"ADT-BEH-005"'
+      sysml_construct: '"triggered_action_perform_and_allocate"'
+      target_package: '"Logical"'
+      conjugation_policy: '"none"'
+      redundancy_policy: '"none"'
+      validation_tags: '"MH-02,MH-05"'
+
+  - id: ADT-BEH-006
+    when: { behavior_kind: '"action"', has_trigger: 'false', has_states: 'false', has_allocation_target: 'true' }
+    then:
+      rule_id: '"ADT-BEH-006"'
+      sysml_construct: '"action_perform_and_allocate"'
+      target_package: '"Logical"'
+      conjugation_policy: '"none"'
+      redundancy_policy: '"none"'
+      validation_tags: '"MH-02"'
+
+  - id: ADT-BEH-007
+    when: { behavior_kind: '"state"', has_trigger: 'true', has_states: 'true', has_allocation_target: 'false' }
+    then:
+      rule_id: '"ADT-BEH-007"'
+      sysml_construct: '"state_def_exhibit_unallocated"'
+      target_package: '"Logical"'
+      conjugation_policy: '"none"'
+      redundancy_policy: '"none"'
+      validation_tags: '"MH-02"'
+
+  - id: ADT-BEH-008
+    when: { behavior_kind: '"state"', has_trigger: 'false', has_states: 'true', has_allocation_target: 'false' }
+    then:
+      rule_id: '"ADT-BEH-008"'
+      sysml_construct: '"state_def_exhibit_unallocated"'
+      target_package: '"Logical"'
+      conjugation_policy: '"none"'
+      redundancy_policy: '"none"'
+      validation_tags: '"MH-02"'
+
+  - id: ADT-BEH-009
+    when: { behavior_kind: '"action"', has_trigger: 'true', has_states: 'false', has_allocation_target: 'false' }
+    then:
+      rule_id: '"ADT-BEH-009"'
+      sysml_construct: '"triggered_action_perform_unallocated"'
+      target_package: '"Logical"'
+      conjugation_policy: '"none"'
+      redundancy_policy: '"none"'
+      validation_tags: '"MH-02"'
+
+  - id: ADT-BEH-010
+    when: { behavior_kind: '"action"', has_trigger: 'false', has_states: 'false', has_allocation_target: 'false' }
+    then:
+      rule_id: '"ADT-BEH-010"'
+      sysml_construct: '"action_perform_unallocated"'
+      target_package: '"Logical"'
+      conjugation_policy: '"none"'
+      redundancy_policy: '"none"'
+      validation_tags: '"MH-02"'

@@ -11,17 +11,21 @@ from __future__ import annotations
 
 import hashlib
 import math
+import re
 import threading
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Sequence
+from typing import TYPE_CHECKING, Any, Callable, Iterator, Sequence, TypeVar
 
 import sysml
 from sysml import (
+    ActionDefinition,
+    ActionUsage,
     AllocationUsage,
     AssertConstraintUsage,
     AttributeUsage,
     BindingConnectorAsUsage,
+    Comment,
     ConjugatedPortDefinition,
     ConjugatedPortTyping,
     ConnectionUsage,
@@ -30,11 +34,13 @@ from sysml import (
     Definition,
     Dependency,
     Documentation,
+    ExhibitStateUsage,
     Expression,
     FeatureChainExpression,
     FeatureReferenceExpression,
     FeatureValue,
     FlowUsage,
+    ItemDefinition,
     ItemUsage,
     LiteralBoolean,
     LiteralInteger,
@@ -47,6 +53,7 @@ from sysml import (
     Package,
     PartDefinition,
     PartUsage,
+    PerformActionUsage,
     PortDefinition,
     PortUsage,
     ReferenceSubsetting,
@@ -56,6 +63,8 @@ from sysml import (
     RequirementVerificationMembership,
     SatisfyRequirementUsage,
     SdkError,
+    StateDefinition,
+    StateUsage,
     UnresolvedReference,
     Usage,
     VerificationCaseDefinition,
@@ -64,8 +73,13 @@ from sysml import (
 )
 from sysml.base import NotImplementedInToolkit
 
+if TYPE_CHECKING:
+    from core.schemas import UnmanagedAstSlice
+
+_T = TypeVar("_T")
+
 DEFAULT_LIBRARIES_DIR = Path(__file__).resolve().parent.parent / "libraries"
-LIBRARY_PACKAGE_NAMES = frozenset({"AvionicsLibrary", "TraceabilityLibrary"})
+LIBRARY_PACKAGE_NAMES = frozenset({"AvionicsLibrary", "TraceabilityLibrary", "ConceptProfileLibrary"})
 DEFAULT_WORKER_STACK_BYTES = 16 * 1024 * 1024  # 16 MB defensive Windows stack size
 
 # Reference properties to probe during Stage 2 Deep Reference Walking
@@ -105,38 +119,137 @@ DEEP_REF_PROPERTIES: tuple[str, ...] = (
     "ownedSpecialization",
 )
 
-# Unit conversion factors to canonical SI base units: (dimension, multiplier_to_base, canonical_symbol)
-UNIT_TABLE: dict[str, tuple[str, float, str]] = {
+@dataclass(frozen=True)
+class UnitSpec:
+    """Dimensional unit descriptor supporting both linear scaling and affine offsets (`degC <-> K`).
+
+    Supports legacy 3-tuple unpacking `(dimension, scale, canonical_symbol)` for backward compatibility.
+    """
+
+    dimension: str
+    scale: float
+    canonical_symbol: str
+    offset: float = 0.0
+
+    def __iter__(self) -> Iterator[Any]:
+        yield self.dimension
+        yield self.scale
+        yield self.canonical_symbol
+
+    def __getitem__(self, idx: int) -> Any:
+        return (self.dimension, self.scale, self.canonical_symbol, self.offset)[idx]
+
+    def to_base(self, value: float) -> float:
+        return (value + self.offset) * self.scale
+
+    def from_base(self, base_value: float) -> float:
+        return (base_value / self.scale) - self.offset
+
+
+# Unit conversion specs to canonical SI base units
+UNIT_TABLE: dict[str, UnitSpec] = {
     # Duration -> seconds (s)
-    "s": ("duration", 1.0, "s"),
-    "second": ("duration", 1.0, "s"),
-    "ms": ("duration", 1e-3, "ms"),
-    "millisecond": ("duration", 1e-3, "ms"),
-    "us": ("duration", 1e-6, "us"),
-    "microsecond": ("duration", 1e-6, "us"),
-    "ns": ("duration", 1e-9, "ns"),
-    "nanosecond": ("duration", 1e-9, "ns"),
-    "min": ("duration", 60.0, "min"),
-    "minute": ("duration", 60.0, "min"),
-    "h": ("duration", 3600.0, "h"),
-    "hour": ("duration", 3600.0, "h"),
+    "s": UnitSpec("duration", 1.0, "s"),
+    "second": UnitSpec("duration", 1.0, "s"),
+    "ms": UnitSpec("duration", 1e-3, "ms"),
+    "millisecond": UnitSpec("duration", 1e-3, "ms"),
+    "us": UnitSpec("duration", 1e-6, "us"),
+    "microsecond": UnitSpec("duration", 1e-6, "us"),
+    "ns": UnitSpec("duration", 1e-9, "ns"),
+    "nanosecond": UnitSpec("duration", 1e-9, "ns"),
+    "min": UnitSpec("duration", 60.0, "min"),
+    "minute": UnitSpec("duration", 60.0, "min"),
+    "h": UnitSpec("duration", 3600.0, "h"),
+    "hour": UnitSpec("duration", 3600.0, "h"),
+    "hours": UnitSpec("duration", 3600.0, "h"),
+    "d": UnitSpec("duration", 86400.0, "d"),
+    "day": UnitSpec("duration", 86400.0, "d"),
+    "days": UnitSpec("duration", 86400.0, "d"),
     # Mass -> kilograms (kg)
-    "kg": ("mass", 1.0, "kg"),
-    "kilogram": ("mass", 1.0, "kg"),
-    "g": ("mass", 1e-3, "g"),
-    "gram": ("mass", 1e-3, "g"),
-    "mg": ("mass", 1e-6, "mg"),
-    "milligram": ("mass", 1e-6, "mg"),
+    "kg": UnitSpec("mass", 1.0, "kg"),
+    "kilogram": UnitSpec("mass", 1.0, "kg"),
+    "g": UnitSpec("mass", 1e-3, "g"),
+    "gram": UnitSpec("mass", 1e-3, "g"),
+    "mg": UnitSpec("mass", 1e-6, "mg"),
+    "milligram": UnitSpec("mass", 1e-6, "mg"),
+    "lb": UnitSpec("mass", 0.45359237, "lb"),
+    "pound": UnitSpec("mass", 0.45359237, "lb"),
+    "poundMass": UnitSpec("mass", 0.45359237, "lb"),
     # Power -> watts (W)
-    "W": ("power", 1.0, "W"),
-    "watt": ("power", 1.0, "W"),
-    "mW": ("power", 1e-3, "mW"),
-    "milliwatt": ("power", 1e-3, "mW"),
-    "kW": ("power", 1e3, "kW"),
-    "kilowatt": ("power", 1e3, "kW"),
-    # Dimensionless
-    "": ("scalar", 1.0, ""),
+    "W": UnitSpec("power", 1.0, "W"),
+    "watt": UnitSpec("power", 1.0, "W"),
+    "mW": UnitSpec("power", 1e-3, "mW"),
+    "milliwatt": UnitSpec("power", 1e-3, "mW"),
+    "kW": UnitSpec("power", 1e3, "kW"),
+    "kilowatt": UnitSpec("power", 1e3, "kW"),
+    # Temperature -> Kelvin (K) with affine Celsius offset +273.15 (`SE-3`)
+    "K": UnitSpec("temperature", 1.0, "K", 0.0),
+    "kelvin": UnitSpec("temperature", 1.0, "K", 0.0),
+    "degC": UnitSpec("temperature", 1.0, "degC", 273.15),
+    "degreeCelsius": UnitSpec("temperature", 1.0, "degC", 273.15),
+    "°C": UnitSpec("temperature", 1.0, "degC", 273.15),
+    "°C_abs": UnitSpec("temperature", 1.0, "degC", 273.15),
+    "celsius": UnitSpec("temperature", 1.0, "degC", 273.15),
+    # Data Rate -> bits per second (bps)
+    "bps": UnitSpec("data_rate", 1.0, "bps"),
+    "bitPerSecond": UnitSpec("data_rate", 1.0, "bps"),
+    "bit/s": UnitSpec("data_rate", 1.0, "bps"),
+    "kbps": UnitSpec("data_rate", 1e3, "kbps"),
+    "kilobitPerSecond": UnitSpec("data_rate", 1e3, "kbps"),
+    "Mbps": UnitSpec("data_rate", 1e6, "Mbps"),
+    "megabitPerSecond": UnitSpec("data_rate", 1e6, "Mbps"),
+    "Gbps": UnitSpec("data_rate", 1e9, "Gbps"),
+    "gigabitPerSecond": UnitSpec("data_rate", 1e9, "Gbps"),
+    "B/s": UnitSpec("data_rate", 8.0, "B/s"),
+    "MBps": UnitSpec("data_rate", 8e6, "MBps"),
+    "megabytePerSecond": UnitSpec("data_rate", 8e6, "MBps"),
+    "MB/s": UnitSpec("data_rate", 8e6, "MBps"),
+    # Frequency -> hertz (Hz)
+    "Hz": UnitSpec("frequency", 1.0, "Hz"),
+    "hertz": UnitSpec("frequency", 1.0, "Hz"),
+    "kHz": UnitSpec("frequency", 1e3, "kHz"),
+    "kilohertz": UnitSpec("frequency", 1e3, "kHz"),
+    "MHz": UnitSpec("frequency", 1e6, "MHz"),
+    "megahertz": UnitSpec("frequency", 1e6, "MHz"),
+    "GHz": UnitSpec("frequency", 1e9, "GHz"),
+    "gigahertz": UnitSpec("frequency", 1e9, "GHz"),
+    # Ratio / Percentage -> dimensionless fraction (1.0 == 100%)
+    "ratio": UnitSpec("ratio", 1.0, "ratio"),
+    "%": UnitSpec("ratio", 0.01, "pct"),
+    "pct": UnitSpec("ratio", 0.01, "pct"),
+    "percent": UnitSpec("ratio", 0.01, "pct"),
+    # Dimensionless scalar
+    "": UnitSpec("scalar", 1.0, ""),
 }
+
+
+_TOLERANCE_BOUND_RE = re.compile(
+    r"([-+]?\d+(?:\.\d+)?)\s*(?:\+/-|±)\s*(\d+(?:\.\d+)?)\s*([A-Za-z%/°_]+)"
+)
+_RANGE_BOUND_RE = re.compile(
+    r"(?:between\s+)?([-+]?\d+(?:\.\d+)?)\s*(?:to|\.\.|and)\s*([-+]?\d+(?:\.\d+)?)\s*([A-Za-z%/°_]+)",
+    re.IGNORECASE,
+)
+
+
+def parse_bilateral_bound(text: str) -> tuple[tuple[str, float, str], ...]:
+    """Decompose bilateral tolerance (`100 +/- 5 ms`) or range (`-55..85 degC`) into paired bounds (`SE-3`)."""
+    tol = _TOLERANCE_BOUND_RE.search(text)
+    if tol:
+        center = float(tol.group(1))
+        delta = float(tol.group(2))
+        unit = tol.group(3)
+        return ((">=", round(center - delta, 9), unit), ("<=", round(center + delta, 9), unit))
+
+    rng = _RANGE_BOUND_RE.search(text)
+    if rng:
+        low = float(rng.group(1))
+        high = float(rng.group(2))
+        unit = rng.group(3)
+        lo_v, hi_v = (low, high) if low <= high else (high, low)
+        return ((">=", lo_v, unit), ("<=", hi_v, unit))
+
+    return ()
 
 
 def compute_requirement_hash(text: str) -> str:
@@ -147,7 +260,7 @@ def compute_requirement_hash(text: str) -> str:
 
 @dataclass(frozen=True)
 class Quantity:
-    """Unit-aware numeric quantity with SI base conversion."""
+    """Unit-aware numeric quantity with SI base & affine conversion (`degC <-> K`)."""
 
     value: float
     unit: str = ""
@@ -158,7 +271,7 @@ class Quantity:
         spec = UNIT_TABLE.get(self.unit)
         if spec is None:
             return self.value
-        return self.value * spec[1]
+        return spec.to_base(self.value)
 
     def to_unit(self, target_unit: str) -> Quantity:
         if target_unit == self.unit:
@@ -167,13 +280,13 @@ class Quantity:
         dst_spec = UNIT_TABLE.get(target_unit)
         if src_spec is None or dst_spec is None:
             raise ValueError(f"Unsupported unit conversion: {self.unit!r} -> {target_unit!r}")
-        if src_spec[0] != dst_spec[0]:
+        if src_spec.dimension != dst_spec.dimension:
             raise ValueError(
-                f"Incompatible physical dimensions: {self.unit!r} ({src_spec[0]}) vs "
-                f"{target_unit!r} ({dst_spec[0]})"
+                f"Incompatible physical dimensions: {self.unit!r} ({src_spec.dimension}) vs "
+                f"{target_unit!r} ({dst_spec.dimension})"
             )
-        converted = (self.value * src_spec[1]) / dst_spec[1]
-        return Quantity(value=converted, unit=dst_spec[2], dimension=dst_spec[0])
+        converted = dst_spec.from_base(src_spec.to_base(self.value))
+        return Quantity(value=converted, unit=dst_spec.canonical_symbol, dimension=dst_spec.dimension)
 
     def format_str(self) -> str:
         val_str = f"{self.value:g}"
@@ -216,6 +329,70 @@ class PortInfo:
 
 
 @dataclass(frozen=True)
+class ItemDefinitionInfo:
+    name: str
+    qualified_name: str
+    owner_qname: str
+    direct_supertypes: tuple[str, ...] = ()
+    metadata: dict[str, dict[str, Any]] = field(default_factory=dict)
+
+
+@dataclass(frozen=True)
+class PortDefinitionInfo:
+    name: str
+    qualified_name: str
+    owner_qname: str
+    direct_supertypes: tuple[str, ...] = ()
+    items: tuple[PortItemInfo, ...] = ()
+    metadata: dict[str, dict[str, Any]] = field(default_factory=dict)
+
+
+@dataclass(frozen=True)
+class StateInfo:
+    name: str
+    qualified_name: str
+    owner_qname: str
+    is_definition: bool
+    type_names: tuple[str, ...] = ()
+    substates: tuple[str, ...] = ()
+    metadata: dict[str, dict[str, Any]] = field(default_factory=dict)
+
+
+@dataclass(frozen=True)
+class ActionInfo:
+    name: str
+    qualified_name: str
+    owner_qname: str
+    is_definition: bool
+    type_names: tuple[str, ...] = ()
+    metadata: dict[str, dict[str, Any]] = field(default_factory=dict)
+
+
+@dataclass(frozen=True)
+class RefineInfo:
+    name: str | None
+    qualified_name: str
+    owner_qname: str
+    source_chain: tuple[str, ...]
+    target_chain: tuple[str, ...]
+    source_qname: str | None
+    target_qname: str | None
+    metadata: dict[str, dict[str, Any]] = field(default_factory=dict)
+
+
+@dataclass(frozen=True)
+class TraceInfo:
+    name: str | None
+    qualified_name: str
+    owner_qname: str
+    source_chain: tuple[str, ...]
+    target_chain: tuple[str, ...]
+    source_qname: str | None
+    target_qname: str | None
+    metadata: dict[str, dict[str, Any]] = field(default_factory=dict)
+
+
+@dataclass(frozen=True)
 class PartInfo:
     name: str
     qualified_name: str
@@ -228,6 +405,8 @@ class PartInfo:
     is_switch: bool
     switch_id: str | None
     attributes: dict[str, Quantity | str | bool | float | int]
+    direct_supertypes: tuple[str, ...] = ()
+    metadata: dict[str, dict[str, Any]] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -270,6 +449,10 @@ class RequirementInfo:
     doc_text: str
     provenance: dict[str, Any] | None
     declared_parent_id: str | None
+    def_name: str | None = None
+    rationale_text: str | None = None
+    req_meta: dict[str, Any] = field(default_factory=dict)
+    metadata: dict[str, dict[str, Any]] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -341,6 +524,15 @@ class LoadedModel:
     total_ast_elements: int = 0
     semantic_element_count: int = 0
     named_element_count: int = 0
+    cameo_bundle_element_estimate: int = 0
+    context_container_name: str = "systemContext"
+    logical_container_name: str = "logicalFunctions"
+    item_defs: list[ItemDefinitionInfo] = field(default_factory=list)
+    port_defs: list[PortDefinitionInfo] = field(default_factory=list)
+    states: list[StateInfo] = field(default_factory=list)
+    actions: list[ActionInfo] = field(default_factory=list)
+    refines: list[RefineInfo] = field(default_factory=list)
+    traces: list[TraceInfo] = field(default_factory=list)
     parts: list[PartInfo] = field(default_factory=list)
     ports: list[PortInfo] = field(default_factory=list)
     connections: list[ConnectionInfo] = field(default_factory=list)
@@ -358,6 +550,60 @@ class LoadedModel:
     part_by_qname: dict[str, PartInfo] = field(default_factory=dict)
     req_by_qname: dict[str, RequirementInfo] = field(default_factory=dict)
     req_by_id: dict[str, RequirementInfo] = field(default_factory=dict)
+
+    def close(self) -> None:
+        """Deterministically close the native Rust `sysmlv2_abi.dll` session handle (`SA-1`)."""
+        if self.model is not None:
+            _close_model_handle(self.model)
+            self.model = None
+
+    def __enter__(self) -> LoadedModel:
+        return self
+
+    def __exit__(self, exc_type: Any, exc: Any, tb: Any) -> None:
+        self.close()
+
+
+def _close_model_handle(model: Model | None) -> None:
+    if model is None:
+        return
+    try:
+        backend = getattr(model, "_backend", None)
+        if backend is not None and hasattr(backend, "close"):
+            backend.close()
+        cache = getattr(model, "_cache", None)
+        if isinstance(cache, dict):
+            cache.clear()
+    except Exception:
+        pass
+
+
+def run_in_16mb_thread(
+    fn: Callable[[], _T],
+    *,
+    stack_size_bytes: int = DEFAULT_WORKER_STACK_BYTES,
+) -> _T:
+    """Execute a native Rust `sysml-sdk` callable inside an isolated 16 MB-stack worker thread (`SA-1`)."""
+    result_box: list[Any] = [None]
+    error_box: list[BaseException | None] = [None]
+
+    def _worker() -> None:
+        try:
+            result_box[0] = fn()
+        except BaseException as exc:  # noqa: BLE001
+            error_box[0] = exc
+
+    prev_stack = threading.stack_size(stack_size_bytes)
+    try:
+        thread = threading.Thread(target=_worker, name="mh-sysml-16mb-worker")
+        thread.start()
+        thread.join()
+    finally:
+        threading.stack_size(prev_stack)
+
+    if error_box[0] is not None:
+        raise error_box[0]
+    return result_box[0]
 
 
 def _safe_getattr(obj: Any, attr: str, default: Any = None) -> Any:
@@ -744,6 +990,11 @@ def _eval_quantity_expr(
                     return Quantity(lq.value * rq.value, rq.unit, rq.dimension), expr_str, None
                 if rq.dimension == "scalar":
                     return Quantity(lq.value * rq.value, lq.unit, lq.dimension), expr_str, None
+                if lq.dimension == "ratio" and rq.dimension == "ratio":
+                    target_unit = lq.unit or rq.unit or "ratio"
+                    u_spec = UNIT_TABLE.get(target_unit, UNIT_TABLE["ratio"])
+                    prod_val = u_spec.from_base(lq.base_value * rq.base_value)
+                    return Quantity(prod_val, u_spec.canonical_symbol, "ratio"), expr_str, None
                 return None, expr_str, f"Unsupported dimensional product: {lq.unit} * {rq.unit}"
             if op == "/":
                 if math.isclose(rq.value, 0.0):
@@ -862,10 +1113,33 @@ def _walk_deep_references(elements: Sequence[Any]) -> list[UnresolvedRefIssue]:
     return issues
 
 
+def _collect_direct_supertypes(type_el: Any) -> tuple[str, ...]:
+    """Collect declared names of direct (non-transitive) supertypes (`:>`) only."""
+    names: list[str] = []
+    for spec in _safe_getattr(type_el, "ownedSpecialization", []) or []:
+        gen = _safe_getattr(spec, "general")
+        if gen is not None:
+            gname = _safe_getattr(gen, "declaredName")
+            if gname and gname not in names:
+                names.append(str(gname))
+    return tuple(names)
+
+
+def _discover_pack_library_files() -> dict[str, Path]:
+    """Auto-discover `.sysml` library packages under `packs/*/libraries/*.sysml` by stem name."""
+    packs_dir = DEFAULT_LIBRARIES_DIR.parent / "packs"
+    found: dict[str, Path] = {}
+    if packs_dir.is_dir():
+        for lib_file in sorted(packs_dir.glob("*/libraries/*.sysml")):
+            found.setdefault(lib_file.stem, lib_file.resolve())
+    return found
+
+
 def load_sysml_model(
     model_path: str | Path,
     *,
     extra_library_files: Sequence[str | Path] | None = None,
+    extra_library_packages: Sequence[str] | None = None,
     include_workspace_libraries: bool = True,
     stack_size_bytes: int = DEFAULT_WORKER_STACK_BYTES,
 ) -> LoadedModel:
@@ -894,35 +1168,53 @@ def load_sysml_model(
         return loaded
 
     embedded_top_pkgs: set[str] = set()
+    imported_namespaces: set[str] = set()
     for root in solo_model.roots:
         for member in _safe_getattr(root, "ownedMember", []) or []:
             if isinstance(member, Package):
                 pname = _safe_getattr(member, "declaredName")
                 if pname:
                     embedded_top_pkgs.add(str(pname))
+                for rel in _safe_getattr(member, "ownedRelationship", []) or []:
+                    imp_ns = _safe_getattr(rel, "importedNamespace")
+                    if imp_ns is not None:
+                        ns_name = _safe_getattr(imp_ns, "declaredName")
+                        if ns_name:
+                            imported_namespaces.add(str(ns_name))
 
     paths_to_load: list[str] = []
     loaded_library_paths: set[Path] = set()
+    pack_lib_map = _discover_pack_library_files()
 
     if include_workspace_libraries and DEFAULT_LIBRARIES_DIR.is_dir():
         for lib_file in sorted(DEFAULT_LIBRARIES_DIR.glob("*.sysml")):
             resolved_lib = lib_file.resolve()
             if resolved_lib == target_path:
                 continue
-            # Skip workspace library if the target file already embeds that top-level package
             if lib_file.stem in embedded_top_pkgs:
                 continue
             paths_to_load.append(str(resolved_lib))
             loaded_library_paths.add(resolved_lib)
 
+        # Also auto-load pack libraries when not already embedded in target_path
+        for stem, plib in sorted(pack_lib_map.items()):
+            if plib == target_path or stem in embedded_top_pkgs or plib in loaded_library_paths:
+                continue
+            paths_to_load.append(str(plib))
+            loaded_library_paths.add(plib)
+
     if extra_library_files:
         for extra in extra_library_files:
             resolved_extra = Path(extra).resolve()
             if resolved_extra != target_path and resolved_extra not in loaded_library_paths:
+                if resolved_extra.stem in embedded_top_pkgs:
+                    continue
                 paths_to_load.append(str(resolved_extra))
                 loaded_library_paths.add(resolved_extra)
 
     if paths_to_load:
+        # Deterministically free throwaway solo_model C-heap session (`SA-1`)
+        _close_model_handle(solo_model)
         paths_to_load.append(str(target_path))
         model, err = _load_in_worker_thread(
             paths=paths_to_load,
@@ -939,18 +1231,29 @@ def load_sysml_model(
 
     loaded.model = model
 
-    # Identify library packages vs target packages
-    target_is_library_file = target_path.parent == DEFAULT_LIBRARIES_DIR.resolve()
-    excluded_pkgs = set() if target_is_library_file else set(LIBRARY_PACKAGE_NAMES)
+    # Identify library packages vs target packages dynamically (`MH-SYS-08`)
+    known_lib_dirs = {DEFAULT_LIBRARIES_DIR.resolve()} | {p.parent for p in pack_lib_map.values()}
+    if extra_library_files:
+        known_lib_dirs.update(Path(p).resolve().parent for p in extra_library_files)
+
+    target_is_library_file = target_path.parent in known_lib_dirs
+    dynamic_lib_names = set(LIBRARY_PACKAGE_NAMES) | set(pack_lib_map.keys()) | set(extra_library_packages or ())
+    if extra_library_files:
+        dynamic_lib_names.update(Path(p).stem for p in extra_library_files)
+    excluded_pkgs = set() if target_is_library_file else dynamic_lib_names
 
     all_elements = model.all()
     target_elements: list[Any] = []
+    bundle_elements: list[Any] = []
     target_pkg_set: set[str] = set()
+    user_file_pkgs = embedded_top_pkgs | target_pkg_set
 
     for el in all_elements:
         top_pkg = _top_package_name(el)
         if top_pkg is None:
             continue
+        if top_pkg in user_file_pkgs or top_pkg not in excluded_pkgs:
+            bundle_elements.append(el)
         if top_pkg in excluded_pkgs:
             continue
         target_pkg_set.add(top_pkg)
@@ -961,6 +1264,12 @@ def load_sysml_model(
     loaded.semantic_element_count = sum(
         1
         for el in target_elements
+        if isinstance(el, (Package, Definition, Usage, Dependency))
+        and not isinstance(el, (Expression, ReferenceUsage, MetadataUsage))
+    )
+    loaded.cameo_bundle_element_estimate = sum(
+        1
+        for el in bundle_elements
         if isinstance(el, (Package, Definition, Usage, Dependency))
         and not isinstance(el, (Expression, ReferenceUsage, MetadataUsage))
     )
@@ -989,7 +1298,76 @@ def load_sysml_model(
 
 
 def _populate_semantic_projections(loaded: LoadedModel, target_elements: list[Any]) -> None:
-    """Populate clean domain dataclasses from target AST elements."""
+    """Populate clean domain dataclasses from target AST elements (including all 9 v2.1 AST projections)."""
+
+    # 0A. Item Definitions & Port Definitions
+    for el in target_elements:
+        if isinstance(el, ItemDefinition) and not isinstance(el, PartDefinition):
+            loaded.item_defs.append(
+                ItemDefinitionInfo(
+                    name=str(_safe_getattr(el, "declaredName") or ""),
+                    qualified_name=_best_qname(el),
+                    owner_qname=_best_qname(_safe_getattr(el, "owner")),
+                    direct_supertypes=_collect_direct_supertypes(el),
+                    metadata=_extract_metadata_dict(el),
+                )
+            )
+        elif isinstance(el, PortDefinition) and not isinstance(el, ConjugatedPortDefinition):
+            loaded.port_defs.append(
+                PortDefinitionInfo(
+                    name=str(_safe_getattr(el, "declaredName") or ""),
+                    qualified_name=_best_qname(el),
+                    owner_qname=_best_qname(_safe_getattr(el, "owner")),
+                    direct_supertypes=_collect_direct_supertypes(el),
+                    items=_extract_port_items(el, is_conjugated=False),
+                    metadata=_extract_metadata_dict(el),
+                )
+            )
+
+    # 0B. States & Actions (Definitions + Usages)
+    for el in target_elements:
+        if isinstance(el, (StateDefinition, StateUsage, ExhibitStateUsage)):
+            is_sdef = isinstance(el, StateDefinition)
+            stypes: list[str] = []
+            for typing in _safe_getattr(el, "ownedTyping", []) or []:
+                t = _safe_getattr(typing, "type")
+                if t is not None and _safe_getattr(t, "declaredName"):
+                    stypes.append(str(_safe_getattr(t, "declaredName")))
+            substates = tuple(
+                str(_safe_getattr(sub, "declaredName"))
+                for sub in (_safe_getattr(el, "ownedMember", []) or [])
+                if isinstance(sub, StateUsage) and _safe_getattr(sub, "declaredName")
+            )
+            loaded.states.append(
+                StateInfo(
+                    name=str(_safe_getattr(el, "declaredName") or ""),
+                    qualified_name=_best_qname(el),
+                    owner_qname=_best_qname(_safe_getattr(el, "owner")),
+                    is_definition=is_sdef,
+                    type_names=tuple(stypes),
+                    substates=substates,
+                    metadata=_extract_metadata_dict(el),
+                )
+            )
+        elif isinstance(el, (ActionDefinition, ActionUsage, PerformActionUsage)) and not isinstance(
+            el, (VerificationCaseDefinition, VerificationCaseUsage, FlowUsage, StateDefinition, StateUsage)
+        ):
+            is_adef = isinstance(el, ActionDefinition)
+            atypes: list[str] = []
+            for typing in _safe_getattr(el, "ownedTyping", []) or []:
+                t = _safe_getattr(typing, "type")
+                if t is not None and _safe_getattr(t, "declaredName"):
+                    atypes.append(str(_safe_getattr(t, "declaredName")))
+            loaded.actions.append(
+                ActionInfo(
+                    name=str(_safe_getattr(el, "declaredName") or ""),
+                    qualified_name=_best_qname(el),
+                    owner_qname=_best_qname(_safe_getattr(el, "owner")),
+                    is_definition=is_adef,
+                    type_names=tuple(atypes),
+                    metadata=_extract_metadata_dict(el),
+                )
+            )
 
     # 1. Ports
     for el in target_elements:
@@ -1026,9 +1404,9 @@ def _populate_semantic_projections(loaded: LoadedModel, target_elements: list[An
         loaded.ports.append(pinfo)
         loaded.port_by_qname[qname] = pinfo
 
-    # 2. Parts (Definitions and Usages)
+    # 2. Parts (Definitions and Usages — excluding ConnectionUsage/AllocationUsage subclasses)
     for el in target_elements:
-        if not isinstance(el, (PartDefinition, PartUsage)):
+        if not isinstance(el, (PartDefinition, PartUsage)) or isinstance(el, ConnectionUsage):
             continue
         qname = _best_qname(el)
         name = str(_safe_getattr(el, "declaredName") or "")
@@ -1042,6 +1420,7 @@ def _populate_semantic_projections(loaded: LoadedModel, target_elements: list[An
                 if tn:
                     type_names.append(tn)
         supertypes = _collect_supertypes(el)
+        direct_supers = _collect_direct_supertypes(el)
         all_type_labels = set(type_names) | set(supertypes) | {name}
         metas = _extract_metadata_dict(el)
         boundary_role = str(metas.get("BoundaryRole", {}).get("role", "")).lower()
@@ -1052,7 +1431,14 @@ def _populate_semantic_projections(loaded: LoadedModel, target_elements: list[An
             or any(lbl.startswith("External") for lbl in type_names)
         )
         is_soi = "SystemOfInterest" in all_type_labels or boundary_role == "soi"
-        is_switch = bool({"ACS", "ARS"} & all_type_labels)
+        is_switch = bool({"ACS", "ARS", "ProfileACS", "ProfileARS"} & all_type_labels)
+
+        # Auto-detect existing logical & context container usage names
+        if not is_def and name:
+            if owner_qname.endswith("::Logical") and not type_names:
+                loaded.logical_container_name = name
+            elif owner_qname.endswith("::Physical") and not type_names:
+                loaded.context_container_name = name
 
         # Extract scalar & quantity attributes
         attrs: dict[str, Quantity | str | bool | float | int] = {}
@@ -1097,6 +1483,8 @@ def _populate_semantic_projections(loaded: LoadedModel, target_elements: list[An
             is_switch=is_switch,
             switch_id=switch_id,
             attributes=attrs,
+            direct_supertypes=direct_supers,
+            metadata=metas,
         )
         loaded.parts.append(part_info)
         loaded.part_by_qname[qname] = part_info
@@ -1126,8 +1514,15 @@ def _populate_semantic_projections(loaded: LoadedModel, target_elements: list[An
         prov = metas.get("Provenance")
         req_id = str(prov.get("req_id")) if prov and prov.get("req_id") else str(short_name or name)
 
-        # Extract doc text from RequirementUsage or its RequirementDefinition
+        # Extract doc text & RequirementDefinition name
         doc_parts: list[str] = []
+        req_def_name: str | None = None
+        for typing in _safe_getattr(el, "ownedTyping", []) or []:
+            t = _safe_getattr(typing, "type")
+            if isinstance(t, RequirementDefinition):
+                t_dn = _safe_getattr(t, "declaredName")
+                if t_dn:
+                    req_def_name = str(t_dn)
         for mem in _safe_getattr(el, "ownedMember", []) or []:
             if isinstance(mem, Documentation):
                 body = _safe_getattr(mem, "body")
@@ -1151,6 +1546,10 @@ def _populate_semantic_projections(loaded: LoadedModel, target_elements: list[An
                 if lit:
                     declared_parent_id = str(lit)
 
+        rationale_meta = metas.get("Rationale", {})
+        rationale_text = str(rationale_meta["text"]).strip() if "text" in rationale_meta else None
+        req_meta = dict(metas.get("RequirementMeta", {}))
+
         rinfo = RequirementInfo(
             name=name,
             short_name=str(short_name) if short_name else None,
@@ -1160,6 +1559,10 @@ def _populate_semantic_projections(loaded: LoadedModel, target_elements: list[An
             doc_text=" ".join(doc_parts),
             provenance=prov,
             declared_parent_id=declared_parent_id,
+            def_name=req_def_name,
+            rationale_text=rationale_text,
+            req_meta=req_meta,
+            metadata=metas,
         )
         loaded.requirements.append(rinfo)
         loaded.req_by_qname[qname] = rinfo
@@ -1220,6 +1623,7 @@ def _populate_semantic_projections(loaded: LoadedModel, target_elements: list[An
         if isinstance(el, ConnectionUsage) and not isinstance(el, FlowUsage):
             cdefs = _safe_getattr(el, "connectionDefinition", []) or []
             cdef_names = {_safe_getattr(d, "declaredName") for d in cdefs}
+            conn_metas = _extract_metadata_dict(el)
             ends = _safe_getattr(el, "ownedEndFeature", []) or []
             if "Derivation" in cdef_names:
                 orig_qn: str | None = None
@@ -1237,6 +1641,40 @@ def _populate_semantic_projections(loaded: LoadedModel, target_elements: list[An
                 if orig_qn:
                     for dq in deriv_qns:
                         loaded.derivations.append(DerivationInfo(original_qname=orig_qn, derived_qname=dq))
+                continue
+
+            if ("RefinementLink" in cdef_names or "RefinementMetadata" in conn_metas) and len(ends) >= 2:
+                s_elems, s_chain = _extract_end_chain(ends[0])
+                t_elems, t_chain = _extract_end_chain(ends[1])
+                loaded.refines.append(
+                    RefineInfo(
+                        name=_safe_getattr(el, "declaredName"),
+                        qualified_name=_best_qname(el),
+                        owner_qname=_best_qname(_safe_getattr(el, "owner")),
+                        source_chain=s_chain,
+                        target_chain=t_chain,
+                        source_qname=_best_qname(s_elems[-1]) if s_elems else None,
+                        target_qname=_best_qname(t_elems[-1]) if t_elems else None,
+                        metadata=conn_metas,
+                    )
+                )
+                continue
+
+            if ("TraceLink" in cdef_names or "TraceMetadata" in conn_metas) and len(ends) >= 2:
+                s_elems, s_chain = _extract_end_chain(ends[0])
+                t_elems, t_chain = _extract_end_chain(ends[1])
+                loaded.traces.append(
+                    TraceInfo(
+                        name=_safe_getattr(el, "declaredName"),
+                        qualified_name=_best_qname(el),
+                        owner_qname=_best_qname(_safe_getattr(el, "owner")),
+                        source_chain=s_chain,
+                        target_chain=t_chain,
+                        source_qname=_best_qname(s_elems[-1]) if s_elems else None,
+                        target_qname=_best_qname(t_elems[-1]) if t_elems else None,
+                        metadata=conn_metas,
+                    )
+                )
                 continue
 
             if len(ends) >= 2:
@@ -1517,3 +1955,250 @@ def _split_part_and_port(chain_elems: list[Any]) -> tuple[str | None, str | None
         _best_qname(part_el) if part_el is not None else None,
         _best_qname(port_el) if port_el is not None else None,
     )
+
+
+def extract_element_byte_spans(
+    model_path: str | Path,
+    *,
+    extra_library_files: Sequence[str | Path] | None = None,
+    stack_size_bytes: int = DEFAULT_WORKER_STACK_BYTES,
+) -> dict[str, tuple[int, int]]:
+    """Return exact UTF-8 `(start_byte, end_byte)` spans in `model_path.read_bytes()` via dry-run `Model.edit()` (`MH-SYS-06`)."""
+    target_path = Path(model_path).resolve()
+    if not target_path.is_file():
+        return {}
+
+    def _probe_spans() -> dict[str, tuple[int, int]]:
+        lib_paths: list[str] = []
+        if DEFAULT_LIBRARIES_DIR.is_dir():
+            for lf in sorted(DEFAULT_LIBRARIES_DIR.glob("*.sysml")):
+                if lf.resolve() != target_path:
+                    lib_paths.append(str(lf.resolve()))
+        for plf in _discover_pack_library_files().values():
+            if plf != target_path and str(plf) not in lib_paths:
+                lib_paths.append(str(plf))
+        if extra_library_files:
+            for elf in extra_library_files:
+                rp = Path(elf).resolve()
+                if rp != target_path and str(rp) not in lib_paths:
+                    lib_paths.append(str(rp))
+
+        # Open solo first to check embedded top packages so we avoid duplicate library roots
+        solo = Model.from_toolkit(str(target_path), library_dir=Path(standard_library()))
+        embedded: set[str] = set()
+        for root in solo.roots:
+            for mem in _safe_getattr(root, "ownedMember", []) or []:
+                if isinstance(mem, Package) and _safe_getattr(mem, "declaredName"):
+                    embedded.add(str(_safe_getattr(mem, "declaredName")))
+        filtered_libs = [p for p in lib_paths if Path(p).stem not in embedded]
+        if filtered_libs:
+            _close_model_handle(solo)
+            m = Model.from_toolkit(*filtered_libs, str(target_path), library_dir=Path(standard_library()))
+        else:
+            m = solo
+
+        spans: dict[str, tuple[int, int]] = {}
+        target_str = str(target_path)
+        try:
+            candidates: list[Any] = []
+            for root in m.roots:
+                for top in _safe_getattr(root, "ownedMember", []) or []:
+                    if not isinstance(top, Package):
+                        continue
+                    top_name = str(_safe_getattr(top, "declaredName") or "")
+                    if top_name in LIBRARY_PACKAGE_NAMES:
+                        continue
+                    candidates.append(top)
+                    for sub in _safe_getattr(top, "ownedMember", []) or []:
+                        candidates.append(sub)
+                        if isinstance(sub, Package):
+                            for leaf in _safe_getattr(sub, "ownedMember", []) or []:
+                                candidates.append(leaf)
+
+            for cand in candidates:
+                qn = _best_qname(cand)
+                try:
+                    with m.edit(libraries="user") as editor:
+                        editor.remove(cand)
+                        rep = editor.check()
+                        file_edits = [
+                            te
+                            for te in getattr(rep, "text_edits", [])
+                            if Path(te.file).resolve() == target_path or te.file == target_str
+                        ]
+                        if len(file_edits) == 1:
+                            spans[qn] = (int(file_edits[0].start), int(file_edits[0].end))
+                        editor.abort()
+                except Exception:
+                    continue
+        finally:
+            _close_model_handle(m)
+        return spans
+
+    return run_in_16mb_thread(_probe_spans, stack_size_bytes=stack_size_bytes)
+
+
+def extract_unmanaged_slices(
+    model_path: str | Path,
+    *,
+    managed_top_package: str | None = None,
+    managed_qnames: set[str] | None = None,
+    extra_library_files: Sequence[str | Path] | None = None,
+    stack_size_bytes: int = DEFAULT_WORKER_STACK_BYTES,
+) -> list[UnmanagedAstSlice]:
+    """Extract CRLF-safe UTF-8 byte slices of unmanaged user-authored Cameo packages/elements (`MH-SYS-06`, `SA-5`)."""
+    from core.schemas import UnmanagedAstSlice
+
+    target_path = Path(model_path).resolve()
+    if not target_path.is_file():
+        return []
+
+    raw_bytes = target_path.read_bytes()
+    standard_subpackages = {"Requirements", "Logical", "Physical", "Verification"}
+    known_managed = set(managed_qnames or set())
+
+    def _extract() -> list[UnmanagedAstSlice]:
+        lib_paths: list[str] = []
+        if DEFAULT_LIBRARIES_DIR.is_dir():
+            for lf in sorted(DEFAULT_LIBRARIES_DIR.glob("*.sysml")):
+                if lf.resolve() != target_path:
+                    lib_paths.append(str(lf.resolve()))
+        for plf in _discover_pack_library_files().values():
+            if plf != target_path and str(plf) not in lib_paths:
+                lib_paths.append(str(plf))
+        if extra_library_files:
+            for elf in extra_library_files:
+                rp = Path(elf).resolve()
+                if rp != target_path and str(rp) not in lib_paths:
+                    lib_paths.append(str(rp))
+
+        solo = Model.from_toolkit(str(target_path), library_dir=Path(standard_library()))
+        embedded: set[str] = set()
+        for root in solo.roots:
+            for mem in _safe_getattr(root, "ownedMember", []) or []:
+                if isinstance(mem, Package) and _safe_getattr(mem, "declaredName"):
+                    embedded.add(str(_safe_getattr(mem, "declaredName")))
+        filtered_libs = [p for p in lib_paths if Path(p).stem not in embedded]
+        if filtered_libs:
+            _close_model_handle(solo)
+            m = Model.from_toolkit(*filtered_libs, str(target_path), library_dir=Path(standard_library()))
+        else:
+            m = solo
+
+        slices: list[UnmanagedAstSlice] = []
+        seen_qnames: set[str] = set()
+        order_idx = 0
+        try:
+            for root in m.roots:
+                for top in _safe_getattr(root, "ownedMember", []) or []:
+                    if not isinstance(top, Package):
+                        continue
+                    top_name = str(_safe_getattr(top, "declaredName") or "")
+                    if top_name in LIBRARY_PACKAGE_NAMES:
+                        continue
+
+                    # Case 1: Extra top-level user package outside main managed root package
+                    if managed_top_package and top_name != managed_top_package:
+                        qn = _best_qname(top)
+                        raw_text = _slice_member_bytes(m, top, target_path, raw_bytes)
+                        if raw_text and qn not in seen_qnames:
+                            seen_qnames.add(qn)
+                            slices.append(
+                                UnmanagedAstSlice(
+                                    owner_package="__root__",
+                                    anchor_order=order_idx,
+                                    element_qname=qn,
+                                    raw_sysml=raw_text,
+                                )
+                            )
+                            order_idx += 1
+                        continue
+
+                    # Case 2: Unmanaged subpackages (e.g. `package UserExtensions { ... }`) or comments inside main package
+                    for sub in _safe_getattr(top, "ownedMember", []) or []:
+                        if isinstance(sub, Documentation):
+                            continue
+                        if isinstance(sub, Package):
+                            sub_name = str(_safe_getattr(sub, "declaredName") or "")
+                            if sub_name not in standard_subpackages:
+                                qn = _best_qname(sub)
+                                raw_text = _slice_member_bytes(m, sub, target_path, raw_bytes)
+                                if raw_text and qn not in seen_qnames:
+                                    seen_qnames.add(qn)
+                                    slices.append(
+                                        UnmanagedAstSlice(
+                                            owner_package="__top_package__",
+                                            anchor_order=order_idx,
+                                            element_qname=qn,
+                                            raw_sysml=raw_text,
+                                        )
+                                    )
+                                    order_idx += 1
+                            else:
+                                # Check inside standard subpackages for explicitly unmanaged Cameo members (e.g. Comment, Enum, View)
+                                for leaf in _safe_getattr(sub, "ownedMember", []) or []:
+                                    leaf_qn = _best_qname(leaf)
+                                    is_custom_kind = isinstance(leaf, Comment) or type(leaf).__name__ in (
+                                        "EnumerationDefinition",
+                                        "ViewDefinition",
+                                        "ViewUsage",
+                                    )
+                                    is_unmanaged_member = bool(known_managed) and (leaf_qn not in known_managed) and isinstance(
+                                        leaf, (Definition, Usage, Comment)
+                                    ) and not isinstance(leaf, MetadataUsage)
+                                    if is_custom_kind or is_unmanaged_member:
+                                        raw_text = _slice_member_bytes(m, leaf, target_path, raw_bytes)
+                                        if raw_text and leaf_qn not in seen_qnames:
+                                            seen_qnames.add(leaf_qn)
+                                            slices.append(
+                                                UnmanagedAstSlice(
+                                                    owner_package=sub_name,
+                                                    anchor_order=order_idx,
+                                                    element_qname=leaf_qn,
+                                                    raw_sysml=raw_text,
+                                                )
+                                            )
+                                            order_idx += 1
+                        elif isinstance(sub, Comment):
+                            qn = _best_qname(sub)
+                            raw_text = _slice_member_bytes(m, sub, target_path, raw_bytes)
+                            if raw_text and qn not in seen_qnames:
+                                seen_qnames.add(qn)
+                                slices.append(
+                                    UnmanagedAstSlice(
+                                        owner_package="__top_package__",
+                                        anchor_order=order_idx,
+                                        element_qname=qn,
+                                        raw_sysml=raw_text,
+                                    )
+                                )
+                                order_idx += 1
+        finally:
+            _close_model_handle(m)
+
+        return slices
+
+    return run_in_16mb_thread(_extract, stack_size_bytes=stack_size_bytes)
+
+
+def _slice_member_bytes(model: Model, member: Any, target_path: Path, raw_bytes: bytes) -> str:
+    """Slice exact UTF-8 bytes for `member` via dry-run `model.edit(libraries='user')` and normalize to LF."""
+    try:
+        with model.edit(libraries="user") as editor:
+            editor.remove(member)
+            rep = editor.check()
+            file_edits = [
+                te
+                for te in getattr(rep, "text_edits", [])
+                if Path(te.file).resolve() == target_path
+            ]
+            editor.abort()
+        if len(file_edits) != 1:
+            return ""
+        start = int(file_edits[0].start)
+        end = int(file_edits[0].end)
+        chunk = raw_bytes[start:end].decode("utf-8-sig")
+        normalized = chunk.replace("\r\n", "\n").replace("\r", "\n").strip("\n")
+        return normalized
+    except Exception:
+        return ""

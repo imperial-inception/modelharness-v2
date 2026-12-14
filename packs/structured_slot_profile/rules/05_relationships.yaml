@@ -1,0 +1,130 @@
+# Multi-Relationship Collect Decision Table (`hit_policy: collect`)
+# Resolves simultaneous `allocate`, `satisfy`, `refine`, `trace`, and `derive` edges from populated slots.
+
+table_id: dt_relationships
+name: StructuredSlotMultiEdgeADT
+claim_type: slot_bundle
+hit_policy: collect
+
+inputs:
+  - id: in_cat
+    name: Category
+    field: category
+  - id: in_slots
+    name: PopulatedSlots
+    field: populated_slots
+  - id: in_parent
+    name: HasParent
+    field: has_parent
+
+outputs:
+  - id: out_rule_id
+    name: RuleId
+    field: rule_id
+  - id: out_construct
+    name: SysMLConstruct
+    field: sysml_construct
+  - id: out_package
+    name: TargetPackage
+    field: target_package
+  - id: out_conj
+    name: ConjugationPolicy
+    field: conjugation_policy
+    default: '"none"'
+  - id: out_redund
+    name: RedundancyPolicy
+    field: redundancy_policy
+    default: '"none"'
+  - id: out_tags
+    name: ValidationTags
+    field: validation_tags
+    default: '"MH-05,MH-13"'
+
+rules:
+  - id: SSP-REL-001
+    when: { category: '', populated_slots: 'contains($, "subject_actor")', has_parent: '' }
+    then:
+      rule_id: '"SSP-REL-001"'
+      sysml_construct: '"edge_allocate_actor"'
+      target_package: '"Physical"'
+      validation_tags: '"MH-05,MH-13"'
+
+  - id: SSP-REL-002
+    when: { category: '', populated_slots: 'contains($, "functional_action")', has_parent: '' }
+    then:
+      rule_id: '"SSP-REL-002"'
+      sysml_construct: '"edge_satisfy_function"'
+      target_package: '"Logical"'
+      validation_tags: '"MH-05,MH-13"'
+
+  - id: SSP-REL-003
+    when: { category: '', populated_slots: 'contains($, "operational_state")', has_parent: '' }
+    then:
+      rule_id: '"SSP-REL-003"'
+      sysml_construct: '"edge_satisfy_state"'
+      target_package: '"Logical"'
+      validation_tags: '"MH-05,MH-13"'
+
+  - id: SSP-REL-004
+    when: { category: '', populated_slots: 'contains($, "output_interface")', has_parent: '' }
+    then:
+      rule_id: '"SSP-REL-004"'
+      sysml_construct: '"edge_satisfy_interface"'
+      target_package: '"Physical"'
+      validation_tags: '"MH-03,MH-04,MH-13"'
+
+  - id: SSP-REL-005
+    when: { category: '', populated_slots: 'contains($, "input_interface")', has_parent: '' }
+    then:
+      rule_id: '"SSP-REL-005"'
+      sysml_construct: '"edge_satisfy_interface"'
+      target_package: '"Physical"'
+      validation_tags: '"MH-03,MH-04,MH-13"'
+
+  - id: SSP-REL-006
+    when: { category: '', populated_slots: 'contains($, "performance_target")', has_parent: '' }
+    then:
+      rule_id: '"SSP-REL-006"'
+      sysml_construct: '"edge_refine_measurement"'
+      target_package: '"Physical"'
+      validation_tags: '"MH-07,MH-10,MH-13,MH-14"'
+
+  - id: SSP-REL-007
+    when: { category: '', populated_slots: 'contains($, "response_timing")', has_parent: '' }
+    then:
+      rule_id: '"SSP-REL-007"'
+      sysml_construct: '"edge_refine_measurement"'
+      target_package: '"Physical"'
+      validation_tags: '"MH-07,MH-10,MH-13,MH-14"'
+
+  - id: SSP-REL-008
+    when: { category: '', populated_slots: 'contains($, "design_characteristic")', has_parent: '' }
+    then:
+      rule_id: '"SSP-REL-008"'
+      sysml_construct: '"edge_satisfy_design"'
+      target_package: '"Physical"'
+      validation_tags: '"MH-05,MH-13"'
+
+  - id: SSP-REL-009
+    when: { category: '', populated_slots: 'contains($, "environmental_exposure")', has_parent: '' }
+    then:
+      rule_id: '"SSP-REL-009"'
+      sysml_construct: '"edge_refine_environment"'
+      target_package: '"Physical"'
+      validation_tags: '"MH-13,MH-14"'
+
+  - id: SSP-REL-010
+    when: { category: '', populated_slots: 'contains($, "suitability_characteristic")', has_parent: '' }
+    then:
+      rule_id: '"SSP-REL-010"'
+      sysml_construct: '"edge_refine_suitability"'
+      target_package: '"Physical"'
+      validation_tags: '"MH-13,MH-14"'
+
+  - id: SSP-REL-011
+    when: { category: '', populated_slots: '', has_parent: 'true' }
+    then:
+      rule_id: '"SSP-REL-011"'
+      sysml_construct: '"edge_trace_parent"'
+      target_package: '"Requirements"'
+      validation_tags: '"MH-11,MH-13,MH-14"'

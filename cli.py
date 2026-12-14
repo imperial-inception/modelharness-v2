@@ -1,4 +1,4 @@
-"""ModelHarness v2 — Unified Command-Line Interface (`mh check`, `mh diff`, `mh compile`, `mh demo`)."""
+"""ModelHarness v2.1 — Unified Systems Engineering CLI (`mh check`, `mh diff`, `mh screen`, `mh compile`, `mh serve`, `mh demo`)."""
 
 from __future__ import annotations
 
@@ -9,11 +9,25 @@ import sys
 from pathlib import Path
 from typing import Sequence
 
+REPO_ROOT = Path(__file__).resolve().parent
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
+
 from core.assembler import assemble_signed_baseline
-from core.emitter import emit_and_hash
+from core.baseline_merger import merge_baseline_with_delta
+from core.emitter import (
+    emit_and_hash,
+    emit_partitioned_packages,
+    write_canonical_utf8_lf,
+)
+from core.pack_loader import PackRegistry, PackValidationError
 from core.parser_adapter import load_sysml_model
 from core.schemas import BaselineSignatureError, SignedBaseline
 from pipeline.adt.engine import UnmappedPatternError
+from pipeline.quality_gate import load_requirements_file, screen_batch
+from pipeline.reqif_loader import ReqIFParseError, ReqIFSecurityError
+from service.api import serve_http
+from validation.blast_radius import compute_blast_radius_for_file, format_blast_radius_markdown
 from validation.reports import (
     format_diff_json,
     format_diff_markdown,
@@ -31,14 +45,42 @@ REPO_ROOT = Path(__file__).resolve().parent
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="mh",
-        description="ModelHarness v2 — Governed Deterministic Requirements-to-SysML v2 Compiler & Audit Sidecar",
+        description=(
+            "ModelHarness v2.1 — Generic, Pack-Driven, SE-Vee-Native Requirements-to-SysML v2 "
+            "Compiler, Incremental Baseline Merger, Stateless REST Service & Read-Only CATIA Magic Sidecar"
+        ),
     )
     sub = parser.add_subparsers(dest="command", required=True)
 
-    # 1. `check` — Day-2 Read-Only Audit Mode
+    # 1. `screen` — Left-Vee SRR Specification Quality & Anatomy Gate
+    p_screen = sub.add_parser(
+        "screen",
+        help="Run SRR Left-Vee specification quality & anatomy slot screening on .csv, .xlsx, .reqif, or .reqifz.",
+    )
+    p_screen.add_argument("reqs_file", type=Path, help="Path to requirements file (.csv, .xlsx, .reqif, .reqifz).")
+    p_screen.add_argument(
+        "--pack",
+        type=str,
+        default="ears_incose_default",
+        help="Governance Pack ID under packs/<pack_id>/ (default: ears_incose_default).",
+    )
+    p_screen.add_argument(
+        "--slot-profile",
+        choices=("standard", "strict"),
+        default="standard",
+        help="Anatomy slot screening rigor: 'standard' (advisory slots) or 'strict' (mandatory category slots & triads).",
+    )
+    p_screen.add_argument(
+        "--format",
+        choices=("text", "json"),
+        default="text",
+        help="Output format: 'text' (Markdown) or 'json'.",
+    )
+
+    # 2. `check` — Right-Vee TRR/SVR Read-Only Audit Mode
     p_check = sub.add_parser(
         "check",
-        help="Validate a .sysml model read-only across MH-01..MH-12 (general or strict profile).",
+        help="Validate a .sysml model read-only across MH-01..MH-12 / MH-14 (general or strict profile).",
     )
     p_check.add_argument("model_file", type=Path, help="Path to the .sysml file to audit.")
     p_check.add_argument(
@@ -48,10 +90,22 @@ def build_parser() -> argparse.ArgumentParser:
         help="Validation profile: 'general' (any Cameo export) or 'strict' (includes MH-12 provenance & suspect links).",
     )
     p_check.add_argument(
+        "--pack",
+        type=str,
+        default=None,
+        help="Optional Governance Pack ID enabling MH-13/MH-14 pack slot, hierarchy & conservation verification.",
+    )
+    p_check.add_argument(
         "--reqs",
         type=Path,
         default=None,
-        help="Optional requirements CSV for Suspect Link detection (MH-12) and derivation checks (MH-11).",
+        help="Optional requirements source (.csv, .xlsx, .reqif, .reqifz) for Suspect Link & derivation checks.",
+    )
+    p_check.add_argument(
+        "--blast-radius",
+        nargs="*",
+        default=None,
+        help="Optional changed/suspect requirement IDs to compute downstream V&V re-test blast radius.",
     )
     p_check.add_argument(
         "--format",
@@ -60,10 +114,10 @@ def build_parser() -> argparse.ArgumentParser:
         help="Output format: 'text' (Markdown) or 'json'.",
     )
 
-    # 2. `diff` — Scoped Semantic AST Diff
+    # 3. `diff` — Scoped 10-Bucket Semantic AST Diff
     p_diff = sub.add_parser(
         "diff",
-        help="Compute a plain-English AST semantic diff between two .sysml revisions.",
+        help="Compute a plain-English 10-bucket AST semantic diff between two .sysml revisions.",
     )
     p_diff.add_argument("old_file", type=Path, help="Baseline (older) .sysml file.")
     p_diff.add_argument("new_file", type=Path, help="Revised (newer) .sysml file.")
@@ -74,12 +128,12 @@ def build_parser() -> argparse.ArgumentParser:
         help="Output format: 'text' (Markdown) or 'json'.",
     )
 
-    # 3. `compile` — Deterministic Layers 2–5 Compiler
+    # 4. `compile` — Vee Apex CDR Deterministic Compiler & Lossless Baseline Merger
     p_compile = sub.add_parser(
         "compile",
-        help="Deterministically compile a Gate 1 SignedBaseline JSON into validated .sysml + optional 4-sheet reports.",
+        help="Deterministically compile or merge an SFR/PDR SignedBaseline JSON into validated .sysml + SE Vee reports.",
     )
-    p_compile.add_argument("signed_json", type=Path, help="Path to Gate 1 SignedBaseline JSON.")
+    p_compile.add_argument("signed_json", type=Path, help="Path to SignedBaseline JSON.")
     p_compile.add_argument(
         "--out",
         type=Path,
@@ -87,20 +141,44 @@ def build_parser() -> argparse.ArgumentParser:
         help="Output directory for emitted .sysml and report artifacts (default: outputs/).",
     )
     p_compile.add_argument(
+        "--pack",
+        type=str,
+        default=None,
+        help="Optional Governance Pack ID overriding baseline pack_id.",
+    )
+    p_compile.add_argument(
+        "--baseline",
+        type=Path,
+        default=None,
+        help="Optional existing .sysml baseline (LF or CRLF) for lossless & idempotent Day-2 incremental merge.",
+    )
+    p_compile.add_argument(
+        "--projection",
+        choices=("vanilla", "metadata_tags", "semantic_dsl"),
+        default=None,
+        help="SysML v2 view projection mode (defaults to active pack ontology projection).",
+    )
+    p_compile.add_argument(
+        "--partition-by",
+        choices=("none", "owner"),
+        default="none",
+        help="Optional federated package sharding ('owner' emits SharedInterfaces.sysml + Subsystem_<Owner>.sysml).",
+    )
+    p_compile.add_argument(
         "--bundle",
         action="store_true",
-        help="Emit single-file self-contained .sysml embedding AvionicsLibrary & TraceabilityLibrary for 1-click Cameo import.",
+        help="Emit single-file self-contained .sysml embedding pack libraries for 1-click CATIA Magic import.",
     )
     p_compile.add_argument(
         "--reqs",
         type=Path,
         default=None,
-        help="Optional requirements CSV to cross-check source_text_hash during strict validation and reporting.",
+        help="Optional requirements source (.csv, .xlsx, .reqif, .reqifz) to cross-check source_text_hash.",
     )
     p_compile.add_argument(
         "--reports",
         action="store_true",
-        help="Also generate 4-sheet Excel (ModelHarness_Report.xlsx) and standalone HTML reports.",
+        help="Also generate 4-sheet Excel (ModelHarness_Report.xlsx) and SVG-embedded HTML reports.",
     )
     p_compile.add_argument(
         "--format",
@@ -109,14 +187,56 @@ def build_parser() -> argparse.ArgumentParser:
         help="Summary output format: 'text' or 'json'.",
     )
 
-    # 4. `demo` — Launch Streamlit Live Demo Web App
+    # 5. `serve` — Hardened Local Loopback REST Service
+    p_serve = sub.add_parser(
+        "serve",
+        help="Start the stateless loopback HTTP JSON REST server (/api/v1/*).",
+    )
+    p_serve.add_argument("--host", type=str, default="127.0.0.1", help="Bind host (default: 127.0.0.1).")
+    p_serve.add_argument("--port", type=int, default=8080, help="HTTP port (default: 8080).")
+
+    # 6. `demo` — Launch SE-Vee-Aligned Streamlit MBSE Workbench
     p_demo = sub.add_parser(
         "demo",
-        help="Launch the interactive 4-tab Streamlit ModelHarness v2 web application.",
+        help="Launch the interactive 4-tab SE Vee Systems Engineering Workbench.",
     )
     p_demo.add_argument("--port", type=int, default=8501, help="Streamlit HTTP port (default: 8501).")
 
     return parser
+
+
+def _run_screen(args: argparse.Namespace) -> int:
+    if not args.reqs_file.exists():
+        print(f"ERROR: Requirements file not found: {args.reqs_file}", file=sys.stderr)
+        return 1
+    try:
+        pack = PackRegistry.load(args.pack)
+        rows = load_requirements_file(args.reqs_file)
+        passed, quarantined = screen_batch(rows, pack=pack, slot_profile=args.slot_profile)
+    except (PackValidationError, ReqIFSecurityError, ReqIFParseError, ValueError) as exc:
+        print(f"ERROR: SRR screening failed: {exc}", file=sys.stderr)
+        return 1
+
+    payload = {
+        "file": str(args.reqs_file.resolve()),
+        "pack_id": pack.pack_id,
+        "pack_sha256": pack.pack_sha256,
+        "slot_profile": args.slot_profile,
+        "total": len(rows),
+        "passed_count": len(passed),
+        "quarantined_count": len(quarantined),
+        "passed": [r.model_dump(mode="json") for r in passed],
+        "quarantined": [r.model_dump(mode="json") for r in quarantined],
+    }
+    if args.format == "json":
+        print(json.dumps(payload, indent=2))
+    else:
+        print(f"# ModelHarness v2.1 SRR Screening — {len(passed)}/{len(rows)} Ready, {len(quarantined)} Held")
+        print(f"- **Governance Pack:** `{pack.pack_id}` (`{pack.pack_sha256[:12]}`)")
+        print(f"- **Slot Profile:** `{args.slot_profile}`")
+        for q in quarantined:
+            print(f"- **[HOLD / QUARANTINE]** `{q.req_id}`: {' | '.join(q.quarantine_reasons)}")
+    return 0 if not quarantined else 1
 
 
 def _run_compile(args: argparse.Namespace) -> int:
@@ -132,44 +252,97 @@ def _run_compile(args: argparse.Namespace) -> int:
         print(f"ERROR: Invalid or tampered SignedBaseline: {exc}", file=sys.stderr)
         return 1
 
+    eff_pack_id = args.pack or baseline.pack_id or "ears_incose_default"
+    use_legacy_default = (
+        eff_pack_id == "ears_incose_default"
+        and args.pack is None
+        and not baseline.pack_sha256
+        and args.baseline is None
+        and args.projection is None
+    )
     try:
-        assembled = assemble_signed_baseline(baseline, strict_adt=True)
-    except UnmappedPatternError as exc:
-        print(f"ERROR: Layer 2 ADT Quarantine: {exc}", file=sys.stderr)
+        pack = None if use_legacy_default else PackRegistry.load(eff_pack_id)
+    except PackValidationError as exc:
+        print(f"ERROR: Invalid Governance Pack '{eff_pack_id}': {exc}", file=sys.stderr)
+        return 1
+
+    try:
+        if args.baseline is not None:
+            assembled = merge_baseline_with_delta(args.baseline, baseline, pack=pack, strict_adt=True)
+        else:
+            assembled = assemble_signed_baseline(baseline, pack=pack, strict_adt=True)
+    except (UnmappedPatternError, FileNotFoundError, ValueError) as exc:
+        print(f"ERROR: Layer 2/3 Compilation or Merge Halted: {exc}", file=sys.stderr)
         return 1
 
     out_dir: Path = args.out
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    sysml_text, sha256 = emit_and_hash(assembled.graph, bundle_libraries=bool(args.bundle))
+    sysml_text, sha256 = emit_and_hash(
+        assembled.graph,
+        bundle_libraries=bool(args.bundle),
+        pack=pack,
+        projection_mode=args.projection,
+    )
     suffix = "_bundled.sysml" if args.bundle else ".sysml"
-    out_sysml = out_dir / f"{assembled.graph.package_name}{suffix}"
-    out_sysml.write_text(sysml_text, encoding="utf-8", newline="\n")
+    out_sysml = write_canonical_utf8_lf(out_dir / f"{assembled.graph.package_name}{suffix}", sysml_text)
 
-    # Mandatory Layer 4 strict verification on emitted file
-    loaded = load_sysml_model(out_sysml)
-    report = validate_loaded_model(loaded, profile="strict", reqs_csv_path=args.reqs)
+    partition_files: list[str] = []
+    if args.partition_by == "owner":
+        shards = emit_partitioned_packages(
+            assembled.graph,
+            pack=pack,
+            projection_mode=args.projection,
+        )
+        shard_dir = out_dir / f"{assembled.graph.package_name}_partitions"
+        for fname, content in shards.items():
+            sp = write_canonical_utf8_lf(shard_dir / fname, content)
+            partition_files.append(str(sp.resolve()))
 
+    extra_libs = list(pack.extra_library_files) if (pack is not None and not args.bundle) else None
     excel_path: Path | None = None
     html_path: Path | None = None
-    if args.reports:
-        excel_path = generate_excel_report(
-            loaded, report, out_dir / "ModelHarness_Report.xlsx", reqs_csv_path=args.reqs
+
+    with load_sysml_model(
+        out_sysml,
+        include_workspace_libraries=not bool(args.bundle),
+        extra_library_files=extra_libs,
+    ) as loaded:
+        report = validate_loaded_model(
+            loaded,
+            profile="strict",
+            reqs_csv_path=args.reqs,
+            pack=pack,
         )
-        html_path = generate_html_report(
-            loaded, report, out_dir / "ModelHarness_Report.html", reqs_csv_path=args.reqs
-        )
+        if args.reports:
+            excel_path = generate_excel_report(
+                loaded,
+                report,
+                out_dir / "ModelHarness_Report.xlsx",
+                reqs_csv_path=args.reqs,
+            )
+            html_path = generate_html_report(
+                loaded,
+                report,
+                out_dir / "ModelHarness_Report.html",
+                reqs_csv_path=args.reqs,
+            )
 
     summary = {
         "signed_baseline": str(signed_path.resolve()),
+        "pack_id": eff_pack_id,
+        "projection_mode": args.projection or (pack.ontology.projection_mode if pack else "vanilla"),
+        "merged_from_baseline": str(args.baseline.resolve()) if args.baseline else None,
         "bundle_sha256": baseline.bundle_sha256,
         "emitted_sysml": str(out_sysml.resolve()),
         "emitted_sha256": sha256,
         "bundled_mode": bool(args.bundle),
+        "partition_files": partition_files,
         "validation_passed": report.passed,
         "error_count": len(report.errors),
         "warning_count": len(report.warnings),
         "semantic_element_count": report.semantic_element_count,
+        "cameo_bundle_element_estimate": report.cameo_bundle_element_estimate,
         "conflicts": [c.message for c in assembled.graph.conflicts],
         "excel_report": str(excel_path.resolve()) if excel_path else None,
         "html_report": str(html_path.resolve()) if html_path else None,
@@ -179,16 +352,24 @@ def _run_compile(args: argparse.Namespace) -> int:
         print(json.dumps(summary, indent=2))
     else:
         status = "PASS" if report.passed else "FAIL"
-        print(f"# ModelHarness v2 Compile Summary — **{status}**")
+        print(f"# ModelHarness v2.1 CDR Compile Summary — **{status}**")
+        print(f"- **Governance Pack:** `{eff_pack_id}` | **Projection:** `{summary['projection_mode']}`")
+        if args.baseline:
+            print(f"- **Incremental Merge Baseline:** `{args.baseline}`")
         print(f"- **Emitted SysML:** `{out_sysml}` (bundled={bool(args.bundle)})")
         print(f"- **Emitted SHA-256:** `{sha256}`")
-        print(f"- **Gate 1 Baseline SHA-256:** `{baseline.bundle_sha256}`")
-        print(f"- **Semantic Elements:** {report.semantic_element_count} / 500 (Cameo Community cap)")
-        print(f"- **Layer 4 Strict Audit:** {len(report.errors)} errors, {len(report.warnings)} warnings")
+        print(f"- **SFR/PDR Baseline SHA-256:** `{baseline.bundle_sha256}`")
+        print(
+            f"- **Semantic Elements:** {report.semantic_element_count} "
+            f"(bundled est. {report.cameo_bundle_element_estimate}) / 500 Cameo Community cap"
+        )
+        print(f"- **TRR/SVR Formal Verification:** {len(report.errors)} errors, {len(report.warnings)} warnings")
+        if partition_files:
+            print(f"- **Federated Owner Shards:** {len(partition_files)} files")
         if excel_path:
             print(f"- **4-Sheet Excel Report:** `{excel_path}`")
         if html_path:
-            print(f"- **HTML Report:** `{html_path}`")
+            print(f"- **SVG-Embedded HTML Report:** `{html_path}`")
         if report.errors:
             print("\n## Validation Errors")
             for f in report.errors:
@@ -218,16 +399,33 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
 
+    if args.command == "screen":
+        return _run_screen(args)
+
     if args.command == "check":
+        pack = PackRegistry.load(args.pack) if args.pack else None
         report = validate_model_file(
             args.model_file,
             profile=args.profile,
             reqs_csv_path=args.reqs,
+            pack=pack,
+        )
+        blast = (
+            compute_blast_radius_for_file(args.model_file, args.blast_radius)
+            if args.blast_radius is not None
+            else None
         )
         if args.format == "json":
-            print(format_validation_json(report))
+            if blast is not None:
+                out = report.to_dict()
+                out["blast_radius"] = blast.to_dict()
+                print(json.dumps(out, indent=2))
+            else:
+                print(format_validation_json(report))
         else:
             print(format_validation_markdown(report))
+            if blast is not None:
+                print("\n" + format_blast_radius_markdown(blast))
         return 0 if report.passed else 1
 
     if args.command == "diff":
@@ -240,6 +438,10 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     if args.command == "compile":
         return _run_compile(args)
+
+    if args.command == "serve":
+        serve_http(host=args.host, port=args.port)
+        return 0
 
     if args.command == "demo":
         return _run_demo(args)

@@ -1,0 +1,960 @@
+{
+  "package_name": "Pilot3_ModularAvionics_CCS",
+  "soi_name": "CommonCoreSystem",
+  "bundles": [
+    {
+      "req_id": "L1-CCS-001",
+      "parent_req_id": null,
+      "raw_text": "While operating in FlightMode the CommonCoreSystem shall distribute flight-critical air data and alerting telemetry across the switched avionics network with end-to-end latency <= 150 ms.",
+      "dal": "DAL-A",
+      "verification_method": "Analysis",
+      "owner": "CCS_Systems_SE",
+      "source_text_hash": "25000ed63c16d824277debf1a49a47ae2475be7b88b5e78ee26a5e11b48cb1bd",
+      "claims": [
+        {
+          "claim_type": "entity",
+          "name": "CommonCoreSystem",
+          "role": "soi",
+          "library_type": "SystemOfInterest",
+          "parent_entity": null,
+          "processing_latency_ms": null,
+          "mass_kg": null,
+          "power_draw_w": null,
+          "switch_id": null,
+          "channel": "None"
+        },
+        {
+          "claim_type": "behavior_state",
+          "behavior_kind": "state",
+          "name": "CcsOperationalMode",
+          "allocated_to": "CommonCoreSystem",
+          "trigger_condition": "operating in FlightMode",
+          "states": [
+            "Standby",
+            "FlightMode",
+            "ColdSoakMode"
+          ]
+        },
+        {
+          "claim_type": "behavior_state",
+          "behavior_kind": "action",
+          "name": "DistributeFlightCriticalTelemetry",
+          "allocated_to": "CommonCoreSystem",
+          "trigger_condition": null,
+          "states": []
+        },
+        {
+          "claim_type": "slot_bundle",
+          "category": "functional_performance",
+          "spec_level": "Level1_System",
+          "doc_section": "3.2.1",
+          "rationale_note": "Top-level black-box SoI deterministic network latency envelope.",
+          "slots": [
+            {
+              "slot_id": "functional_action",
+              "value": "distribute flight-critical air data and alerting telemetry",
+              "source_span": null
+            },
+            {
+              "slot_id": "operational_state",
+              "value": "FlightMode",
+              "source_span": null
+            },
+            {
+              "slot_id": "performance_target",
+              "value": "<= 150 ms",
+              "source_span": null
+            },
+            {
+              "slot_id": "subject_actor",
+              "value": "CommonCoreSystem",
+              "source_span": null
+            }
+          ],
+          "entity_metrics": []
+        },
+        {
+          "claim_type": "verification",
+          "verification_name": "VerifyL1Ccs001",
+          "method": "Analysis",
+          "dal": "DAL-A"
+        }
+      ],
+      "rag_citations": [
+        "glossary:CommonCoreSystem",
+        "pack:structured_slot_profile"
+      ],
+      "confidence": 1.0,
+      "source_spans": [],
+      "ambiguity_flags": [],
+      "satisfied_by": "CommonCoreSystem"
+    },
+    {
+      "req_id": "L1-CCS-002",
+      "parent_req_id": null,
+      "raw_text": "While operating in FlightMode the CommonCoreSystem shall maintain flight-critical dispatch availability >= 99.5 pct.",
+      "dal": "DAL-A",
+      "verification_method": "Analysis",
+      "owner": "RAMS_Team",
+      "source_text_hash": "288c6d29aafe573e5fa98efcb4d8227481c30972f5cae316517e75b75709ee30",
+      "claims": [
+        {
+          "claim_type": "slot_bundle",
+          "category": "suitability",
+          "spec_level": "Level1_System",
+          "doc_section": "3.6.1",
+          "rationale_note": "Fleet dispatch reliability target across redundant flight-critical avionics.",
+          "slots": [
+            {
+              "slot_id": "operational_state",
+              "value": "FlightMode",
+              "source_span": null
+            },
+            {
+              "slot_id": "performance_target",
+              "value": ">= 99.5 pct",
+              "source_span": null
+            },
+            {
+              "slot_id": "subject_actor",
+              "value": "CommonCoreSystem",
+              "source_span": null
+            },
+            {
+              "slot_id": "suitability_characteristic",
+              "value": "dispatch availability",
+              "source_span": null
+            }
+          ],
+          "entity_metrics": [
+            {
+              "entity": "GPM_Flight",
+              "metric": "availability",
+              "value": 99.85,
+              "unit": "pct"
+            },
+            {
+              "entity": "RDC_AirData",
+              "metric": "availability",
+              "value": 99.85,
+              "unit": "pct"
+            }
+          ]
+        },
+        {
+          "claim_type": "constraint",
+          "name": "ccsDispatchAvailabilityBudget",
+          "metric": "availability",
+          "operator": ">=",
+          "limit_value": 99.5,
+          "limit_unit": "pct",
+          "path_entities": [
+            "GPM_Flight",
+            "RDC_AirData"
+          ],
+          "target_flow_id": null
+        },
+        {
+          "claim_type": "verification",
+          "verification_name": "VerifyL1Ccs002",
+          "method": "Analysis",
+          "dal": "DAL-A"
+        }
+      ],
+      "rag_citations": [
+        "glossary:CommonCoreSystem",
+        "pack:structured_slot_profile"
+      ],
+      "confidence": 1.0,
+      "source_spans": [],
+      "ambiguity_flags": [],
+      "satisfied_by": "CommonCoreSystem"
+    },
+    {
+      "req_id": "L2-CCS-003",
+      "parent_req_id": "L1-CCS-001",
+      "raw_text": "The CCR_Cabinet shall house GPM_Flight and weigh <= 28 kg with total cabinet power draw <= 180 W.",
+      "dal": "DAL-A",
+      "verification_method": "Test",
+      "owner": "Cabinet_Team",
+      "source_text_hash": "b6c42a4e0bdc39c1def78209b73a3fd231dd46df5636cbcfe70459d144dbf6b2",
+      "claims": [
+        {
+          "claim_type": "entity",
+          "name": "CCR_Cabinet",
+          "role": "internal",
+          "library_type": "ProfileCCR",
+          "parent_entity": null,
+          "processing_latency_ms": 5.0,
+          "mass_kg": 16.0,
+          "power_draw_w": 75.0,
+          "switch_id": null,
+          "channel": "None"
+        },
+        {
+          "claim_type": "entity",
+          "name": "GPM_Flight",
+          "role": "internal",
+          "library_type": "ProfileGPM",
+          "parent_entity": "CCR_Cabinet",
+          "processing_latency_ms": 30.0,
+          "mass_kg": 6.0,
+          "power_draw_w": 55.0,
+          "switch_id": null,
+          "channel": "None"
+        },
+        {
+          "claim_type": "slot_bundle",
+          "category": "design",
+          "spec_level": "Level2_PrimeItem",
+          "doc_section": "3.3.1",
+          "rationale_note": "Cabinet physical hosting mass and thermal dissipation envelope.",
+          "slots": [
+            {
+              "slot_id": "design_characteristic",
+              "value": "house GPM_Flight mass and power envelope",
+              "source_span": null
+            },
+            {
+              "slot_id": "performance_target",
+              "value": "<= 28 kg",
+              "source_span": null
+            },
+            {
+              "slot_id": "subject_actor",
+              "value": "CCR_Cabinet",
+              "source_span": null
+            }
+          ],
+          "entity_metrics": []
+        },
+        {
+          "claim_type": "constraint",
+          "name": "ccrCabinetMassBudget",
+          "metric": "mass",
+          "operator": "<=",
+          "limit_value": 28.0,
+          "limit_unit": "kg",
+          "path_entities": [
+            "CCR_Cabinet",
+            "GPM_Flight"
+          ],
+          "target_flow_id": null
+        },
+        {
+          "claim_type": "constraint",
+          "name": "ccrCabinetPowerBudget",
+          "metric": "power",
+          "operator": "<=",
+          "limit_value": 180.0,
+          "limit_unit": "W",
+          "path_entities": [
+            "CCR_Cabinet",
+            "GPM_Flight"
+          ],
+          "target_flow_id": null
+        },
+        {
+          "claim_type": "verification",
+          "verification_name": "VerifyL2Ccs003",
+          "method": "Test",
+          "dal": "DAL-A"
+        }
+      ],
+      "rag_citations": [
+        "glossary:CommonCoreSystem",
+        "pack:structured_slot_profile"
+      ],
+      "confidence": 1.0,
+      "source_spans": [],
+      "ambiguity_flags": [],
+      "satisfied_by": "CCR_Cabinet"
+    },
+    {
+      "req_id": "L2-CCS-004",
+      "parent_req_id": "L1-CCS-001",
+      "raw_text": "While operating in FlightMode, when AirDataSensor outputs an AirDataSample through the AirDataSensorPort port, the RDC_AirData shall acquire the AirDataSample within 20 ms.",
+      "dal": "DAL-A",
+      "verification_method": "Test",
+      "owner": "Sensor_Team",
+      "source_text_hash": "9d4670e6f619c37d80d63d340e51df9d3143a46e659c6ee205b9c00eb64ca480",
+      "claims": [
+        {
+          "claim_type": "entity",
+          "name": "AirDataSensor",
+          "role": "external",
+          "library_type": "ExternalActor",
+          "parent_entity": null,
+          "processing_latency_ms": null,
+          "mass_kg": null,
+          "power_draw_w": null,
+          "switch_id": null,
+          "channel": "None"
+        },
+        {
+          "claim_type": "entity",
+          "name": "RDC_AirData",
+          "role": "internal",
+          "library_type": "ProfileRDC",
+          "parent_entity": null,
+          "processing_latency_ms": 15.0,
+          "mass_kg": null,
+          "power_draw_w": null,
+          "switch_id": null,
+          "channel": "None"
+        },
+        {
+          "claim_type": "behavior_state",
+          "behavior_kind": "action",
+          "name": "AcquireBoundaryAirDataSample",
+          "allocated_to": "RDC_AirData",
+          "trigger_condition": "when AirDataSensor outputs AirDataSample",
+          "states": []
+        },
+        {
+          "claim_type": "interface_flow",
+          "flow_id": "boundaryAirDataSampleFlow",
+          "source_entity": "AirDataSensor",
+          "target_entity": "RDC_AirData",
+          "payload": "AirDataSample",
+          "verb": "acquire",
+          "dal": "DAL-A",
+          "port_type_name": "AirDataSensorPort",
+          "channel_a_switch": null,
+          "channel_b_switch": null,
+          "is_boundary_crossing": true,
+          "trigger_state": null
+        },
+        {
+          "claim_type": "slot_bundle",
+          "category": "functional_performance",
+          "spec_level": "Level2_PrimeItem",
+          "doc_section": "3.2.2",
+          "rationale_note": "Complete boundary event-trigger triad for external pitot-static acquisition.",
+          "slots": [
+            {
+              "slot_id": "event_trigger",
+              "value": "when AirDataSensor outputs AirDataSample",
+              "source_span": null
+            },
+            {
+              "slot_id": "functional_action",
+              "value": "acquire AirDataSample",
+              "source_span": null
+            },
+            {
+              "slot_id": "input_interface",
+              "value": "AirDataSensorPort",
+              "source_span": null
+            },
+            {
+              "slot_id": "operational_state",
+              "value": "FlightMode",
+              "source_span": null
+            },
+            {
+              "slot_id": "performance_target",
+              "value": "<= 20 ms",
+              "source_span": null
+            },
+            {
+              "slot_id": "response_timing",
+              "value": "within 20 ms",
+              "source_span": null
+            },
+            {
+              "slot_id": "subject_actor",
+              "value": "RDC_AirData",
+              "source_span": null
+            }
+          ],
+          "entity_metrics": []
+        },
+        {
+          "claim_type": "constraint",
+          "name": "rdcBoundaryAcquireLatencyBudget",
+          "metric": "latency",
+          "operator": "<=",
+          "limit_value": 20.0,
+          "limit_unit": "ms",
+          "path_entities": [
+            "RDC_AirData"
+          ],
+          "target_flow_id": "boundaryAirDataSampleFlow"
+        },
+        {
+          "claim_type": "verification",
+          "verification_name": "VerifyL2Ccs004",
+          "method": "Test",
+          "dal": "DAL-A"
+        }
+      ],
+      "rag_citations": [
+        "glossary:CommonCoreSystem",
+        "pack:structured_slot_profile"
+      ],
+      "confidence": 1.0,
+      "source_spans": [],
+      "ambiguity_flags": [],
+      "satisfied_by": "RDC_AirData"
+    },
+    {
+      "req_id": "L2-CCS-005",
+      "parent_req_id": "L1-CCS-001",
+      "raw_text": "While operating in FlightMode the RDC_AirData shall publish AirDataFrame to GPM_Flight over dual-redundant ChannelA via ACS_A and ChannelB via ACS_B with transport latency <= 145 ms.",
+      "dal": "DAL-A",
+      "verification_method": "Test",
+      "owner": "Network_Team",
+      "source_text_hash": "98504bff5b34dc1f9df3d20cd4adf9f53a7cc2097442a6cf411e4c9d412dd87e",
+      "claims": [
+        {
+          "claim_type": "entity",
+          "name": "ACS_A",
+          "role": "internal",
+          "library_type": "ProfileACS",
+          "parent_entity": null,
+          "processing_latency_ms": 10.0,
+          "mass_kg": null,
+          "power_draw_w": null,
+          "switch_id": "ACS_A",
+          "channel": "ChannelA"
+        },
+        {
+          "claim_type": "entity",
+          "name": "ACS_B",
+          "role": "internal",
+          "library_type": "ProfileACS",
+          "parent_entity": null,
+          "processing_latency_ms": 10.0,
+          "mass_kg": null,
+          "power_draw_w": null,
+          "switch_id": "ACS_B",
+          "channel": "ChannelB"
+        },
+        {
+          "claim_type": "interface_flow",
+          "flow_id": "airDataFrameFlow",
+          "source_entity": "RDC_AirData",
+          "target_entity": "GPM_Flight",
+          "payload": "AirDataFrame",
+          "verb": "publish",
+          "dal": "DAL-A",
+          "port_type_name": "AirDataFramePort",
+          "channel_a_switch": "ACS_A",
+          "channel_b_switch": "ACS_B",
+          "is_boundary_crossing": false,
+          "trigger_state": null
+        },
+        {
+          "claim_type": "slot_bundle",
+          "category": "functional_performance",
+          "spec_level": "Level2_PrimeItem",
+          "doc_section": "3.2.3",
+          "rationale_note": "Switch-disjoint dual-channel air-data virtual link transport and downstream distribution envelope.",
+          "slots": [
+            {
+              "slot_id": "functional_action",
+              "value": "publish AirDataFrame",
+              "source_span": null
+            },
+            {
+              "slot_id": "operational_state",
+              "value": "FlightMode",
+              "source_span": null
+            },
+            {
+              "slot_id": "output_interface",
+              "value": "AirDataFramePort",
+              "source_span": null
+            },
+            {
+              "slot_id": "performance_target",
+              "value": "<= 145 ms",
+              "source_span": null
+            },
+            {
+              "slot_id": "subject_actor",
+              "value": "RDC_AirData",
+              "source_span": null
+            }
+          ],
+          "entity_metrics": []
+        },
+        {
+          "claim_type": "constraint",
+          "name": "airDataTransportLatencyBudget",
+          "metric": "latency",
+          "operator": "<=",
+          "limit_value": 145.0,
+          "limit_unit": "ms",
+          "path_entities": [
+            "RDC_AirData",
+            "ACS_A",
+            "GPM_Flight"
+          ],
+          "target_flow_id": "airDataFrameFlow"
+        },
+        {
+          "claim_type": "verification",
+          "verification_name": "VerifyL2Ccs005",
+          "method": "Test",
+          "dal": "DAL-A"
+        }
+      ],
+      "rag_citations": [
+        "glossary:CommonCoreSystem",
+        "pack:structured_slot_profile"
+      ],
+      "confidence": 1.0,
+      "source_spans": [],
+      "ambiguity_flags": [],
+      "satisfied_by": "RDC_AirData"
+    },
+    {
+      "req_id": "L3-CCS-006",
+      "parent_req_id": "L2-CCS-005",
+      "raw_text": "While operating in FlightMode, when GPM_Flight receives AirDataFrame through the AirDataFramePort port, the GPM_Flight shall transmit GuidanceCommand to FCM_Primary over dual-redundant ChannelA via ACS_A and ChannelB via ARS_Fwd within 70 ms.",
+      "dal": "DAL-A",
+      "verification_method": "Test",
+      "owner": "Flight_Controls",
+      "source_text_hash": "0d672f2a4bbee73755267d16405d9d9794e02e17a479628242a1eee84ae312f6",
+      "claims": [
+        {
+          "claim_type": "entity",
+          "name": "ARS_Fwd",
+          "role": "internal",
+          "library_type": "ProfileARS",
+          "parent_entity": null,
+          "processing_latency_ms": 12.0,
+          "mass_kg": null,
+          "power_draw_w": null,
+          "switch_id": "ARS_Fwd",
+          "channel": "ChannelB"
+        },
+        {
+          "claim_type": "entity",
+          "name": "FCM_Primary",
+          "role": "internal",
+          "library_type": "FCM",
+          "parent_entity": null,
+          "processing_latency_ms": 25.0,
+          "mass_kg": null,
+          "power_draw_w": null,
+          "switch_id": null,
+          "channel": "None"
+        },
+        {
+          "claim_type": "behavior_state",
+          "behavior_kind": "action",
+          "name": "ComputeGuidanceCommand",
+          "allocated_to": "GPM_Flight",
+          "trigger_condition": "when AirDataFrame arrives",
+          "states": []
+        },
+        {
+          "claim_type": "interface_flow",
+          "flow_id": "guidanceCommandFlow",
+          "source_entity": "GPM_Flight",
+          "target_entity": "FCM_Primary",
+          "payload": "GuidanceCommand",
+          "verb": "transmit",
+          "dal": "DAL-A",
+          "port_type_name": "GuidanceCommandPort",
+          "channel_a_switch": "ACS_A",
+          "channel_b_switch": "ARS_Fwd",
+          "is_boundary_crossing": false,
+          "trigger_state": null
+        },
+        {
+          "claim_type": "slot_bundle",
+          "category": "functional_performance",
+          "spec_level": "Level3_Subsystem",
+          "doc_section": "3.2.4",
+          "rationale_note": "Closed-loop flight control command distribution via core and forward remote switch fabric.",
+          "slots": [
+            {
+              "slot_id": "event_trigger",
+              "value": "when GPM_Flight receives AirDataFrame",
+              "source_span": null
+            },
+            {
+              "slot_id": "functional_action",
+              "value": "transmit GuidanceCommand",
+              "source_span": null
+            },
+            {
+              "slot_id": "input_interface",
+              "value": "AirDataFramePort",
+              "source_span": null
+            },
+            {
+              "slot_id": "operational_state",
+              "value": "FlightMode",
+              "source_span": null
+            },
+            {
+              "slot_id": "output_interface",
+              "value": "GuidanceCommandPort",
+              "source_span": null
+            },
+            {
+              "slot_id": "performance_target",
+              "value": "<= 70 ms",
+              "source_span": null
+            },
+            {
+              "slot_id": "response_timing",
+              "value": "within 70 ms",
+              "source_span": null
+            },
+            {
+              "slot_id": "subject_actor",
+              "value": "GPM_Flight",
+              "source_span": null
+            }
+          ],
+          "entity_metrics": []
+        },
+        {
+          "claim_type": "constraint",
+          "name": "guidanceLoopLatencyBudget",
+          "metric": "latency",
+          "operator": "<=",
+          "limit_value": 70.0,
+          "limit_unit": "ms",
+          "path_entities": [
+            "GPM_Flight",
+            "ARS_Fwd",
+            "FCM_Primary"
+          ],
+          "target_flow_id": "guidanceCommandFlow"
+        },
+        {
+          "claim_type": "verification",
+          "verification_name": "VerifyL3Ccs006",
+          "method": "Test",
+          "dal": "DAL-A"
+        }
+      ],
+      "rag_citations": [
+        "glossary:CommonCoreSystem",
+        "pack:structured_slot_profile"
+      ],
+      "confidence": 1.0,
+      "source_spans": [],
+      "ambiguity_flags": [],
+      "satisfied_by": "FCM_Primary"
+    },
+    {
+      "req_id": "L3-CCS-007",
+      "parent_req_id": "L2-CCS-005",
+      "raw_text": "While operating in FlightMode, when GPM_Flight detects an AirDataFault through the FaultMonitorPort port, the GPM_Flight shall transmit CrewAlertSymbology to GDU_Primary over dual-redundant ChannelA via ACS_A and ChannelB via ACS_B within 75 ms.",
+      "dal": "DAL-A",
+      "verification_method": "Test",
+      "owner": "Crew_Systems",
+      "source_text_hash": "77e0e630778bc034c85d64dc401f8e7ea65c49a01a15ce656857ae3bbf53f522",
+      "claims": [
+        {
+          "claim_type": "entity",
+          "name": "GDU_Primary",
+          "role": "internal",
+          "library_type": "GDU",
+          "parent_entity": null,
+          "processing_latency_ms": 30.0,
+          "mass_kg": null,
+          "power_draw_w": null,
+          "switch_id": null,
+          "channel": "None"
+        },
+        {
+          "claim_type": "behavior_state",
+          "behavior_kind": "action",
+          "name": "RenderCrewAlertSymbology",
+          "allocated_to": "GDU_Primary",
+          "trigger_condition": "when AirDataFault detected",
+          "states": []
+        },
+        {
+          "claim_type": "interface_flow",
+          "flow_id": "crewAlertSymbologyFlow",
+          "source_entity": "GPM_Flight",
+          "target_entity": "GDU_Primary",
+          "payload": "CrewAlertSymbology",
+          "verb": "transmit",
+          "dal": "DAL-A",
+          "port_type_name": "CrewAlertPort",
+          "channel_a_switch": "ACS_A",
+          "channel_b_switch": "ACS_B",
+          "is_boundary_crossing": false,
+          "trigger_state": null
+        },
+        {
+          "claim_type": "slot_bundle",
+          "category": "functional_performance",
+          "spec_level": "Level3_Subsystem",
+          "doc_section": "3.2.5",
+          "rationale_note": "Primary flight deck crew alerting path to graphics display unit.",
+          "slots": [
+            {
+              "slot_id": "event_trigger",
+              "value": "when GPM_Flight detects AirDataFault",
+              "source_span": null
+            },
+            {
+              "slot_id": "functional_action",
+              "value": "transmit CrewAlertSymbology",
+              "source_span": null
+            },
+            {
+              "slot_id": "input_interface",
+              "value": "FaultMonitorPort",
+              "source_span": null
+            },
+            {
+              "slot_id": "operational_state",
+              "value": "FlightMode",
+              "source_span": null
+            },
+            {
+              "slot_id": "output_interface",
+              "value": "CrewAlertPort",
+              "source_span": null
+            },
+            {
+              "slot_id": "performance_target",
+              "value": "<= 75 ms",
+              "source_span": null
+            },
+            {
+              "slot_id": "response_timing",
+              "value": "within 75 ms",
+              "source_span": null
+            },
+            {
+              "slot_id": "subject_actor",
+              "value": "GPM_Flight",
+              "source_span": null
+            }
+          ],
+          "entity_metrics": []
+        },
+        {
+          "claim_type": "constraint",
+          "name": "crewAlertDisplayLatencyBudget",
+          "metric": "latency",
+          "operator": "<=",
+          "limit_value": 75.0,
+          "limit_unit": "ms",
+          "path_entities": [
+            "GPM_Flight",
+            "ACS_A",
+            "GDU_Primary"
+          ],
+          "target_flow_id": "crewAlertSymbologyFlow"
+        },
+        {
+          "claim_type": "verification",
+          "verification_name": "VerifyL3Ccs007",
+          "method": "Test",
+          "dal": "DAL-A"
+        }
+      ],
+      "rag_citations": [
+        "glossary:CommonCoreSystem",
+        "pack:structured_slot_profile"
+      ],
+      "confidence": 1.0,
+      "source_spans": [],
+      "ambiguity_flags": [],
+      "satisfied_by": "GDU_Primary"
+    },
+    {
+      "req_id": "L3-CCS-008",
+      "parent_req_id": "L2-CCS-003",
+      "raw_text": "While operating in ColdSoakMode the RDC_AirData shall operate at ambient temperature <= -55 degC for at least 2 h.",
+      "dal": "DAL-B",
+      "verification_method": "Test",
+      "owner": "Env_Qual_Team",
+      "source_text_hash": "c61f3a3059c50ce16d490d8c0ddd3cfff0042165983b4150aa7134940eb8d814",
+      "claims": [
+        {
+          "claim_type": "slot_bundle",
+          "category": "environmental",
+          "spec_level": "Level3_Subsystem",
+          "doc_section": "3.5.1",
+          "rationale_note": "Unpressurized forward bay high-altitude cold-soak survival envelope.",
+          "slots": [
+            {
+              "slot_id": "environmental_exposure",
+              "value": "ambient temperature <= -55 degC",
+              "source_span": null
+            },
+            {
+              "slot_id": "exposure_duration",
+              "value": "for at least 2 h",
+              "source_span": null
+            },
+            {
+              "slot_id": "operational_state",
+              "value": "ColdSoakMode",
+              "source_span": null
+            },
+            {
+              "slot_id": "performance_target",
+              "value": "<= -55 degC",
+              "source_span": null
+            },
+            {
+              "slot_id": "subject_actor",
+              "value": "RDC_AirData",
+              "source_span": null
+            }
+          ],
+          "entity_metrics": [
+            {
+              "entity": "RDC_AirData",
+              "metric": "temperature",
+              "value": -60.0,
+              "unit": "degC"
+            }
+          ]
+        },
+        {
+          "claim_type": "constraint",
+          "name": "rdcColdSoakThermalBudget",
+          "metric": "temperature",
+          "operator": "<=",
+          "limit_value": -55.0,
+          "limit_unit": "degC",
+          "path_entities": [
+            "RDC_AirData"
+          ],
+          "target_flow_id": null
+        },
+        {
+          "claim_type": "verification",
+          "verification_name": "VerifyL3Ccs008",
+          "method": "Test",
+          "dal": "DAL-B"
+        }
+      ],
+      "rag_citations": [
+        "glossary:CommonCoreSystem",
+        "pack:structured_slot_profile"
+      ],
+      "confidence": 1.0,
+      "source_spans": [],
+      "ambiguity_flags": [],
+      "satisfied_by": "RDC_AirData"
+    },
+    {
+      "req_id": "L3-CCS-009",
+      "parent_req_id": "L1-CCS-002",
+      "raw_text": "While operating in FlightMode the GPM_Flight shall publish DiagnosticHealthLog to NMS_Server via ACS_A with logging latency <= 500 ms.",
+      "dal": "DAL-D",
+      "verification_method": "Demonstration",
+      "owner": "Maintenance_Team",
+      "source_text_hash": "7d1d571c5097401ee43fbbf6b6a4428f72cbce6fefe251a9bc28f346cdce1557",
+      "claims": [
+        {
+          "claim_type": "entity",
+          "name": "NMS_Server",
+          "role": "internal",
+          "library_type": "NMS",
+          "parent_entity": null,
+          "processing_latency_ms": 40.0,
+          "mass_kg": null,
+          "power_draw_w": null,
+          "switch_id": null,
+          "channel": "None"
+        },
+        {
+          "claim_type": "interface_flow",
+          "flow_id": "diagnosticHealthLogFlow",
+          "source_entity": "GPM_Flight",
+          "target_entity": "NMS_Server",
+          "payload": "DiagnosticHealthLog",
+          "verb": "publish",
+          "dal": "DAL-D",
+          "port_type_name": "DiagnosticLogPort",
+          "channel_a_switch": "ACS_A",
+          "channel_b_switch": null,
+          "is_boundary_crossing": false,
+          "trigger_state": null
+        },
+        {
+          "claim_type": "slot_bundle",
+          "category": "functional_performance",
+          "spec_level": "Level3_Subsystem",
+          "doc_section": "3.2.6",
+          "rationale_note": "Non-critical DAL-D maintenance logging exempt from dual-switch redundancy.",
+          "slots": [
+            {
+              "slot_id": "functional_action",
+              "value": "publish DiagnosticHealthLog",
+              "source_span": null
+            },
+            {
+              "slot_id": "operational_state",
+              "value": "FlightMode",
+              "source_span": null
+            },
+            {
+              "slot_id": "output_interface",
+              "value": "DiagnosticLogPort",
+              "source_span": null
+            },
+            {
+              "slot_id": "performance_target",
+              "value": "<= 500 ms",
+              "source_span": null
+            },
+            {
+              "slot_id": "subject_actor",
+              "value": "GPM_Flight",
+              "source_span": null
+            }
+          ],
+          "entity_metrics": []
+        },
+        {
+          "claim_type": "constraint",
+          "name": "diagnosticLogLatencyBudget",
+          "metric": "latency",
+          "operator": "<=",
+          "limit_value": 500.0,
+          "limit_unit": "ms",
+          "path_entities": [
+            "GPM_Flight",
+            "ACS_A",
+            "NMS_Server"
+          ],
+          "target_flow_id": "diagnosticHealthLogFlow"
+        },
+        {
+          "claim_type": "verification",
+          "verification_name": "VerifyL3Ccs009",
+          "method": "Demonstration",
+          "dal": "DAL-D"
+        }
+      ],
+      "rag_citations": [
+        "glossary:CommonCoreSystem",
+        "pack:structured_slot_profile"
+      ],
+      "confidence": 1.0,
+      "source_spans": [],
+      "ambiguity_flags": [],
+      "satisfied_by": "NMS_Server"
+    }
+  ],
+  "quarantined_ids": [],
+  "reviewer_id": "chief_mbse_architect",
+  "timestamp": "2026-12-15T01:30:00Z",
+  "rationale": "Approved Pilot 3 8-LRU Multi-Category Common Core System SFR/PDR baseline.",
+  "bundle_sha256": "2bb9876131b9e89a1c373a1e482f5534a71b3700304f8836d043d68c05eafb2e",
+  "human_overridden": false,
+  "req_version": "2.1.0",
+  "pack_id": "structured_slot_profile",
+  "pack_sha256": "ab44dd25a7c2ddefcfff12f1b20f22e06188e752c21a4d9e7f220d941db9b1a6"
+}

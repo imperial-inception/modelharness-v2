@@ -1,0 +1,166 @@
+# ModelHarness v2 — Approved Few-Shot Extraction Bank (RAG Store 3)
+# Curated, human-approved (requirement -> IntentBundle claims JSON) examples for Layer 1 ONLY.
+
+version: "1.0"
+examples:
+  - id: EX-01
+    category: compound_trigger_flow_latency
+    requirement: "When the FMC detects a sensor failure, the FMC shall transmit a Failure Alert to the CAS within 200 ms."
+    dal: "DAL-A"
+    verification_method: "Test"
+    claims:
+      - { claim_type: "entity", name: "FMC", role: "internal", library_type: "LRU", processing_latency_ms: 40.0 }
+      - { claim_type: "entity", name: "CAS", role: "internal", library_type: "LRU", processing_latency_ms: 60.0 }
+      - { claim_type: "entity", name: "ACS_A", role: "internal", library_type: "ACS", processing_latency_ms: 50.0, switch_id: "ACS_A", channel: "ChannelA" }
+      - { claim_type: "entity", name: "ACS_B", role: "internal", library_type: "ACS", processing_latency_ms: 50.0, switch_id: "ACS_B", channel: "ChannelB" }
+      - { claim_type: "interface_flow", flow_id: "alertFlow", source_entity: "FMC", target_entity: "CAS", payload: "FailureAlert", verb: "transmit", dal: "DAL-A", port_type_name: "AlertPort", channel_a_switch: "ACS_A", channel_b_switch: "ACS_B", trigger_state: "SensorFailure" }
+      - { claim_type: "behavior_state", behavior_kind: "state", name: "SensorHealthState", allocated_to: "FMC", trigger_condition: "sensor failure", states: ["Normal", "SensorFailure"] }
+      - { claim_type: "behavior_state", behavior_kind: "action", name: "DetectSensorFailure", allocated_to: "FMC", trigger_condition: "sensor failure" }
+      - { claim_type: "constraint", name: "fmcToCasLatency", metric: "latency", operator: "<=", limit_value: 200.0, limit_unit: "ms", path_entities: ["FMC", "ACS_A", "CAS"], target_flow_id: "alertFlow" }
+      - { claim_type: "verification", verification_name: "VerifyFmcFailureAlert", method: "Test", dal: "DAL-A" }
+
+  - id: EX-02
+    category: external_boundary_acquisition
+    requirement: "When the external AirDataSensor outputs an AirDataSample, the RDC shall acquire the AirDataSample through the IMA Platform boundary port within 20 ms."
+    dal: "DAL-A"
+    verification_method: "Test"
+    claims:
+      - { claim_type: "entity", name: "AirDataSensor", role: "external", library_type: "ExternalActor" }
+      - { claim_type: "entity", name: "RDC", role: "internal", library_type: "RDC", processing_latency_ms: 20.0 }
+      - { claim_type: "interface_flow", flow_id: "externalAirDataFlow", source_entity: "AirDataSensor", target_entity: "RDC", payload: "AirDataSample", verb: "acquire", dal: "DAL-A", port_type_name: "AirDataSensorPort", is_boundary_crossing: true }
+      - { claim_type: "behavior_state", behavior_kind: "action", name: "AcquireAirData", allocated_to: "RDC" }
+      - { claim_type: "constraint", name: "rdcAcquisitionBudget", metric: "latency", operator: "<=", limit_value: 20.0, limit_unit: "ms", path_entities: ["RDC"] }
+      - { claim_type: "verification", verification_name: "VerifyRdcAcquisition", method: "Test", dal: "DAL-A" }
+
+  - id: EX-03
+    category: ima_containment_hosting
+    requirement: "The CCR shall house the GPM and execute hosted air data monitoring and fault evaluation functions."
+    dal: "DAL-A"
+    verification_method: "Inspection"
+    claims:
+      - { claim_type: "entity", name: "CCR", role: "internal", library_type: "CCR", processing_latency_ms: 5.0 }
+      - { claim_type: "entity", name: "GPM", role: "internal", library_type: "GPM", parent_entity: "CCR", processing_latency_ms: 35.0 }
+      - { claim_type: "behavior_state", behavior_kind: "state", name: "AirDataMonitorState", allocated_to: "GPM", states: ["Nominal", "AirDataFault"] }
+      - { claim_type: "behavior_state", behavior_kind: "action", name: "EvaluateAirDataFault", allocated_to: "GPM" }
+      - { claim_type: "verification", verification_name: "VerifyCcrHosting", method: "Inspection", dal: "DAL-A" }
+
+  - id: EX-04
+    category: arinc664_dual_switch_redundancy
+    requirement: "The RDC shall transmit AirDataFrame to the GPM over dual-redundant ARINC 664 ChannelA via ACS_A and ChannelB via ACS_B with no shared switch."
+    dal: "DAL-A"
+    verification_method: "Test"
+    claims:
+      - { claim_type: "entity", name: "RDC", role: "internal", library_type: "RDC" }
+      - { claim_type: "entity", name: "GPM", role: "internal", library_type: "GPM" }
+      - { claim_type: "entity", name: "ACS_A", role: "internal", library_type: "ACS", switch_id: "ACS_A", channel: "ChannelA" }
+      - { claim_type: "entity", name: "ACS_B", role: "internal", library_type: "ACS", switch_id: "ACS_B", channel: "ChannelB" }
+      - { claim_type: "interface_flow", flow_id: "airDataFlow", source_entity: "RDC", target_entity: "GPM", payload: "AirDataFrame", verb: "transmit", dal: "DAL-A", port_type_name: "AirDataBusPort", channel_a_switch: "ACS_A", channel_b_switch: "ACS_B" }
+      - { claim_type: "verification", verification_name: "VerifyRdcToGpmRedundancy", method: "Test", dal: "DAL-A" }
+
+  - id: EX-05
+    category: quantitative_latency_budget
+    requirement: "The end-to-end air data transport latency from RDC through ACS_A to GPM shall not exceed 100 ms."
+    dal: "DAL-A"
+    verification_method: "Analysis"
+    claims:
+      - { claim_type: "constraint", name: "airDataLatencyBudget", metric: "latency", operator: "<=", limit_value: 100.0, limit_unit: "ms", path_entities: ["RDC", "ACS_A", "GPM"] }
+      - { claim_type: "verification", verification_name: "VerifyAirDataLatency", method: "Analysis", dal: "DAL-A" }
+
+  - id: EX-06
+    category: state_triggered_critical_alert
+    requirement: "When the GPM detects an AirDataFault state, the GPM shall transmit a FlightAlert to the CAS over dual-redundant ARINC 664 ChannelA via ACS_A and ChannelB via ACS_B within 150 ms."
+    dal: "DAL-A"
+    verification_method: "Test"
+    claims:
+      - { claim_type: "entity", name: "GPM", role: "internal", library_type: "GPM", processing_latency_ms: 35.0 }
+      - { claim_type: "entity", name: "CAS", role: "internal", library_type: "LRU", processing_latency_ms: 50.0 }
+      - { claim_type: "interface_flow", flow_id: "flightAlertFlow", source_entity: "GPM", target_entity: "CAS", payload: "FlightAlert", verb: "transmit", dal: "DAL-A", port_type_name: "FlightAlertBusPort", channel_a_switch: "ACS_A", channel_b_switch: "ACS_B", trigger_state: "AirDataFault" }
+      - { claim_type: "constraint", name: "flightAlertLatencyBudget", metric: "latency", operator: "<=", limit_value: 150.0, limit_unit: "ms", path_entities: ["GPM", "ACS_A", "CAS"] }
+      - { claim_type: "verification", verification_name: "VerifyGpmToCasAlert", method: "Test", dal: "DAL-A" }
+
+  - id: EX-07
+    category: dald_noncritical_single_channel
+    requirement: "The GPM shall transmit non-critical MaintenanceLog records to the MaintenanceTerminal over a single ARINC 664 ChannelA link via ACS_A."
+    dal: "DAL-D"
+    verification_method: "Demonstration"
+    claims:
+      - { claim_type: "entity", name: "GPM", role: "internal", library_type: "GPM" }
+      - { claim_type: "entity", name: "MaintenanceTerminal", role: "internal", library_type: "LRU", processing_latency_ms: 25.0 }
+      - { claim_type: "interface_flow", flow_id: "maintFlow", source_entity: "GPM", target_entity: "MaintenanceTerminal", payload: "MaintenanceLog", verb: "transmit", dal: "DAL-D", port_type_name: "MaintenanceBusPort", channel_a_switch: "ACS_A" }
+      - { claim_type: "behavior_state", behavior_kind: "action", name: "RecordMaintenanceLog", allocated_to: "GPM" }
+      - { claim_type: "verification", verification_name: "VerifyMaintenanceLogging", method: "Demonstration", dal: "DAL-D" }
+
+  - id: EX-08
+    category: mass_budget_constraint
+    requirement: "The combined hardware mass of the CCR and RDC shall not exceed 18 kg."
+    dal: "DAL-C"
+    verification_method: "Inspection"
+    claims:
+      - { claim_type: "entity", name: "CCR", role: "internal", library_type: "CCR", mass_kg: 12.0 }
+      - { claim_type: "entity", name: "RDC", role: "internal", library_type: "RDC", mass_kg: 4.5 }
+      - { claim_type: "constraint", name: "imaHardwareMassBudget", metric: "mass", operator: "<=", limit_value: 18.0, limit_unit: "kg", path_entities: ["CCR", "RDC"] }
+      - { claim_type: "verification", verification_name: "VerifyHardwareMass", method: "Inspection", dal: "DAL-C" }
+
+  - id: EX-09
+    category: top_level_system_requirement
+    requirement: "The Avionics Alert System shall notify the flight crew of critical sensor failures within certified latency limits."
+    dal: "DAL-A"
+    verification_method: "Test"
+    claims:
+      - { claim_type: "entity", name: "AlertSystem", role: "soi", library_type: "SystemOfInterest" }
+      - { claim_type: "verification", verification_name: "VerifySystemAlert", method: "Test", dal: "DAL-A" }
+
+  - id: EX-10
+    category: remote_switch_bridging
+    requirement: "The ARS shall forward TelemetryFrame from the RDC to the GPM over ChannelA via ACS_A and ChannelB via ACS_B."
+    dal: "DAL-B"
+    verification_method: "Test"
+    claims:
+      - { claim_type: "entity", name: "ARS", role: "internal", library_type: "ARS" }
+      - { claim_type: "entity", name: "RDC", role: "internal", library_type: "RDC" }
+      - { claim_type: "entity", name: "GPM", role: "internal", library_type: "GPM" }
+      - { claim_type: "interface_flow", flow_id: "telemetryFlow", source_entity: "RDC", target_entity: "GPM", payload: "TelemetryFrame", verb: "forward", dal: "DAL-B", channel_a_switch: "ACS_A", channel_b_switch: "ACS_B" }
+      - { claim_type: "verification", verification_name: "VerifyTelemetryForwarding", method: "Test", dal: "DAL-B" }
+
+  - id: EX-11
+    category: fault_isolation_state_machine
+    requirement: "While the FMC operates in BuiltInTest mode, the FMC shall transition to FaultIsolated state upon bus parity error."
+    dal: "DAL-A"
+    verification_method: "Test"
+    claims:
+      - { claim_type: "entity", name: "FMC", role: "internal", library_type: "LRU" }
+      - { claim_type: "behavior_state", behavior_kind: "state", name: "FmcBitState", allocated_to: "FMC", trigger_condition: "bus parity error", states: ["BuiltInTest", "FaultIsolated"] }
+      - { claim_type: "verification", verification_name: "VerifyFmcFaultIsolation", method: "Test", dal: "DAL-A" }
+
+  - id: EX-12
+    category: dalb_guidance_command_flow
+    requirement: "The FMC shall transmit GuidanceCommand to the FlightControlComputer over dual-redundant ARINC 664 switches ACS_A and ACS_B within 50 ms."
+    dal: "DAL-B"
+    verification_method: "Test"
+    claims:
+      - { claim_type: "entity", name: "FMC", role: "internal", library_type: "LRU", processing_latency_ms: 15.0 }
+      - { claim_type: "entity", name: "FlightControlComputer", role: "internal", library_type: "LRU", processing_latency_ms: 15.0 }
+      - { claim_type: "interface_flow", flow_id: "guidanceCmdFlow", source_entity: "FMC", target_entity: "FlightControlComputer", payload: "GuidanceCommand", verb: "transmit", dal: "DAL-B", channel_a_switch: "ACS_A", channel_b_switch: "ACS_B" }
+      - { claim_type: "constraint", name: "guidanceLatencyBudget", metric: "latency", operator: "<=", limit_value: 50.0, limit_unit: "ms", path_entities: ["FMC", "ACS_A", "FlightControlComputer"] }
+      - { claim_type: "verification", verification_name: "VerifyGuidanceLatency", method: "Test", dal: "DAL-B" }
+
+  - id: EX-13
+    category: dalc_health_status_single_channel
+    requirement: "The RDC shall publish SensorHealthStatus to the MaintenanceTerminal over ChannelA via ACS_A."
+    dal: "DAL-C"
+    verification_method: "Demonstration"
+    claims:
+      - { claim_type: "entity", name: "RDC", role: "internal", library_type: "RDC" }
+      - { claim_type: "entity", name: "MaintenanceTerminal", role: "internal", library_type: "LRU" }
+      - { claim_type: "interface_flow", flow_id: "sensorHealthFlow", source_entity: "RDC", target_entity: "MaintenanceTerminal", payload: "SensorHealthStatus", verb: "publish", dal: "DAL-C", channel_a_switch: "ACS_A" }
+      - { claim_type: "verification", verification_name: "VerifySensorHealthStatus", method: "Demonstration", dal: "DAL-C" }
+
+  - id: EX-14
+    category: action_allocation_only
+    requirement: "The GPM shall execute PartitionHealthCheck every minor frame."
+    dal: "DAL-A"
+    verification_method: "Analysis"
+    claims:
+      - { claim_type: "entity", name: "GPM", role: "internal", library_type: "GPM" }
+      - { claim_type: "behavior_state", behavior_kind: "action", name: "PartitionHealthCheck", allocated_to: "GPM" }
+      - { claim_type: "verification", verification_name: "VerifyPartitionHealthCheck", method: "Analysis", dal: "DAL-A" }

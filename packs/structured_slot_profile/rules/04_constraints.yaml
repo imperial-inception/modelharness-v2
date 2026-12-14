@@ -1,0 +1,116 @@
+table_id: dt_constraints
+name: StructuredProfileConstraintADT
+claim_type: constraint_and_verification
+hit_policy: first
+
+inputs:
+  - id: in_kind
+    name: ClaimKind
+    field: claim_kind
+  - id: in_sub
+    name: MetricOrMethod
+    field: metric_or_method
+  - id: in_dal
+    name: DAL
+    field: dal
+
+outputs:
+  - id: out_rule_id
+    name: RuleId
+    field: rule_id
+  - id: out_construct
+    name: SysMLConstruct
+    field: sysml_construct
+  - id: out_package
+    name: TargetPackage
+    field: target_package
+  - id: out_conj
+    name: ConjugationPolicy
+    field: conjugation_policy
+  - id: out_redund
+    name: RedundancyPolicy
+    field: redundancy_policy
+  - id: out_tags
+    name: ValidationTags
+    field: validation_tags
+
+rules:
+  - id: SSP-CON-001
+    when: { claim_kind: '"constraint"', metric_or_method: '"latency"', dal: '' }
+    then:
+      rule_id: '"SSP-CON-001"'
+      sysml_construct: '"assert_latency_budget_constraint"'
+      target_package: '"Physical"'
+      conjugation_policy: '"none"'
+      redundancy_policy: '"none"'
+      validation_tags: '"MH-07,MH-10,MH-14"'
+
+  - id: SSP-CON-002
+    when: { claim_kind: '"constraint"', metric_or_method: '"mass"', dal: '' }
+    then:
+      rule_id: '"SSP-CON-002"'
+      sysml_construct: '"assert_mass_budget_constraint"'
+      target_package: '"Physical"'
+      conjugation_policy: '"none"'
+      redundancy_policy: '"none"'
+      validation_tags: '"MH-07,MH-10,MH-14"'
+
+  - id: SSP-CON-003
+    when: { claim_kind: '"constraint"', metric_or_method: '"power"', dal: '' }
+    then:
+      rule_id: '"SSP-CON-003"'
+      sysml_construct: '"assert_power_budget_constraint"'
+      target_package: '"Physical"'
+      conjugation_policy: '"none"'
+      redundancy_policy: '"none"'
+      validation_tags: '"MH-07,MH-10,MH-14"'
+
+  - id: SSP-CON-004
+    when: { claim_kind: '"constraint"', metric_or_method: '"temperature", "availability", "data_rate", "frequency"', dal: '' }
+    then:
+      rule_id: '"SSP-CON-004"'
+      sysml_construct: '"assert_pack_metric_budget_constraint"'
+      target_package: '"Physical"'
+      conjugation_policy: '"none"'
+      redundancy_policy: '"none"'
+      validation_tags: '"MH-07,MH-10,MH-14"'
+
+  - id: SSP-VER-001
+    when: { claim_kind: '"verification"', metric_or_method: '"Test", "Analysis", "Inspection", "Demonstration"', dal: '' }
+    then:
+      rule_id: '"SSP-VER-001"'
+      sysml_construct: '"verification_case_iadt"'
+      target_package: '"Verification"'
+      conjugation_policy: '"none"'
+      redundancy_policy: '"none"'
+      validation_tags: '"MH-06,MH-12"'
+
+  - id: SSP-REQ-001
+    when: { claim_kind: '"requirement"', metric_or_method: '"top_level"', dal: '' }
+    then:
+      rule_id: '"SSP-REQ-001"'
+      sysml_construct: '"requirement_top_level_with_provenance"'
+      target_package: '"Requirements"'
+      conjugation_policy: '"none"'
+      redundancy_policy: '"none"'
+      validation_tags: '"MH-05,MH-11,MH-12,MH-13"'
+
+  - id: SSP-REQ-002
+    when: { claim_kind: '"requirement"', metric_or_method: '"derived"', dal: '' }
+    then:
+      rule_id: '"SSP-REQ-002"'
+      sysml_construct: '"requirement_derived_with_derivation_and_provenance"'
+      target_package: '"Requirements"'
+      conjugation_policy: '"none"'
+      redundancy_policy: '"none"'
+      validation_tags: '"MH-05,MH-11,MH-12,MH-13,MH-14"'
+
+  - id: SSP-SAT-001
+    when: { claim_kind: '"satisfy"', metric_or_method: '"direct"', dal: '' }
+    then:
+      rule_id: '"SSP-SAT-001"'
+      sysml_construct: '"satisfy_requirement_by_part"'
+      target_package: '"Physical"'
+      conjugation_policy: '"none"'
+      redundancy_policy: '"none"'
+      validation_tags: '"MH-05,MH-13"'

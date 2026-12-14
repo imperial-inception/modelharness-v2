@@ -1,0 +1,116 @@
+table_id: dt_entities
+name: StructuredProfileEntityADT
+claim_type: entity
+hit_policy: first
+
+inputs:
+  - id: in_role
+    name: BoundaryRole
+    field: role
+  - id: in_lib
+    name: LibraryType
+    field: library_type
+  - id: in_hosted
+    name: HasParentContainer
+    field: has_parent
+
+outputs:
+  - id: out_rule_id
+    name: RuleId
+    field: rule_id
+  - id: out_construct
+    name: SysMLConstruct
+    field: sysml_construct
+  - id: out_package
+    name: TargetPackage
+    field: target_package
+  - id: out_conj
+    name: ConjugationPolicy
+    field: conjugation_policy
+  - id: out_redund
+    name: RedundancyPolicy
+    field: redundancy_policy
+  - id: out_tags
+    name: ValidationTags
+    field: validation_tags
+
+rules:
+  - id: SSP-ENT-001
+    when: { role: '"soi"', library_type: '"SystemOfInterest"', has_parent: 'false' }
+    then:
+      rule_id: '"SSP-ENT-001"'
+      sysml_construct: '"part_def_soi"'
+      target_package: '"Physical"'
+      conjugation_policy: '"boundary_receiver_conjugated"'
+      redundancy_policy: '"none"'
+      validation_tags: '"MH-08,MH-11,MH-13"'
+
+  - id: SSP-ENT-002
+    when: { role: '"external"', library_type: '"ExternalActor"', has_parent: 'false' }
+    then:
+      rule_id: '"SSP-ENT-002"'
+      sysml_construct: '"part_def_external_actor"'
+      target_package: '"Physical"'
+      conjugation_policy: '"sender_base"'
+      redundancy_policy: '"none"'
+      validation_tags: '"MH-08"'
+
+  - id: SSP-ENT-003
+    when: { role: '"internal"', library_type: '"CCR", "ProfileCCR"', has_parent: '' }
+    then:
+      rule_id: '"SSP-ENT-003"'
+      sysml_construct: '"part_def_ccr"'
+      target_package: '"Physical"'
+      conjugation_policy: '"port_direction_enforced"'
+      redundancy_policy: '"none"'
+      validation_tags: '"MH-03,MH-08,MH-10"'
+
+  - id: SSP-ENT-004
+    when: { role: '"internal"', library_type: '"GPM", "ProfileGPM"', has_parent: '' }
+    then:
+      rule_id: '"SSP-ENT-004"'
+      sysml_construct: '"part_def_gpm"'
+      target_package: '"Physical"'
+      conjugation_policy: '"sender_base_receiver_conjugated"'
+      redundancy_policy: '"none"'
+      validation_tags: '"MH-03,MH-10"'
+
+  - id: SSP-ENT-005
+    when: { role: '"internal"', library_type: '"ACS", "ProfileACS"', has_parent: '' }
+    then:
+      rule_id: '"SSP-ENT-005"'
+      sysml_construct: '"part_def_acs_switch"'
+      target_package: '"Physical"'
+      conjugation_policy: '"switch_in_conjugated_out_base"'
+      redundancy_policy: '"switch_node"'
+      validation_tags: '"MH-03,MH-09,MH-10"'
+
+  - id: SSP-ENT-006
+    when: { role: '"internal"', library_type: '"ARS", "ProfileARS"', has_parent: '' }
+    then:
+      rule_id: '"SSP-ENT-006"'
+      sysml_construct: '"part_def_ars_switch"'
+      target_package: '"Physical"'
+      conjugation_policy: '"switch_in_conjugated_out_base"'
+      redundancy_policy: '"switch_node"'
+      validation_tags: '"MH-03,MH-09,MH-10"'
+
+  - id: SSP-ENT-007
+    when: { role: '"internal"', library_type: '"RDC", "ProfileRDC"', has_parent: '' }
+    then:
+      rule_id: '"SSP-ENT-007"'
+      sysml_construct: '"part_def_rdc"'
+      target_package: '"Physical"'
+      conjugation_policy: '"sender_base_receiver_conjugated"'
+      redundancy_policy: '"none"'
+      validation_tags: '"MH-03,MH-08,MH-10"'
+
+  - id: SSP-ENT-008
+    when: { role: '"internal"', library_type: '"LRU", "ProfileLRU", "GDU", "FCM", "NMS"', has_parent: '' }
+    then:
+      rule_id: '"SSP-ENT-008"'
+      sysml_construct: '"part_def_lru"'
+      target_package: '"Physical"'
+      conjugation_policy: '"sender_base_receiver_conjugated"'
+      redundancy_policy: '"none"'
+      validation_tags: '"MH-03,MH-10"'

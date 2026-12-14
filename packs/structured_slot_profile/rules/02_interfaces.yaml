@@ -1,0 +1,79 @@
+table_id: dt_interfaces
+name: StructuredProfileInterfaceADT
+claim_type: interface_flow
+hit_policy: first
+
+inputs:
+  - id: in_verb
+    name: FlowVerb
+    field: verb
+  - id: in_dal
+    name: DAL
+    field: dal
+  - id: in_boundary
+    name: BoundaryCrossing
+    field: is_boundary_crossing
+  - id: in_dual
+    name: DualSwitchesSpecified
+    field: has_dual_switches
+
+outputs:
+  - id: out_rule_id
+    name: RuleId
+    field: rule_id
+  - id: out_construct
+    name: SysMLConstruct
+    field: sysml_construct
+  - id: out_package
+    name: TargetPackage
+    field: target_package
+  - id: out_conj
+    name: ConjugationPolicy
+    field: conjugation_policy
+  - id: out_redund
+    name: RedundancyPolicy
+    field: redundancy_policy
+  - id: out_tags
+    name: ValidationTags
+    field: validation_tags
+
+rules:
+  - id: SSP-IF-001
+    when: { verb: '"acquire", "receive", "ingest", "consume", "output", "expose", "provide", "transmit", "send", "forward", "distribute", "transport", "relay", "deliver", "publish"', dal: '', is_boundary_crossing: 'true', has_dual_switches: '' }
+    then:
+      rule_id: '"SSP-IF-001"'
+      sysml_construct: '"boundary_port_bind_and_flow"'
+      target_package: '"Physical"'
+      conjugation_policy: '"sender_base_receiver_conjugated_with_soi_bind"'
+      redundancy_policy: '"boundary_direct"'
+      validation_tags: '"MH-03,MH-04,MH-08"'
+
+  - id: SSP-IF-002
+    when: { verb: '"transmit", "send", "forward", "publish", "distribute", "transport", "relay", "deliver", "route", "switch", "notify", "alert", "output", "provide"', dal: '"DAL-A", "DAL-B"', is_boundary_crossing: 'false', has_dual_switches: 'true' }
+    then:
+      rule_id: '"SSP-IF-002"'
+      sysml_construct: '"arinc664_dual_channel_flow"'
+      target_package: '"Physical"'
+      conjugation_policy: '"sender_base_receiver_conjugated"'
+      redundancy_policy: '"dual_channel_distinct_switches"'
+      validation_tags: '"MH-03,MH-04,MH-09"'
+
+  - id: SSP-IF-003
+    when: { verb: '"transmit", "send", "forward", "publish", "distribute", "transport", "relay", "deliver", "route", "switch", "notify", "alert", "output", "provide"', dal: '"DAL-A", "DAL-B"', is_boundary_crossing: 'false', has_dual_switches: 'false' }
+    then:
+      rule_id: '"SSP-IF-003"'
+      sysml_construct: '"direct_critical_flow"'
+      target_package: '"Physical"'
+      conjugation_policy: '"sender_base_receiver_conjugated"'
+      redundancy_policy: '"dual_channel_required"'
+      validation_tags: '"MH-03,MH-04,MH-09"'
+
+  - id: SSP-IF-004
+    when: { verb: '"transmit", "send", "forward", "publish", "log", "transport", "relay", "deliver", "output", "provide", "acquire", "receive", "ingest", "consume"', dal: '', is_boundary_crossing: 'false', has_dual_switches: '' }
+    then:
+      rule_id: '"SSP-IF-004"'
+      sysml_construct: '"arinc664_single_channel_flow"'
+      target_package: '"Physical"'
+      conjugation_policy: '"sender_base_receiver_conjugated"'
+      redundancy_policy: '"single_channel_exempt"'
+      validation_tags: '"MH-03,MH-04"'

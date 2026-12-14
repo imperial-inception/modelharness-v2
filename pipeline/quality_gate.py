@@ -14,11 +14,15 @@ import csv
 import io
 import re
 from pathlib import Path
-from typing import Sequence
+from typing import TYPE_CHECKING, Literal, Sequence
 
 from openpyxl import load_workbook
 
 from core.schemas import QualityScreeningResult, RequirementRow
+from pipeline.reqif_loader import load_requirements_reqif
+
+if TYPE_CHECKING:
+    from core.pack_loader import GovernancePack
 
 VALID_DALS = frozenset({"DAL-A", "DAL-B", "DAL-C", "DAL-D", "DAL-E", "QM"})
 VALID_VERIFICATION_METHODS = frozenset({"Inspection", "Analysis", "Demonstration", "Test"})
@@ -43,7 +47,7 @@ VAGUE_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
 
 UNBOUNDED_OPTIMIZE_RE = re.compile(r"\b(minimize|maximize|optimize)\b", re.IGNORECASE)
 NUMERIC_BOUND_RE = re.compile(
-    r"\b\d+(?:\.\d+)?\s*(?:ms|s|us|ns|kg|g|mg|w|mw|kw|hz|khz|mhz|mbps|kbps|%)\b",
+    r"(?:[-+]?\b\d+(?:\.\d+)?)\s*(?:ms|s|us|ns|min|h|hour|hours|d|day|days|kg|g|mg|lb|w|mw|kw|hz|khz|mhz|ghz|gbps|mbps|kbps|bps|mb/s|%|pct|degc|°c|k)\b",
     re.IGNORECASE,
 )
 
@@ -87,68 +91,206 @@ def detect_compound_requirement(text: str) -> bool:
     return signals >= 2
 
 
-def detect_vague_terms(text: str) -> tuple[str, ...]:
+def detect_vague_terms(text: str, extra_terms: Sequence[str] = ()) -> tuple[str, ...]:
     """Return all vague/unmeasurable terms found in requirement text."""
     found: list[str] = []
     for label, pattern in VAGUE_PATTERNS:
         if pattern.search(text):
             found.append(label)
+    for term in extra_terms:
+        clean_term = term.strip()
+        if clean_term and re.search(rf"\b{re.escape(clean_term)}\b", text, re.IGNORECASE):
+            found.append(clean_term.lower())
     opt_match = UNBOUNDED_OPTIMIZE_RE.search(text)
     if opt_match and not NUMERIC_BOUND_RE.search(text):
         found.append(f"{opt_match.group(1).lower()} (unbounded)")
     return tuple(sorted(set(found)))
 
 
-def screen_requirement(row: RequirementRow) -> QualityScreeningResult:
+def _infer_pack_category(row: RequirementRow, text: str, pack: GovernancePack) -> str:
+    cat_map = pack.category_by_id
+    if row.category.strip() in cat_map:
+        return row.category.strip()
+    sec = row.doc_section.strip()
+    if sec:
+        for cat in pack.categories:
+            if any(sec.startswith(pref) for pref in cat.section_prefixes):
+                return cat.category_id
+    lower_text = text.lower()
+    best_cat = pack.default_category
+    best_hits = 0
+    for cat in pack.categories:
+        hits = sum(1 for cue in cat.keyword_cues if cue.lower() in lower_text)
+        if hits > best_hits:
+            best_hits = hits
+            best_cat = cat.category_id
+    return best_cat
+
+
+def _detect_pack_slots(row: RequirementRow, text: str, pack: GovernancePack) -> tuple[str, ...]:
+    populated: list[str] = []
+    for slot in pack.slots:
+        if slot.universal_role == "rationale" and row.rationale_note.strip():
+            populated.append(slot.slot_id)
+            continue
+        matched = any(re.search(pat, text, re.IGNORECASE) for pat in slot.cue_patterns)
+        if matched:
+            populated.append(slot.slot_id)
+    return tuple(populated)
+
+
+def screen_requirement(
+    row: RequirementRow,
+    *,
+    pack: GovernancePack | None = None,
+    slot_profile: Literal["standard", "strict"] = "standard",
+) -> QualityScreeningResult:
     """Deterministically screen one RequirementRow; returns PASS or QUARANTINE."""
     text = " ".join(row.text.strip().split())
-    dal = row.dal.strip().upper()
-    # Normalize verification method casing if matching IADT
+    allowed_dals = set(pack.assurance_levels) if pack is not None else set(VALID_DALS)
+    allowed_vers = set(pack.verification_methods) if pack is not None else set(VALID_VERIFICATION_METHODS)
+
+    dal_raw = row.dal.strip()
+    dal = next((d for d in allowed_dals if d.lower() == dal_raw.lower()), dal_raw.upper())
     ver_raw = row.verification_method.strip()
-    ver_norm = next((v for v in VALID_VERIFICATION_METHODS if v.lower() == ver_raw.lower()), ver_raw)
+    ver_norm = next((v for v in allowed_vers if v.lower() == ver_raw.lower()), ver_raw)
     owner = row.owner.strip()
     parent_id = row.parent_req_id.strip() if row.parent_req_id and row.parent_req_id.strip() else None
 
     missing_fields: list[str] = []
     reasons: list[str] = []
+    remediation_hints: list[str] = []
+    advisories: list[str] = []
 
     if not row.req_id.strip():
         missing_fields.append("req_id")
         reasons.append("Missing required req_id.")
+        remediation_hints.append("Assign a unique requirement identifier (e.g., L2-CCS-001).")
     if not text:
         missing_fields.append("text")
         reasons.append("Missing requirement text.")
+        remediation_hints.append("Provide a verifiable 'shall' statement.")
     if not dal:
         missing_fields.append("dal")
-        reasons.append("Missing required Design Assurance Level (DAL-A..DAL-E or QM).")
-    elif dal not in VALID_DALS:
+        reasons.append(f"Missing required assurance level ({sorted(allowed_dals)}).")
+        remediation_hints.append(f"Select an assurance level from {', '.join(sorted(allowed_dals))}.")
+    elif dal not in allowed_dals:
         missing_fields.append("dal")
-        reasons.append(f"Invalid DAL '{dal}'; expected one of {sorted(VALID_DALS)}.")
+        reasons.append(f"Invalid DAL/assurance '{dal}'; expected one of {sorted(allowed_dals)}.")
     if not ver_norm:
         missing_fields.append("verification_method")
-        reasons.append("Missing required IADT verification_method.")
-    elif ver_norm not in VALID_VERIFICATION_METHODS:
+        reasons.append("Missing required verification_method.")
+        remediation_hints.append(f"Select a V&V method ({', '.join(sorted(allowed_vers))}).")
+    elif ver_norm not in allowed_vers:
         missing_fields.append("verification_method")
         reasons.append(
-            f"Invalid verification_method '{ver_raw}'; expected one of {sorted(VALID_VERIFICATION_METHODS)}."
+            f"Invalid verification_method '{ver_raw}'; expected one of {sorted(allowed_vers)}."
         )
     if not owner:
         missing_fields.append("owner")
         reasons.append("Missing responsible owner.")
+        remediation_hints.append("Assign an owning subsystem or engineering team.")
 
     if text and not re.search(r"\bshall\b", text, re.IGNORECASE):
         missing_fields.append("shall_imperative")
         reasons.append("Requirement text lacks mandatory imperative keyword 'shall'.")
+        remediation_hints.append("Rewrite using active mandatory voice: 'The <Actor> shall <Action>...'.")
 
-    vague_terms = detect_vague_terms(text)
+    extra_vague = pack.vague_terms if pack is not None else ()
+    vague_terms = detect_vague_terms(text, extra_terms=extra_vague)
     if vague_terms:
         reasons.append(
             f"Contains non-verifiable vague term(s): {', '.join(vague_terms)}. Replace with quantitative bounds."
         )
+        remediation_hints.append(
+            f"Replace subjective terms ({', '.join(vague_terms)}) with measurable thresholds and explicit units."
+        )
+
+    inferred_category = ""
+    spec_level = row.spec_level.strip()
+    populated_slots: tuple[str, ...] = ()
+    missing_slots_list: list[str] = []
+
+    if pack is not None and text:
+        inferred_category = _infer_pack_category(row, text, pack)
+        resolved_lvl = pack.hierarchy.resolve_level(row.req_id, spec_level)
+        if resolved_lvl:
+            spec_level = resolved_lvl
+        populated_slots = _detect_pack_slots(row, text, pack)
+        pop_set = set(populated_slots)
+        cat_rule = pack.category_by_id.get(inferred_category)
+
+        if cat_rule is not None:
+            for req_slot in cat_rule.required_slots:
+                if req_slot not in pop_set:
+                    missing_slots_list.append(req_slot)
+                    slot_label = pack.slot_by_id[req_slot].label if req_slot in pack.slot_by_id else req_slot
+                    remediation_hints.append(
+                        f"Add mandatory '{slot_label}' ({req_slot}) for category '{cat_rule.label}'."
+                    )
+
+            # Co-required all-or-none slot triad evaluation
+            for grp in cat_rule.co_required_groups:
+                present_in_grp = [s for s in grp if s in pop_set]
+                if 0 < len(present_in_grp) < len(grp):
+                    missing_peers = [s for s in grp if s not in pop_set]
+                    for mp in missing_peers:
+                        if mp not in missing_slots_list:
+                            missing_slots_list.append(mp)
+                    remediation_hints.append(
+                        f"Incomplete trigger triad {list(grp)}: present {present_in_grp}, missing {missing_peers}."
+                    )
+                    if slot_profile == "strict":
+                        reasons.append(
+                            f"Co-required slot triad violation in '{cat_rule.category_id}': "
+                            f"present {present_in_grp} requires {missing_peers}."
+                        )
+
+            # Forbidden slot check
+            violated_forbidden = [s for s in cat_rule.forbidden_slots if s in pop_set]
+            if violated_forbidden and slot_profile == "strict":
+                reasons.append(
+                    f"Category '{cat_rule.category_id}' contains forbidden slot(s): {violated_forbidden}."
+                )
+                remediation_hints.append(
+                    f"Split mixed-concern clause(s) {violated_forbidden} into a dedicated requirement."
+                )
+
+            if cat_rule.requires_measurable_bound and not NUMERIC_BOUND_RE.search(text):
+                if "measurable_unit_bound" not in missing_slots_list:
+                    missing_slots_list.append("measurable_unit_bound")
+                remediation_hints.append(
+                    "Specify an explicit numeric threshold with engineering units (e.g., '<= 50 ms', '-55 degC', '99.5%')."
+                )
+                if slot_profile == "strict":
+                    reasons.append(
+                        f"Category '{cat_rule.category_id}' requires an explicit unit-bearing numeric bound."
+                    )
+
+            if slot_profile == "strict" and missing_slots_list:
+                reasons.append(
+                    f"Missing mandatory anatomy slot(s) for '{cat_rule.category_id}': {missing_slots_list}."
+                )
+
+        # Assurance-vs-Verification rigor advisories (`SE-6`)
+        for rigor in pack.rigor_rules:
+            if (
+                (not rigor.assurance_levels or dal in rigor.assurance_levels)
+                and (not rigor.categories or inferred_category in rigor.categories)
+                and ver_norm in rigor.discouraged_methods
+            ):
+                msg = rigor.advisory_message or (
+                    f"Assurance rigor advisory: {dal} '{inferred_category}' requirement uses '{ver_norm}'; "
+                    f"prefer {', '.join(rigor.recommended_methods)}."
+                )
+                advisories.append(msg)
 
     ears = classify_ears_pattern(text) if text else "Unknown"
     is_compound = detect_compound_requirement(text) if text else False
-    status = "QUARANTINE" if (missing_fields or vague_terms) else "PASS"
+    strict_slot_fail = slot_profile == "strict" and bool(reasons)
+    status: Literal["PASS", "QUARANTINE"] = (
+        "QUARANTINE" if (missing_fields or vague_terms or strict_slot_fail) else "PASS"
+    )
 
     return QualityScreeningResult(
         req_id=row.req_id.strip(),
@@ -163,6 +305,12 @@ def screen_requirement(row: RequirementRow) -> QualityScreeningResult:
         vague_terms=vague_terms,
         quarantine_reasons=tuple(reasons),
         status=status,
+        inferred_category=inferred_category,
+        spec_level=spec_level,
+        populated_slots=populated_slots,
+        missing_slots=tuple(missing_slots_list),
+        remediation_hints=tuple(dict.fromkeys(remediation_hints)),
+        advisories=tuple(dict.fromkeys(advisories)),
     )
 
 
@@ -187,6 +335,10 @@ def load_requirements_csv_text(csv_text: str) -> list[RequirementRow]:
                 dal=cleaned.get("dal", ""),
                 verification_method=cleaned.get("verification_method", ""),
                 owner=cleaned.get("owner", ""),
+                category=cleaned.get("category", ""),
+                spec_level=cleaned.get("spec_level", ""),
+                doc_section=cleaned.get("doc_section", ""),
+                rationale_note=cleaned.get("rationale_note", "") or cleaned.get("rationale", ""),
             )
         )
     return rows
@@ -213,27 +365,37 @@ def load_requirements_excel(path: str | Path) -> list[RequirementRow]:
                 dal=row_map.get("dal", ""),
                 verification_method=row_map.get("verification_method", ""),
                 owner=row_map.get("owner", ""),
+                category=row_map.get("category", ""),
+                spec_level=row_map.get("spec_level", ""),
+                doc_section=row_map.get("doc_section", ""),
+                rationale_note=row_map.get("rationale_note", "") or row_map.get("rationale", ""),
             )
         )
     return rows
 
 
 def load_requirements_file(path: str | Path) -> list[RequirementRow]:
-    """Load requirements from CSV or Excel based on file extension."""
+    """Load requirements from CSV, Excel (`.xlsx`), or OMG ReqIF (`.reqif` / `.reqifz`)."""
     p = Path(path)
-    if p.suffix.lower() in (".xlsx", ".xlsm"):
+    suffix = p.suffix.lower()
+    if suffix in (".reqif", ".reqifz"):
+        return load_requirements_reqif(p)
+    if suffix in (".xlsx", ".xlsm"):
         return load_requirements_excel(p)
     return load_requirements_csv(p)
 
 
 def screen_batch(
     rows: Sequence[RequirementRow],
+    *,
+    pack: GovernancePack | None = None,
+    slot_profile: Literal["standard", "strict"] = "standard",
 ) -> tuple[list[QualityScreeningResult], list[QualityScreeningResult]]:
     """Screen a batch of requirements and partition into `(passed, quarantined)`."""
     passed: list[QualityScreeningResult] = []
     quarantined: list[QualityScreeningResult] = []
     for row in rows:
-        res = screen_requirement(row)
+        res = screen_requirement(row, pack=pack, slot_profile=slot_profile)
         if res.status == "PASS":
             passed.append(res)
         else:

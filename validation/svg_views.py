@@ -37,6 +37,11 @@ def _short(qn: str | None) -> str:
     return qn.split(".")[-1].split("::")[-1]
 
 
+def _compact_svg(raw_svg: str) -> str:
+    """Strip blank lines and 4-space indentation so CommonMark / Streamlit `st.markdown` never splits `<svg>` into a code block."""
+    return "\n".join(ln.strip() for ln in raw_svg.splitlines() if ln.strip())
+
+
 def _svg_defs() -> str:
     return """
   <defs>
@@ -118,7 +123,8 @@ def render_se_vee_closure_svg(loaded: LoadedModel, report: ValidationReport) -> 
 
     pkg_title = ", ".join(report.target_packages) if report.target_packages else loaded.source_path.stem
 
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 470" width="100%" height="auto" role="img" aria-label="Systems Engineering Vee Closure Diagram">
+    return _compact_svg(
+        f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 470" width="100%" style="height:auto;" role="img" aria-label="Systems Engineering Vee Closure Diagram">
   {_svg_defs()}
   <rect x="0" y="0" width="980" height="470" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
   <text x="490" y="26" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="700" fill="#0f172a">
@@ -153,7 +159,7 @@ def render_se_vee_closure_svg(loaded: LoadedModel, report: ValidationReport) -> 
     <text x="154" y="340" font-size="9.5" fill="#64748b">PDR Gate: ~Port Conjugation &amp; Physical Budgets</text>
 
     <!-- Vee Apex -->
-    <rect x="330" y="376" width="320" height="74" rx="9" fill="{ap_bg}" stroke="{ap_fg}" stroke-width="1.8"/>
+    <rect x="285" y="376" width="410" height="74" rx="9" fill="{ap_bg}" stroke="{ap_fg}" stroke-width="1.8"/>
     <text x="490" y="397" text-anchor="middle" font-size="12" font-weight="700" fill="{ap_fg}">VEE APEX (CDR): Verified SysML v2 Baseline ({ap_lbl})</text>
     <text x="490" y="416" text-anchor="middle" font-size="10.5" fill="#1e293b">MH-01 Syntax &amp; MH-02 Deep References: {len(loaded.syntax_errors)} syntax / {len(loaded.unresolved_refs)} unresolved</text>
     <text x="490" y="434" text-anchor="middle" font-size="10" fill="#475569">Cameo 2026x Community Budget: {report.semantic_element_count} semantic ({est_elems} bundled) / 500 max</text>
@@ -185,6 +191,7 @@ def render_se_vee_closure_svg(loaded: LoadedModel, report: ValidationReport) -> 
     {_vec(320, 410, 570, r3_ok, f"verifies ({n_math_ok}/{n_math} budgets)")}
   </g>
 </svg>"""
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -285,7 +292,8 @@ def render_requirement_linkage_svg(loaded: LoadedModel, req_id: str | None = Non
     rat_note = req.rationale_text or str((req.provenance or {}).get("rationale") or "Approved baseline")
     cat_badge = str(req.req_meta.get("category") or "governed_requirement")
 
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 405" width="100%" height="auto" role="img" aria-label="Requirement Architecture Linkage View">
+    return _compact_svg(
+        f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 405" width="100%" style="height:auto;" role="img" aria-label="Requirement Architecture Linkage View">
   {_svg_defs()}
   <rect x="0" y="0" width="920" height="405" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
   <text x="460" y="28" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="14.5" font-weight="700" fill="#0f172a">
@@ -306,6 +314,7 @@ def render_requirement_linkage_svg(loaded: LoadedModel, req_id: str | None = Non
     <text x="349" y="262" font-size="9" fill="#64748b">Def: {_esc(_trunc(req.def_name or 'RequirementDef', 32))}</text>
   </g>
 </svg>"""
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -460,7 +469,8 @@ def render_interconnection_ibd_svg(
             f"</text>"
         )
 
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 {svg_h}" width="100%" height="auto" role="img" aria-label="Physical Interconnection Block Diagram">
+    return _compact_svg(
+        f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 {svg_h}" width="100%" style="height:auto;" role="img" aria-label="Physical Interconnection Block Diagram">
   {_svg_defs()}
   <rect x="0" y="0" width="960" height="{svg_h}" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
   <text x="480" y="28" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="14.5" font-weight="700" fill="#0f172a">
@@ -480,3 +490,4 @@ def render_interconnection_ibd_svg(
     {''.join(margin_badges)}
   </g>
 </svg>"""
+    )

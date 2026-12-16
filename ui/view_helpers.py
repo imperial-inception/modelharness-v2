@@ -9,6 +9,7 @@ Extracted cleanly from `ui/app.py` so `ui/app.py` stays well under 750 lines whi
 
 from __future__ import annotations
 
+import base64
 import html
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Sequence
@@ -272,6 +273,16 @@ section[data-testid="stSidebar"] .stButton button {
 """
 
 
+def render_svg_card_html(svg_xml: str) -> str:
+    """Embed a pure-Python SVG via base64 `<img>` so Streamlit's Markdown/DOMPurify never strips `<defs>` arrowheads."""
+    b64 = base64.b64encode(svg_xml.encode("utf-8")).decode("ascii")
+    return (
+        f'<div class="mh-svg-wrap">'
+        f'<img src="data:image/svg+xml;base64,{b64}" alt="MBSE Architecture SVG" '
+        f'style="width:100%;height:auto;display:block;"/></div>'
+    )
+
+
 def render_se_vee_gate_ribbon_html(
     *,
     srr_ready: int,
@@ -446,13 +457,24 @@ PRESET_CSVS: dict[str, Path] = {
     "Pilot 3 — 8-LRU Multi-Category Common Core System (9 Requirements)": INPUTS_DIR / "pilot3_ccs_reqs.csv",
 }
 
-PRESET_SIGNED: dict[str, tuple[Path, Path, str]] = {
-    "Pilot 1 (FMC -> CAS)": (INPUTS_DIR / "pilot1_signed.json", INPUTS_DIR / "pilot1_reqs.csv", "ears_incose_default"),
-    "Pilot 2 (ARINC 664 IMA)": (INPUTS_DIR / "pilot2_signed.json", INPUTS_DIR / "pilot2_reqs.csv", "ears_incose_default"),
+PRESET_SIGNED: dict[str, tuple[Path, Path, str, str]] = {
+    "Pilot 1 (FMC -> CAS)": (
+        INPUTS_DIR / "pilot1_signed.json",
+        INPUTS_DIR / "pilot1_reqs.csv",
+        "ears_incose_default",
+        "Pilot 1 — Flight Alert System (FMC -> CAS)",
+    ),
+    "Pilot 2 (ARINC 664 IMA)": (
+        INPUTS_DIR / "pilot2_signed.json",
+        INPUTS_DIR / "pilot2_reqs.csv",
+        "ears_incose_default",
+        "Pilot 2 — ARINC 664 IMA Platform (7 Requirements)",
+    ),
     "Pilot 3 (8-LRU Modular Avionics)": (
         INPUTS_DIR / "pilot3_ccs_signed.json",
         INPUTS_DIR / "pilot3_ccs_reqs.csv",
         "structured_slot_profile",
+        "Pilot 3 — 8-LRU Multi-Category Common Core System (9 Requirements)",
     ),
 }
 
@@ -501,7 +523,7 @@ def load_preset_into_gate(session_state: Any, label: str) -> None:
     from pipeline.human_gate import Gate1Session
     from pipeline.quality_gate import load_requirements_file, screen_batch
 
-    signed_path, csv_path, pack_id = PRESET_SIGNED[label]
+    signed_path, csv_path, pack_id, csv_label = PRESET_SIGNED[label]
     pack = PackRegistry.load(pack_id)
     baseline = SignedBaseline.model_validate_json(signed_path.read_text(encoding="utf-8"))
     rows = load_requirements_file(csv_path)
@@ -511,6 +533,9 @@ def load_preset_into_gate(session_state: Any, label: str) -> None:
     session_state["sb_pack_select"] = pack_id
     session_state["active_projection"] = pack.ontology.projection_mode
     session_state["sb_projection_select"] = pack.ontology.projection_mode
+    session_state["tab1_preset"] = csv_label
+    session_state["working_rows"] = rows
+    session_state["working_dataset_key"] = f"preset:{csv_label}"
     session_state["screened_passed"] = passed
     session_state["screened_quarantined"] = quarantined
     session_state["gate_session"] = Gate1Session.from_extraction(

@@ -49,6 +49,7 @@ from ui.view_helpers import (
     render_blast_radius_cards_html,
     render_se_vee_gate_ribbon_html,
     render_slot_badges_html,
+    render_svg_card_html,
     replace_audit_loaded,
 )
 from validation.blast_radius import compute_blast_radius
@@ -156,6 +157,12 @@ def main() -> None:
         unsafe_allow_html=True,
     )
 
+    if not st.session_state.get("screened_passed") and not st.session_state.get("screened_quarantined"):
+        init_rows = load_requirements_file(next(iter(PRESET_CSVS.values())))
+        p0, q0 = screen_batch(init_rows, pack=active_pack)
+        st.session_state["screened_passed"] = p0
+        st.session_state["screened_quarantined"] = q0
+
     last_rep = st.session_state.get("last_audit_report")
     st.markdown(
         render_se_vee_gate_ribbon_html(
@@ -170,10 +177,10 @@ def main() -> None:
 
     tab1, tab2, tab3, tab4 = st.tabs(
         [
-            "1. Left-Vee (SRR): Specification Quality & Decomposition",
-            "2. Left-Vee -> Apex (SFR/PDR & CDR): Allocation & Baseline Freeze",
-            "3. Right-Vee (TRR): Design Verification, Margins & Change Impact",
-            "4. Right-Vee (SVR): V-Model Closure, RTM/ICD & Architecture Views",
+            "1. SRR (Left-Vee): Spec Quality & Anatomy",
+            "2. SFR/PDR & CDR: Allocation & Synthesis",
+            "3. TRR (Right-Vee): Verification & Impact",
+            "4. SVR (Right-Vee): V-Closure & Reports",
         ]
     )
 
@@ -660,17 +667,17 @@ def main() -> None:
         dl2.download_button("Export SVG-Embedded HTML Report (.html)", data=html_file.read_bytes(), file_name="ModelHarness_Report.html", mime="text/html", key="dl_html_report")
 
         st.markdown("**1. Systems Engineering Vee Lifecycle Closure View**")
-        st.markdown(f'<div class="mh-svg-wrap">{render_se_vee_closure_svg(loaded_for_rpt, report_for_rpt)}</div>', unsafe_allow_html=True)
+        st.markdown(render_svg_card_html(render_se_vee_closure_svg(loaded_for_rpt, report_for_rpt)), unsafe_allow_html=True)
 
         v_left, v_right = st.columns(2)
         with v_left:
             req_choices = [r.req_id for r in sorted(loaded_for_rpt.requirements, key=lambda r: r.req_id)]
             focus_rid = st.selectbox("Inspect Requirement Linkage", req_choices or [""], key="tab4_req_focus")
-            st.markdown(f'<div class="mh-svg-wrap">{render_requirement_linkage_svg(loaded_for_rpt, focus_rid or None)}</div>', unsafe_allow_html=True)
+            st.markdown(render_svg_card_html(render_requirement_linkage_svg(loaded_for_rpt, focus_rid or None)), unsafe_allow_html=True)
         with v_right:
             ibd_filter = st.text_input("Filter Physical IBD Neighborhood (LRU / Switch)", value="", key="tab4_ibd_filter")
             st.markdown(
-                f'<div class="mh-svg-wrap">{render_interconnection_ibd_svg(loaded_for_rpt, report_for_rpt, focus_filter=ibd_filter or None)}</div>',
+                render_svg_card_html(render_interconnection_ibd_svg(loaded_for_rpt, report_for_rpt, focus_filter=ibd_filter or None)),
                 unsafe_allow_html=True,
             )
 

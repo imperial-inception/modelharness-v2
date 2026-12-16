@@ -1,10 +1,9 @@
-"""ModelHarness v2.1 — SE-Vee-Aligned MBSE Workbench Styling & View Helpers (`MH-SYS-12`, `SA-7`, `SE-5`, `SE-9`).
+"""ModelHarness v2.1 — Minimal CATIA Magic / Cameo-Style MBSE Workbench Helpers (`ui/view_helpers.py`).
 
-Extracted cleanly from `ui/app.py` so `ui/app.py` stays well under 750 lines while delivering:
-- Executive Enterprise CSS & ISO/IEC/IEEE 15288 Technical Review Gate Ribbon (`SRR -> SFR/PDR -> CDR -> TRR/SVR`).
-- Color-coded Requirement Anatomy & Slot Badges (`subject`, `state/mode`, `trigger triad`, `measurable bound`, `interface`).
-- Inline Clarification Hold / Quarantine Queue table reconstruction (`SE-5`) for `st.data_editor` + `Re-Screen`.
-- Domain Data Dictionary & Ontology Stereotype preview helpers.
+Follows Dassault CATIA Magic / Cameo Systems Modeler desktop engineering UX principles:
+- Crisp steel-blue (`#005686`) & neutral CAD gray (`#F4F6F8` / `#E8ECF1`) palette, sharp 2-3px borders, dense tabular layout.
+- Live Left Containment Tree (`📦 Package -> 📁 Requirements / Logical / Physical / Verification`).
+- Progressive disclosure: internal hashes, repeatability checks, and raw JSON stay tucked inside Options.
 """
 
 from __future__ import annotations
@@ -24,334 +23,381 @@ if TYPE_CHECKING:
 
 ENTERPRISE_CSS = """
 <style>
-/* Hide default Streamlit deploy bar & footer chrome */
+/* Hide Streamlit web chrome for desktop CAD/MBSE feel */
 #MainMenu {visibility: hidden;}
 footer {visibility: hidden;}
 header[data-testid="stHeader"] {
     background: transparent;
-    height: 0.5rem;
+    height: 0.25rem;
 }
 [data-testid="stToolbar"] {visibility: hidden;}
 [data-testid="stDecoration"] {display: none;}
 
-/* Clean desktop container spacing */
+/* Tight desktop engineering workspace spacing */
 .block-container {
-    padding-top: 1.0rem !important;
-    padding-bottom: 2.0rem !important;
-    padding-left: 2.0rem !important;
-    padding-right: 2.0rem !important;
-    max-width: 1440px;
+    padding-top: 0.55rem !important;
+    padding-bottom: 1.25rem !important;
+    padding-left: 1.25rem !important;
+    padding-right: 1.25rem !important;
+    max-width: 1600px;
 }
 
-/* Executive Top Application Bar */
-.mh-topbar {
-    background: linear-gradient(135deg, #0B1F3A 0%, #132C4E 100%);
+/* CATIA / 3DEXPERIENCE Slim Top Command Bar (36px, zero hero fluff) */
+.catia-cmdbar {
+    background: #003E63;
+    border-bottom: 2px solid #005686;
     color: #F8FAFC;
-    padding: 15px 22px;
-    border-radius: 10px;
+    padding: 7px 14px;
+    border-radius: 3px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin-bottom: 10px;
-    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.08);
-    border-bottom: 3px solid #2563EB;
-}
-.mh-brand {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-}
-.mh-logo {
-    width: 36px;
-    height: 36px;
-    border-radius: 8px;
-    background: #2563EB;
-    color: #FFFFFF;
-    font-weight: 700;
-    font-size: 15px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    letter-spacing: 0.5px;
-}
-.mh-title {
-    font-size: 20px;
-    font-weight: 700;
-    color: #FFFFFF;
-    line-height: 1.15;
-    margin: 0;
-}
-.mh-subtitle {
+    margin-bottom: 8px;
     font-size: 12.5px;
-    color: #CBD5E1;
-    margin: 2px 0 0 0;
 }
-.mh-env-pill {
-    background: rgba(255, 255, 255, 0.10);
-    border: 1px solid rgba(255, 255, 255, 0.22);
-    color: #E2E8F0;
-    padding: 6px 12px;
-    border-radius: 6px;
-    font-size: 12px;
-    font-weight: 600;
-    letter-spacing: 0.3px;
-}
-
-/* ISO/IEC/IEEE 15288 SE Vee Technical Review Gate Ribbon */
-.mh-vee-ribbon {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 10px;
-    margin-bottom: 16px;
-}
-.mh-gate-pill {
-    background: #FFFFFF;
-    border: 1px solid #CBD5E1;
-    border-left: 4px solid #94A3B8;
-    border-radius: 8px;
-    padding: 8px 12px;
-}
-.mh-gate-pill.done {
-    border-left-color: #059669;
-    background: #F0FDF4;
-}
-.mh-gate-pill.active {
-    border-left-color: #2563EB;
-    background: #EFF6FF;
-}
-.mh-gate-pill.hold {
-    border-left-color: #DC2626;
-    background: #FEF2F2;
-}
-.mh-gate-code {
-    font-size: 12px;
-    font-weight: 700;
-    color: #0F172A;
+.catia-cmd-left {
     display: flex;
-    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
 }
-.mh-gate-desc {
+.catia-badge {
+    background: #005686;
+    border: 1px solid #3888B8;
+    color: #FFFFFF;
+    font-weight: 700;
     font-size: 11px;
-    color: #475569;
-    margin-top: 2px;
+    padding: 2px 7px;
+    border-radius: 2px;
+    letter-spacing: 0.4px;
+    font-family: Consolas, monospace;
+}
+.catia-appname {
+    font-weight: 700;
+    font-size: 13.5px;
+    color: #FFFFFF;
+}
+.catia-sep {
+    color: #6488A4;
+}
+.catia-pkg {
+    font-family: Consolas, monospace;
+    font-size: 12px;
+    color: #CBD5E1;
+}
+.catia-status-strip {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: Consolas, monospace;
+    font-size: 11.5px;
+}
+.catia-pill-ok {
+    background: #0E4F35;
+    border: 1px solid #1E8E5E;
+    color: #D1FAE5;
+    padding: 2px 8px;
+    border-radius: 2px;
+    font-weight: 600;
+}
+.catia-pill-hold {
+    background: #69191E;
+    border: 1px solid #C83E46;
+    color: #FEE2E2;
+    padding: 2px 8px;
+    border-radius: 2px;
+    font-weight: 600;
+}
+.catia-pill-neutral {
+    background: rgba(255, 255, 255, 0.10);
+    border: 1px solid rgba(255, 255, 255, 0.20);
+    color: #E2E8F0;
+    padding: 2px 8px;
+    border-radius: 2px;
 }
 
-/* Refined Enterprise Tab Bar */
+/* Cameo Document / Diagram Tab Strip */
 .stTabs [data-baseweb="tab-list"] {
-    gap: 6px;
-    border-bottom: 1px solid #CBD5E1;
-    padding-bottom: 0;
-    margin-bottom: 16px;
+    gap: 2px;
+    background: #E4E9EF;
+    border: 1px solid #C6D0DC;
+    border-bottom: none;
+    padding: 3px 4px 0 4px;
+    border-radius: 3px 3px 0 0;
+    margin-bottom: 10px;
 }
 .stTabs [data-baseweb="tab"] {
-    background-color: transparent;
-    border: none;
-    border-bottom: 2px solid transparent;
-    padding: 10px 16px;
-    color: #475569;
+    background-color: #EDF1F5;
+    border: 1px solid #CBD4DF;
+    border-bottom: none;
+    border-radius: 2px 2px 0 0;
+    padding: 6px 14px;
+    color: #334155;
     font-weight: 600;
-    font-size: 13.5px;
+    font-size: 12.5px;
+    height: 32px;
 }
 .stTabs [aria-selected="true"] {
-    color: #0F172A !important;
-    border-bottom: 2px solid #1D4ED8 !important;
+    color: #003E63 !important;
     background-color: #FFFFFF !important;
-    border-radius: 6px 6px 0 0;
+    border-top: 2px solid #005686 !important;
 }
 
-/* Crisp Metric Cards */
-[data-testid="stMetric"] {
-    background-color: #FFFFFF;
-    border: 1px solid #E2E8F0;
-    border-top: 3px solid #1D4ED8;
-    border-radius: 8px;
-    padding: 12px 16px;
-    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+/* Compact Engineering Panels & Property Sheets */
+.catia-panel {
+    background: #FFFFFF;
+    border: 1px solid #C8D1DC;
+    border-radius: 3px;
+    padding: 9px 12px;
+    margin-bottom: 8px;
 }
-[data-testid="stMetricLabel"] {
-    color: #475569 !important;
-    font-size: 11.5px !important;
-    font-weight: 600 !important;
+.catia-panel-hdr {
+    font-size: 12px;
+    font-weight: 700;
+    color: #003E63;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    border-bottom: 1px solid #E2E8F0;
+    padding-bottom: 5px;
+    margin-bottom: 7px;
+    display: flex;
+    justify-content: space-between;
+}
+.catia-summary-bar {
+    background: #FFFFFF;
+    border: 1px solid #C8D1DC;
+    border-left: 3px solid #005686;
+    border-radius: 2px;
+    padding: 6px 12px;
+    font-size: 12.5px;
+    color: #1E293B;
+    margin-bottom: 8px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+    align-items: center;
+}
+.catia-svg-canvas {
+    background: #FFFFFF;
+    border: 1px solid #C8D1DC;
+    border-radius: 3px;
+    padding: 10px;
+}
+
+/* Left Containment Tree Dock (Cameo Browser Style) */
+section[data-testid="stSidebar"] {
+    background-color: #E8ECF1;
+    border-right: 1px solid #C2CCD8;
+}
+section[data-testid="stSidebar"] .block-container {
+    padding-top: 0.7rem !important;
+    padding-left: 0.85rem !important;
+    padding-right: 0.85rem !important;
+}
+.catia-dock-hdr {
+    background: #D8E0E9;
+    border: 1px solid #BCC7D4;
+    color: #0F172A;
+    font-size: 11.5px;
+    font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.4px;
+    padding: 4px 8px;
+    border-radius: 2px;
+    margin: 6px 0 6px 0;
 }
-[data-testid="stMetricValue"] {
-    color: #0F172A !important;
-    font-size: 25px !important;
-    font-weight: 700 !important;
-}
-
-/* Section Headers & Badges */
-.mh-sec-head {
-    font-size: 17px;
-    font-weight: 700;
-    color: #0F172A;
-    margin: 4px 0 2px 0;
-}
-.mh-sec-sub {
-    font-size: 13px;
-    color: #475569;
-    margin: 0 0 12px 0;
-}
-.mh-card {
+.catia-tree-box {
     background: #FFFFFF;
-    border: 1px solid #E2E8F0;
-    border-radius: 8px;
-    padding: 13px 16px;
-    margin-bottom: 10px;
+    border: 1px solid #C4CEDB;
+    border-radius: 2px;
+    padding: 7px 9px;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 11.5px;
+    line-height: 1.55;
+    color: #1E293B;
+    max-height: 360px;
+    overflow-y: auto;
+    margin-bottom: 8px;
 }
-.mh-status-ok {
-    background: #ECFDF5;
-    border: 1px solid #A7F3D0;
-    border-left: 4px solid #059669;
-    color: #065F46;
-    border-radius: 6px;
-    padding: 10px 14px;
-    font-size: 13px;
-    font-weight: 500;
-    margin: 8px 0 12px 0;
-}
-.mh-slot-badge {
-    display: inline-block;
-    padding: 2px 8px;
-    margin: 2px 4px 2px 0;
-    border-radius: 12px;
-    font-size: 11px;
-    font-weight: 600;
-}
-.mh-slot-ok {
-    background: #DBEAFE;
-    color: #1E40AF;
-    border: 1px solid #93C5FD;
-}
-.mh-slot-miss {
-    background: #FEE2E2;
-    color: #991B1B;
-    border: 1px solid #FCA5A5;
-}
-.mh-svg-wrap {
-    background: #FFFFFF;
-    border: 1px solid #CBD5E1;
-    border-radius: 10px;
-    padding: 10px;
-    margin-bottom: 14px;
-}
-.mh-sidebar-brand {
-    font-size: 18px;
+.catia-tree-pkg {
     font-weight: 700;
-    color: #0F172A;
-    margin-bottom: 2px;
+    color: #003E63;
 }
-.mh-sidebar-cap {
-    font-size: 12px;
-    color: #475569;
-    line-height: 1.4;
-    margin-bottom: 10px;
+.catia-tree-folder {
+    font-weight: 700;
+    color: #334155;
+    margin-top: 4px;
 }
-
-section[data-testid="stSidebar"] {
-    background-color: #EEF2F7;
-    border-right: 1px solid #CBD5E1;
+.catia-tree-item {
+    padding-left: 12px;
+    color: #1E293B;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.catia-stereo {
+    color: #005686;
 }
 section[data-testid="stSidebar"] .stButton button {
     width: 100%;
     text-align: left;
     justify-content: flex-start;
     background-color: #FFFFFF;
-    border: 1px solid #CBD5E1;
-    color: #0F172A;
-    font-weight: 500;
+    border: 1px solid #C4CEDB;
+    border-radius: 2px;
+    color: #1E293B;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 10px;
+    min-height: 30px;
+}
+.stButton button {
+    border-radius: 2px !important;
+    font-size: 12.5px !important;
+    min-height: 32px !important;
 }
 .stButton button[kind="primary"] {
-    background-color: #1D4ED8;
-    border-color: #1D4ED8;
-    color: #FFFFFF;
-    font-weight: 600;
-    border-radius: 6px;
+    background-color: #005686 !important;
+    border-color: #00466E !important;
+    color: #FFFFFF !important;
+    font-weight: 600 !important;
 }
 </style>
 """
 
 
+def render_catia_command_bar_html(
+    *,
+    package_name: str,
+    element_count: int | None,
+    audit_passed: bool | None,
+    error_count: int,
+    ready_count: int,
+    held_count: int,
+) -> str:
+    """Render a single compact 36px CATIA / Cameo top toolbar without marketing clutter."""
+    elem_pill = (
+        f'<span class="catia-pill-neutral">Elements: {element_count} / 500</span>'
+        if element_count is not None
+        else f'<span class="catia-pill-neutral">Specs: {ready_count} OK / {held_count} Hold</span>'
+    )
+    if audit_passed is True:
+        val_pill = '<span class="catia-pill-ok">Validation: PASS</span>'
+    elif audit_passed is False:
+        val_pill = f'<span class="catia-pill-hold">Validation: {error_count} Error(s)</span>'
+    elif held_count > 0:
+        val_pill = f'<span class="catia-pill-hold">Hold Queue: {held_count}</span>'
+    else:
+        val_pill = '<span class="catia-pill-neutral">Ready</span>'
+
+    return (
+        f'<div class="catia-cmdbar">'
+        f'<div class="catia-cmd-left">'
+        f'<span class="catia-badge">MBSE</span>'
+        f'<span class="catia-appname">ModelHarness</span>'
+        f'<span class="catia-sep">|</span>'
+        f'<span class="catia-pkg">{html.escape(package_name)}</span>'
+        f"</div>"
+        f'<div class="catia-status-strip">{elem_pill}{val_pill}</div>'
+        f"</div>"
+    )
+
+
+def render_containment_tree_html(
+    *,
+    package_name: str,
+    loaded: Any | None,
+    gate: Any | None,
+    screened_passed: Sequence[QualityScreeningResult],
+    screened_quarantined: Sequence[QualityScreeningResult],
+) -> str:
+    """Render a Cameo-style Containment Tree in the left dock showing real packages & SysML stereotypes."""
+    lines: list[str] = [f'<div class="catia-tree-pkg">&#9662; &#128230; {html.escape(package_name)}</div>']
+
+    if loaded is not None and getattr(loaded, "requirements", None):
+        reqs = sorted(loaded.requirements, key=lambda r: r.req_id)
+        acts = sorted([a for a in loaded.actions if not a.is_definition], key=lambda a: a.name)
+        states = sorted([s for s in loaded.states if s.is_definition], key=lambda s: s.name)
+        items = sorted(loaded.item_defs, key=lambda i: i.name)
+        containers = {loaded.context_container_name, loaded.logical_container_name}
+        parts = sorted(
+            [p for p in loaded.parts if not p.is_definition and p.name and p.name not in containers],
+            key=lambda p: p.name,
+        )
+        ports = sorted(loaded.port_defs, key=lambda p: p.name)
+        vers = sorted(loaded.verifies, key=lambda v: v.verifier_qname)
+
+        lines.append(f'<div class="catia-tree-folder">&#9662; Requirements ({len(reqs)})</div>')
+        for r in reqs[:7]:
+            lines.append(
+                f'<div class="catia-tree-item"><span class="catia-stereo">&laquo;requirement&raquo;</span> {html.escape(r.req_id)}</div>'
+            )
+        if len(reqs) > 7:
+            lines.append(f'<div class="catia-tree-item" style="color:#64748B;">+ {len(reqs) - 7} more...</div>')
+
+        lines.append(f'<div class="catia-tree-folder">&#9662; Logical ({len(states) + len(acts) + len(items)})</div>')
+        for s in states[:2]:
+            lines.append(
+                f'<div class="catia-tree-item"><span class="catia-stereo">&laquo;stateMachine&raquo;</span> {html.escape(s.name)}</div>'
+            )
+        for a in acts[:4]:
+            lines.append(
+                f'<div class="catia-tree-item"><span class="catia-stereo">&laquo;action&raquo;</span> {html.escape(a.name)}</div>'
+            )
+        for it in items[:3]:
+            lines.append(
+                f'<div class="catia-tree-item"><span class="catia-stereo">&laquo;item&raquo;</span> {html.escape(it.name)}</div>'
+            )
+
+        lines.append(f'<div class="catia-tree-folder">&#9662; Physical ({len(parts)} blocks, {len(ports)} ports)</div>')
+        for pt in parts[:7]:
+            st_tag = "&laquo;external&raquo;" if pt.is_external else ("&laquo;switch&raquo;" if pt.is_switch else "&laquo;block&raquo;")
+            lines.append(
+                f'<div class="catia-tree-item"><span class="catia-stereo">{st_tag}</span> {html.escape(pt.name)}</div>'
+            )
+        for pd in ports[:3]:
+            lines.append(
+                f'<div class="catia-tree-item"><span class="catia-stereo">&laquo;portDef&raquo;</span> {html.escape(pd.name)}</div>'
+            )
+
+        lines.append(f'<div class="catia-tree-folder">&#9662; Verification ({len(vers)})</div>')
+        for v in vers[:4]:
+            vshort = v.verifier_qname.split("::")[-1]
+            lines.append(
+                f'<div class="catia-tree-item"><span class="catia-stereo">&laquo;verify&raquo;</span> {html.escape(vshort)}</div>'
+            )
+    elif gate is not None and gate.bundles:
+        rids = sorted(gate.bundles.keys())
+        lines.append(f'<div class="catia-tree-folder">&#9662; Allocated Requirements ({len(rids)})</div>')
+        for rid in rids[:9]:
+            lines.append(
+                f'<div class="catia-tree-item"><span class="catia-stereo">&laquo;requirement&raquo;</span> {html.escape(rid)}</div>'
+            )
+    else:
+        lines.append(f'<div class="catia-tree-folder">&#9662; Draft Table ({len(screened_passed)} OK, {len(screened_quarantined)} Hold)</div>')
+        for q in list(screened_quarantined)[:4]:
+            lines.append(
+                f'<div class="catia-tree-item" style="color:#991B1B;">&#9888; {html.escape(q.req_id)}</div>'
+            )
+        for p in list(screened_passed)[:6]:
+            lines.append(
+                f'<div class="catia-tree-item"><span class="catia-stereo">&laquo;req&raquo;</span> {html.escape(p.req_id)}</div>'
+            )
+
+    return f'<div class="catia-tree-box">{"".join(lines)}</div>'
+
+
 def render_svg_card_html(svg_xml: str) -> str:
-    """Embed a pure-Python SVG via base64 `<img>` so Streamlit's Markdown/DOMPurify never strips `<defs>` arrowheads."""
+    """Embed a pure-Python SVG via base64 `<img>` inside a crisp Cameo diagram canvas."""
     b64 = base64.b64encode(svg_xml.encode("utf-8")).decode("ascii")
     return (
-        f'<div class="mh-svg-wrap">'
-        f'<img src="data:image/svg+xml;base64,{b64}" alt="MBSE Architecture SVG" '
+        f'<div class="catia-svg-canvas">'
+        f'<img src="data:image/svg+xml;base64,{b64}" alt="SysML v2 Diagram" '
         f'style="width:100%;height:auto;display:block;"/></div>'
     )
 
 
-def render_se_vee_gate_ribbon_html(
-    *,
-    srr_ready: int,
-    srr_held: int,
-    sfr_frozen: bool,
-    cdr_compiled: bool,
-    svr_passed: bool | None,
-) -> str:
-    """Render the top ISO/IEC/IEEE 15288 Systems Engineering Vee Technical Review Gate Ribbon."""
-    srr_cls = "hold" if srr_held > 0 else ("done" if srr_ready > 0 else "active")
-    srr_tag = f"{srr_ready} Ready / {srr_held} Held" if (srr_ready or srr_held) else "Pending"
-
-    sfr_cls = "done" if sfr_frozen else ("active" if srr_ready > 0 else "")
-    sfr_tag = "CCB Frozen (SHA-256)" if sfr_frozen else "Draft Allocation"
-
-    cdr_cls = "done" if cdr_compiled else ("active" if sfr_frozen else "")
-    cdr_tag = "Synthesized" if cdr_compiled else "Awaiting Freeze"
-
-    if svr_passed is True:
-        svr_cls, svr_tag = "done", "CLOSED / PASS"
-    elif svr_passed is False:
-        svr_cls, svr_tag = "hold", "FINDINGS OPEN"
-    else:
-        svr_cls, svr_tag = "", "Awaiting Audit"
-
-    items = [
-        ("SRR", "Left-Vee: Specification Quality & Anatomy", srr_cls, srr_tag),
-        ("SFR / PDR", "Left-Vee -> Apex: Allocation & CCB Freeze", sfr_cls, sfr_tag),
-        ("CDR", "Vee Apex: SysML v2 Synthesis & Cameo Merge", cdr_cls, cdr_tag),
-        ("TRR / SVR", "Right-Vee: Formal Verification & V-Closure", svr_cls, svr_tag),
-    ]
-    cards = []
-    for code, desc, cls, tag in items:
-        cards.append(
-            f'<div class="mh-gate-pill {cls}">'
-            f'<div class="mh-gate-code"><span>{html.escape(code)}</span><span>{html.escape(tag)}</span></div>'
-            f'<div class="mh-gate-desc">{html.escape(desc)}</div>'
-            f"</div>"
-        )
-    return f'<div class="mh-vee-ribbon">{"".join(cards)}</div>'
-
-
-def render_slot_badges_html(screened: Sequence[QualityScreeningResult]) -> str:
-    """Render compact color-coded Requirement Anatomy Slot badges for the first 6 screened rows."""
-    chunks: list[str] = []
-    for r in list(screened)[:6]:
-        ok_pills = "".join(
-            f'<span class="mh-slot-badge mh-slot-ok">&#10003; {html.escape(s)}</span>'
-            for s in r.populated_slots
-        )
-        miss_pills = "".join(
-            f'<span class="mh-slot-badge mh-slot-miss">&#10007; {html.escape(s)}</span>'
-            for s in r.missing_slots
-        )
-        cat = r.inferred_category or r.ears_pattern
-        tier = f" &bull; {html.escape(r.spec_level)}" if r.spec_level else ""
-        chunks.append(
-            f'<div class="mh-card" style="padding:9px 13px; margin-bottom:7px;">'
-            f'<div style="font-size:12px; font-weight:700; color:#0F172A; margin-bottom:4px;">'
-            f'{html.escape(r.req_id)} <span style="color:#2563EB; font-weight:600;">[{html.escape(cat)}{tier}]</span>'
-            f"</div>"
-            f'<div>{ok_pills}{miss_pills or ""}</div>'
-            f"</div>"
-        )
-    return "".join(chunks)
-
-
 def build_editable_quarantine_rows(quarantined: Sequence[QualityScreeningResult]) -> list[dict[str, str]]:
-    """Convert quarantined screening results into inline-editable rows for `st.data_editor` (`SE-5`)."""
+    """Convert held screening results into inline-editable rows for `st.data_editor` (`SE-5`)."""
     return [
         {
             "Req ID": q.req_id,
@@ -361,7 +407,7 @@ def build_editable_quarantine_rows(quarantined: Sequence[QualityScreeningResult]
             "Owner": q.owner,
             "Category": q.inferred_category,
             "Requirement Text": q.raw_text,
-            "Clarification Needed": " | ".join(q.remediation_hints or q.quarantine_reasons),
+            "Issue": " | ".join(q.remediation_hints or q.quarantine_reasons),
         }
         for q in quarantined
     ]
@@ -376,10 +422,8 @@ def merge_inline_quarantine_edits(
         str(r.get("Req ID") or "").strip(): r for r in edited_q_rows if str(r.get("Req ID") or "").strip()
     }
     merged: list[RequirementRow] = []
-    seen_ids: set[str] = set()
     for orig in original_rows:
         rid = orig.req_id.strip()
-        seen_ids.add(rid)
         if rid in edits_by_id:
             ed = edits_by_id[rid]
             merged.append(
@@ -405,38 +449,35 @@ def load_pack_dictionary_rows(pack: GovernancePack) -> list[dict[str, str]]:
     if not gpath.is_file():
         return []
     data = yaml.safe_load(gpath.read_text(encoding="utf-8")) or {}
-    out: list[dict[str, str]] = []
-    for ent in data.get("entities", []):
-        out.append(
-            {
-                "Canonical Element": str(ent.get("canonical_id", "")),
-                "Boundary Role": str(ent.get("role", "internal")),
-                "SysML Base Type": str(ent.get("library_type", "LRU")).split("::")[-1],
-                "Recognized Aliases": ", ".join(str(a) for a in ent.get("aliases", [])[:4]),
-            }
-        )
-    return out
+    return [
+        {
+            "Block / Actor": str(ent.get("canonical_id", "")),
+            "Role": str(ent.get("role", "internal")),
+            "Base Stereotype": str(ent.get("library_type", "LRU")).split("::")[-1],
+            "Aliases": ", ".join(str(a) for a in ent.get("aliases", [])[:4]),
+        }
+        for ent in data.get("entities", [])
+    ]
 
 
 def render_blast_radius_cards_html(blast: BlastRadiusReport) -> str:
-    """Render concise Systems Engineering Downstream V&V Re-Test Blast-Radius cards (`MH-SYS-09`)."""
+    """Render a compact Cameo-style Impacted Elements & Verification Cases summary table."""
     ver_items = (
-        ", ".join(f"{v['verifier']} ({v['req_id']} / {v['method']})" for v in blast.verification_cases_to_rerun)
+        ", ".join(f"{v['verifier']} ({v['req_id']})" for v in blast.verification_cases_to_rerun)
         or "None"
     )
     parts_str = ", ".join(blast.impacted_parts) or "None"
     flows_str = ", ".join(blast.impacted_ports_and_flows[:4]) or "None"
     reqs_str = ", ".join(blast.impacted_requirements) or "None"
     return (
-        f'<div class="mh-card">'
-        f'<div style="font-size:13.5px; font-weight:700; color:#991B1B; margin-bottom:6px;">'
-        f"CCB Change Impact &amp; Downstream V&amp;V Re-Test Blast Radius ({blast.total_impacted_items} Artifacts Impacted)"
-        f"</div>"
-        f'<div style="font-size:12.5px; color:#1E293B; line-height:1.55;">'
-        f"<strong>Impacted Specification Chain:</strong> {html.escape(reqs_str)}<br/>"
-        f"<strong>Impacted Subsystems / LRUs:</strong> {html.escape(parts_str)}<br/>"
-        f"<strong>Impacted ICD Flows:</strong> {html.escape(flows_str)}<br/>"
-        f"<strong>V&amp;V Cases Requiring Re-Execution:</strong> {html.escape(ver_items)}"
+        f'<div class="catia-panel">'
+        f'<div class="catia-panel-hdr"><span>Suspect Link &amp; Change Impact Analysis</span>'
+        f"<span>{blast.total_impacted_items} Impacted Elements</span></div>"
+        f'<div style="font-size:12px; color:#1E293B; line-height:1.55;">'
+        f"<strong>Requirements:</strong> <code>{html.escape(reqs_str)}</code> &nbsp;|&nbsp; "
+        f"<strong>Blocks / LRUs:</strong> <code>{html.escape(parts_str)}</code><br/>"
+        f"<strong>Flows / Ports:</strong> <code>{html.escape(flows_str)}</code><br/>"
+        f"<strong>Verification Cases to Re-Run:</strong> <code>{html.escape(ver_items)}</code>"
         f"</div></div>"
     )
 
@@ -451,10 +492,10 @@ GOLDEN_DIR = REPO_ROOT / "tests" / "golden"
 BROKEN_DIR = REPO_ROOT / "tests" / "broken_models"
 
 PRESET_CSVS: dict[str, Path] = {
-    "Mixed Screening Demo (7 Requirements)": INPUTS_DIR / "demo_mixed_reqs.csv",
-    "Pilot 1 — Flight Alert System (FMC -> CAS)": INPUTS_DIR / "pilot1_reqs.csv",
-    "Pilot 2 — ARINC 664 IMA Platform (7 Requirements)": INPUTS_DIR / "pilot2_reqs.csv",
-    "Pilot 3 — 8-LRU Multi-Category Common Core System (9 Requirements)": INPUTS_DIR / "pilot3_ccs_reqs.csv",
+    "Incoming Draft Specs (7 Rows — 2 Issues)": INPUTS_DIR / "demo_mixed_reqs.csv",
+    "Flight Alert System (FMC -> CAS)": INPUTS_DIR / "pilot1_reqs.csv",
+    "ARINC 664 IMA Platform (7 Reqs)": INPUTS_DIR / "pilot2_reqs.csv",
+    "Common Core Avionics (8 LRUs, 9 Reqs)": INPUTS_DIR / "pilot3_ccs_reqs.csv",
 }
 
 PRESET_SIGNED: dict[str, tuple[Path, Path, str, str]] = {
@@ -462,19 +503,19 @@ PRESET_SIGNED: dict[str, tuple[Path, Path, str, str]] = {
         INPUTS_DIR / "pilot1_signed.json",
         INPUTS_DIR / "pilot1_reqs.csv",
         "ears_incose_default",
-        "Pilot 1 — Flight Alert System (FMC -> CAS)",
+        "Flight Alert System (FMC -> CAS)",
     ),
     "Pilot 2 (ARINC 664 IMA)": (
         INPUTS_DIR / "pilot2_signed.json",
         INPUTS_DIR / "pilot2_reqs.csv",
         "ears_incose_default",
-        "Pilot 2 — ARINC 664 IMA Platform (7 Requirements)",
+        "ARINC 664 IMA Platform (7 Reqs)",
     ),
     "Pilot 3 (8-LRU Modular Avionics)": (
         INPUTS_DIR / "pilot3_ccs_signed.json",
         INPUTS_DIR / "pilot3_ccs_reqs.csv",
         "structured_slot_profile",
-        "Pilot 3 — 8-LRU Multi-Category Common Core System (9 Requirements)",
+        "Common Core Avionics (8 LRUs, 9 Reqs)",
     ),
 }
 
@@ -490,8 +531,6 @@ def init_workbench_state(session_state: Any) -> None:
     defaults: dict[str, Any] = {
         "active_pack_id": "ears_incose_default",
         "active_projection": "vanilla",
-        "slot_profile": "standard",
-        "baseline_merge_choice": "Greenfield Build (No Existing .sysml Baseline)",
         "working_rows": None,
         "working_dataset_key": "",
         "screened_passed": [],
@@ -529,6 +568,7 @@ def load_preset_into_gate(session_state: Any, label: str) -> None:
     rows = load_requirements_file(csv_path)
     passed, quarantined = screen_batch(rows, pack=pack)
     eff_pack_sha = baseline.pack_sha256 or ("" if pack_id == "ears_incose_default" else pack.pack_sha256)
+
     session_state["active_pack_id"] = pack_id
     session_state["sb_pack_select"] = pack_id
     session_state["active_projection"] = pack.ontology.projection_mode
@@ -548,6 +588,14 @@ def load_preset_into_gate(session_state: Any, label: str) -> None:
     )
     session_state["signed_baseline"] = baseline
     session_state["compiled_reqs_csv_path"] = str(csv_path)
+    # Auto-build the loaded reference project so the Containment Tree, SysML View & Diagrams populate immediately!
+    compile_signed_baseline_for_ui(
+        session_state,
+        baseline,
+        reqs_csv=csv_path,
+        pack_id=pack_id,
+        projection_mode=pack.ontology.projection_mode,
+    )
 
 
 def compile_signed_baseline_for_ui(

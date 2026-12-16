@@ -385,77 +385,92 @@ def render_interconnection_ibd_svg(
         left_lrus = left_lrus[:half]
 
     max_rows = max(len(ext_parts), len(left_lrus), len(sw_parts), len(right_lrus), 2)
-    soi_h = max(230, max_rows * 74 + 44)
-    svg_h = soi_h + 150
+    soi_h = max(250, max_rows * 86 + 52)
+    svg_h = soi_h + 156
 
     coords: dict[str, tuple[int, int, int, int]] = {}  # part_name -> (x, y, w, h)
     nodes_svg: list[str] = []
 
     def _draw_part_col(parts_list: list[PartInfo], col_x: int, start_y: int, box_fill: str, stroke: str, badge: str) -> None:
-        bw, bh = 166, 54
+        bw, bh = 182, 58
         for idx, pt in enumerate(parts_list):
-            by = start_y + idx * 72
+            by = start_y + idx * 86
             coords[pt.name] = (col_x, by, bw, bh)
-            tlabel = pt.type_names[0] if pt.type_names else "LRU"
+            tlabel = pt.type_names[0] if pt.type_names else "Block"
             nodes_svg.append(
-                f'<rect x="{col_x}" y="{by}" width="{bw}" height="{bh}" rx="7" fill="{box_fill}" stroke="{stroke}" stroke-width="1.5"/>'
-                f'<text x="{col_x + 10}" y="{by + 20}" font-size="11" font-weight="700" fill="#0f172a">{_esc(_trunc(pt.name, 18))} : {_esc(_trunc(tlabel, 12))}</text>'
-                f'<text x="{col_x + 10}" y="{by + 38}" font-size="9.5" fill="{stroke}">{_esc(badge)}</text>'
+                f'<rect x="{col_x}" y="{by}" width="{bw}" height="{bh}" rx="3" fill="{box_fill}" stroke="{stroke}" stroke-width="1.5"/>'
+                f'<line x1="{col_x}" y1="{by + 20}" x2="{col_x + bw}" y2="{by + 20}" stroke="{stroke}" stroke-opacity="0.25" stroke-width="1"/>'
+                f'<text x="{col_x + bw // 2}" y="{by + 14}" text-anchor="middle" font-size="9.5" font-weight="600" fill="{stroke}">{_esc(badge)}</text>'
+                f'<text x="{col_x + bw // 2}" y="{by + 38}" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">{_esc(_trunc(pt.name, 16))} : {_esc(_trunc(tlabel, 13))}</text>'
             )
 
-    _draw_part_col(ext_parts, 26, 98, "#fefce8", "#a16207", "«ExternalActor»")
-    _draw_part_col(left_lrus, 245, 98, "#ffffff", "#1e3a8a", "«LRU / Producer»")
-    _draw_part_col(sw_parts, 465, 98, "#eff6ff", "#1d4ed8", "«Switch Fabric»")
-    _draw_part_col(right_lrus, 685, 98, "#ffffff", "#0f766e", "«LRU / Consumer»")
+    _draw_part_col(ext_parts, 24, 102, "#fefce8", "#854d0e", "«external»")
+    _draw_part_col(left_lrus, 268, 102, "#ffffff", "#003e63", "«block»")
+    _draw_part_col(sw_parts, 586, 102, "#f0f7ff", "#005686", "«switch»")
+    _draw_part_col(right_lrus, 904, 102, "#ffffff", "#0f766e", "«block»")
 
-    # Draw directed flows with conjugation labels (`Port -> ~Port`)
+    # Draw directed flows with SysML proxy port squares & clean non-overlapping channel badges
     flows_svg: list[str] = []
-    pair_offset: dict[tuple[str, str], int] = {}
+    out_slot: dict[str, int] = {}
+    in_slot: dict[str, int] = {}
+    drawn_edges: dict[tuple[str, str], list[str]] = {}
+    edge_meta: dict[tuple[str, str], tuple[bool, str]] = {}
+
     for fl in loaded.flows:
         sp = _short(fl.source_part_qname)
         dp = _short(fl.target_part_qname)
         if sp not in coords or dp not in coords or sp == dp:
             continue
-        sx, sy, sw, sh = coords[sp]
-        dx, dy, dw, dh = coords[dp]
-        pair_key = (sp, dp)
-        off = pair_offset.get(pair_key, 0)
-        pair_offset[pair_key] = off + 1
-
-        if sx < dx:
-            x1, x2 = sx + sw, dx
-        else:
-            x1, x2 = sx, dx + dw
-        y1 = sy + sh // 2 + (off * 10 - 5)
-        y2 = dy + dh // 2 + (off * 10 - 5)
-
         dst_port = loaded.port_by_qname.get(fl.target_port_qname or "")
         conj_ok = dst_port.is_conjugated if dst_port is not None else True
-        tilde_lbl = f"~{_short(fl.target_port_qname)}" if conj_ok else f"!{_short(fl.target_port_qname)}"
         payload = fl.payload_types[0] if fl.payload_types else "item"
-        stroke_col = "#15803d" if conj_ok else "#b91c1c"
-        marker = "url(#arrowGreen)" if conj_ok else "url(#arrowRed)"
-        mx, my = (x1 + x2) // 2, (y1 + y2) // 2
+        key = (sp, dp)
+        if payload not in drawn_edges.setdefault(key, []):
+            drawn_edges[key].append(payload)
+        edge_meta[key] = (edge_meta.get(key, (True, ""))[0] and conj_ok, f"~{_short(fl.target_port_qname)}")
+
+    for (sp, dp), payloads in drawn_edges.items():
+        sx, sy, sw, sh = coords[sp]
+        dx, dy, dw, dh = coords[dp]
+        conj_ok, _ = edge_meta[(sp, dp)]
+        s_idx = out_slot.get(sp, 0)
+        out_slot[sp] = s_idx + 1
+        d_idx = in_slot.get(dp, 0)
+        in_slot[dp] = d_idx + 1
+
+        x1 = sx + sw if sx < dx else sx
+        x2 = dx if sx < dx else dx + dw
+        y1 = sy + 28 + ((s_idx % 3) - 1) * 11
+        y2 = dy + 28 + ((d_idx % 3) - 1) * 11
+
+        stroke_col = "#005686" if conj_ok else "#b91c1c"
+        marker = "url(#arrowNavy)" if conj_ok else "url(#arrowRed)"
+        mid_x = (x1 + x2) // 2 + ((s_idx % 2) * 14 - 7)
+        lbl = _trunc(", ".join(payloads), 19)
+        pill_w = max(72, len(lbl) * 5 + 16)
+        lbl_y = (y1 + y2) // 2
 
         flows_svg.append(
-            f'<line x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" stroke="{stroke_col}" stroke-width="1.6" marker-end="{marker}"/>'
-            f'<text x="{mx}" y="{my - 4}" text-anchor="middle" font-size="9" font-weight="600" fill="{stroke_col}">'
-            f'{_esc(_trunc(payload, 18))} ({_esc(tilde_lbl)})</text>'
+            f'<polyline points="{x1},{y1} {mid_x},{y1} {mid_x},{y2} {x2},{y2}" fill="none" stroke="{stroke_col}" stroke-width="1.4" marker-end="{marker}"/>'
+            f'<rect x="{x1 - 4}" y="{y1 - 4}" width="8" height="8" fill="#ffffff" stroke="{stroke_col}" stroke-width="1.3"/>'
+            f'<rect x="{x2 - 4}" y="{y2 - 4}" width="8" height="8" fill="#e0f2fe" stroke="{stroke_col}" stroke-width="1.3"/>'
+            f'<rect x="{mid_x - pill_w // 2}" y="{lbl_y - 8}" width="{pill_w}" height="15" rx="2" fill="#ffffff" fill-opacity="0.92" stroke="#cbd5e1" stroke-width="0.8"/>'
+            f'<text x="{mid_x}" y="{lbl_y + 3}" text-anchor="middle" font-size="8.8" font-weight="600" fill="#0f172a">{_esc(lbl)}</text>'
         )
 
     # Quantitative Margin Strip at bottom
     margin_badges: list[str] = []
     checks = report.math_checks if report is not None else []
     for idx, mc in enumerate(checks[:4]):
-        bx = 28 + idx * 230
-        by = soi_h + 86
+        bx = 28 + idx * 276
+        by = soi_h + 88
         ok = bool(mc.get("passed"))
-        m_bg = "#ecfdf5" if ok else "#fef2f2"
+        m_bg = "#f0fdf4" if ok else "#fef2f2"
         m_fg = "#15803d" if ok else "#b91c1c"
-        c_lbl = _trunc(f"{mc.get('constraint')}: {mc.get('actual')} {mc.get('operator')} {mc.get('limit')}", 31)
+        c_lbl = _trunc(f"{mc.get('constraint')}: {mc.get('actual')} {mc.get('operator')} {mc.get('limit')}", 38)
         m_lbl = f"Margin: {mc.get('margin')} ({'PASS' if ok else 'FAIL'})"
         margin_badges.append(
-            f'<rect x="{bx}" y="{by}" width="218" height="44" rx="6" fill="{m_bg}" stroke="{m_fg}" stroke-width="1.3"/>'
+            f'<rect x="{bx}" y="{by}" width="262" height="44" rx="3" fill="{m_bg}" stroke="{m_fg}" stroke-width="1.2"/>'
             f'<text x="{bx + 10}" y="{by + 18}" font-size="9.5" font-weight="700" fill="{m_fg}">{_esc(c_lbl)}</text>'
             f'<text x="{bx + 10}" y="{by + 34}" font-size="9" fill="#334155">{_esc(m_lbl)}</text>'
         )
@@ -463,25 +478,26 @@ def render_interconnection_ibd_svg(
     scope_banner = ""
     if omitted_count > 0:
         scope_banner = (
-            f'<text x="480" y="46" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" '
+            f'<text x="580" y="46" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" '
             f'font-size="10" font-weight="600" fill="#b45309">'
             f"Neighborhood Scoped View: showing 20 parts (+{omitted_count} additional parts scoped — apply focus filter)"
             f"</text>"
         )
 
     return _compact_svg(
-        f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 {svg_h}" width="100%" style="height:auto;" role="img" aria-label="Physical Interconnection Block Diagram">
+        f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 {svg_h}" width="100%" style="height:auto;" role="img" aria-label="Physical Interconnection Block Diagram">
   {_svg_defs()}
-  <rect x="0" y="0" width="960" height="{svg_h}" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
-  <text x="480" y="28" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="14.5" font-weight="700" fill="#0f172a">
-    Physical Interconnection &amp; Port Conjugation IBD — {_esc(soi_def)} (Port -&gt; ~Port)
+  <rect x="0" y="0" width="1160" height="{svg_h}" rx="4" fill="#ffffff" stroke="#c8d1dc" stroke-width="1.2"/>
+  <rect x="0" y="0" width="295" height="24" rx="2" fill="#f1f5f9" stroke="#c8d1dc" stroke-width="1"/>
+  <text x="10" y="16" font-family="Consolas, Segoe UI, sans-serif" font-size="11" font-weight="700" fill="#003e63">
+    ibd [block] {_esc(soi_def)} [Port -&gt; ~Port]
   </text>
   {scope_banner}
 
   <!-- System-of-Interest Boundary Frame -->
-  <rect x="222" y="58" width="656" height="{soi_h}" rx="10" fill="#f1f5f9" stroke="#1e3a8a" stroke-width="1.8" stroke-dasharray="7,4"/>
-  <text x="236" y="78" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#1e3a8a">
-    «SystemOfInterest» {_esc(soi_def)} Boundary
+  <rect x="242" y="56" width="886" height="{soi_h}" rx="3" fill="#f8fafc" stroke="#003e63" stroke-width="1.5" stroke-dasharray="6,4"/>
+  <text x="254" y="76" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#003e63">
+    «system» {_esc(soi_def)}
   </text>
 
   <g font-family="Segoe UI, Arial, sans-serif">

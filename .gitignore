@@ -29,3 +29,8 @@ _local_session_vault/
 Thumbs.db
 .vscode/
 .idea/
+
+# Frontend build artifacts & packages
+node_modules/
+frontend/dist/
+*.tsbuildinfo

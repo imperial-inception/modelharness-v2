@@ -18,7 +18,9 @@ on top of the shared deterministic ModelHarness core:
 
 from __future__ import annotations
 
+import base64
 import json
+import mimetypes
 import tempfile
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -41,13 +43,28 @@ from core.pack_loader import (
 from core.parser_adapter import load_sysml_model
 from core.schemas import BaselineSignatureError, RequirementRow, SignedBaseline
 from pipeline.quality_gate import (
+    detect_column_mapping,
     load_requirements_csv_text,
+    load_requirements_excel,
+    load_requirements_file,
     screen_batch,
 )
 from pipeline.reqif_loader import (
     ReqIFParseError,
     ReqIFSecurityError,
     load_requirements_reqif_text,
+)
+from service.studio_ops import (
+    REPO_ROOT,
+    build_binary_report,
+    inspect_target_model,
+    list_presets_catalog,
+    load_preset_workspace,
+    run_extract_api,
+    run_rag_preview_api,
+    run_what_if_ecr,
+    scan_watch_directory,
+    seal_and_compile_studio,
 )
 from validation.blast_radius import compute_blast_radius
 from validation.reports import build_icd_rows, build_rtm_rows
@@ -309,6 +326,66 @@ class ModelHarnessService:
                 blast = compute_blast_radius(new_m, changed_req_ids or [], diff=diff_rep)
         return {"ok": True, "blast_radius": blast.to_dict()}
 
+    def parse_and_screen_file(
+        self,
+        *,
+        filename: str,
+        content_base64: str | None = None,
+        content_text: str | None = None,
+        pack_id: str = "ears_incose_default",
+        slot_profile: Literal["standard", "strict"] = "standard",
+    ) -> dict[str, Any]:
+        """Parse uploaded `.csv`, `.xlsx`, `.reqif`, or `.reqifz`, detect column aliases, and screen at SRR."""
+        import csv as _csv
+        import io as _io
+
+        from openpyxl import load_workbook
+
+        pack = self._load_pack(pack_id)
+        uname = filename.lower()
+        col_map: dict[str, str] = {}
+        raw_bytes = base64.b64decode(content_base64) if content_base64 else (content_text or "").encode("utf-8")
+
+        with tempfile.TemporaryDirectory(prefix="mh_parse_") as td:
+            td_path = Path(td)
+            if uname.endswith((".xlsx", ".xlsm")):
+                xf = td_path / "upload.xlsx"
+                xf.write_bytes(raw_bytes)
+                wb = load_workbook(xf, read_only=True, data_only=True)
+                first_row = next(wb.active.iter_rows(min_row=1, max_row=1, values_only=True), ())
+                col_map = detect_column_mapping([str(h or "") for h in first_row])
+                req_rows = load_requirements_excel(xf)
+            elif uname.endswith(".reqif"):
+                req_rows = load_requirements_reqif_text(raw_bytes.decode("utf-8-sig"))
+                col_map = {"source": "OMG ReqIF 1.2 XML"}
+            elif uname.endswith(".reqifz"):
+                rf = td_path / "upload.reqifz"
+                rf.write_bytes(raw_bytes)
+                req_rows = load_requirements_file(rf)
+                col_map = {"source": "OMG ReqIFZ Archive"}
+            else:
+                txt = raw_bytes.decode("utf-8-sig")
+                first_line = txt.splitlines()[0] if txt.splitlines() else ""
+                hdrs = next(_csv.reader(_io.StringIO(first_line)), [])
+                col_map = detect_column_mapping(hdrs)
+                req_rows = load_requirements_csv_text(txt)
+
+        passed, quarantined = screen_batch(req_rows, pack=pack, slot_profile=slot_profile)
+        return {
+            "ok": True,
+            "filename": filename,
+            "pack_id": pack.pack_id,
+            "column_mapping": col_map,
+            "raw_rows": [r.model_dump(mode="json") for r in req_rows],
+            "screening": {
+                "total": len(req_rows),
+                "passed_count": len(passed),
+                "quarantined_count": len(quarantined),
+                "passed": [r.model_dump(mode="json") for r in passed],
+                "quarantined": [r.model_dump(mode="json") for r in quarantined],
+            },
+        }
+
 
 class ModelHarnessHTTPServer(ThreadingHTTPServer):
     """Loopback-default `ThreadingHTTPServer` carrying a stateless `ModelHarnessService`."""
@@ -332,14 +409,54 @@ class _ModelHarnessRequestHandler(BaseHTTPRequestHandler):
     def log_message(self, format: str, *args: Any) -> None:  # noqa: A002
         return  # Quiet structured server (no noisy stderr spam during tests/CI)
 
+    def _send_cors_headers(self) -> None:
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type")
+
     def _send_json(self, status: int, payload: dict[str, Any]) -> None:
         body = json.dumps(payload, indent=2).encode("utf-8")
         self.send_response(status)
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(body)))
         self.send_header("X-Content-Type-Options", "nosniff")
+        self._send_cors_headers()
         self.end_headers()
         self.wfile.write(body)
+
+    def _send_binary(self, payload: bytes, content_type: str, filename: str) -> None:
+        self.send_response(HTTPStatus.OK)
+        self.send_header("Content-Type", content_type)
+        self.send_header("Content-Length", str(len(payload)))
+        self.send_header("Content-Disposition", f'attachment; filename="{filename}"')
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self._send_cors_headers()
+        self.end_headers()
+        self.wfile.write(payload)
+
+    def _try_serve_spa(self, path: str) -> bool:
+        dist_dir = (REPO_ROOT / "frontend" / "dist").resolve()
+        index_html = dist_dir / "index.html"
+        if not index_html.is_file():
+            return False
+        rel = path.lstrip("/") or "index.html"
+        candidate = (dist_dir / rel).resolve()
+        if not str(candidate).startswith(str(dist_dir)) or not candidate.is_file():
+            candidate = index_html
+        ctype, _ = mimetypes.guess_type(str(candidate))
+        data = candidate.read_bytes()
+        self.send_response(HTTPStatus.OK)
+        self.send_header("Content-Type", ctype or "application/octet-stream")
+        self.send_header("Content-Length", str(len(data)))
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.end_headers()
+        self.wfile.write(data)
+        return True
+
+    def do_OPTIONS(self) -> None:  # noqa: N802
+        self.send_response(HTTPStatus.NO_CONTENT)
+        self._send_cors_headers()
+        self.end_headers()
 
     def _read_json_body(self) -> dict[str, Any]:
         raw_len = self.headers.get("Content-Length")
@@ -375,6 +492,10 @@ class _ModelHarnessRequestHandler(BaseHTTPRequestHandler):
                     HTTPStatus.OK,
                     {"ok": True, "packs": self.server.service.list_packs()},
                 )
+            elif path == "/api/v1/presets":
+                self._send_json(HTTPStatus.OK, list_presets_catalog(packs_root=self.server.service.packs_root))
+            elif not path.startswith("/api/") and self._try_serve_spa(path):
+                return
             else:
                 self._send_json(
                     HTTPStatus.NOT_FOUND,
@@ -431,6 +552,90 @@ class _ModelHarnessRequestHandler(BaseHTTPRequestHandler):
                     sysml_text=str(data.get("sysml_text") or ""),
                     changed_req_ids=list(data.get("changed_req_ids") or []),
                     old_sysml_text=data.get("old_sysml_text"),
+                )
+                self._send_json(HTTPStatus.OK, res)
+            elif path == "/api/v1/preset/load":
+                res = load_preset_workspace(
+                    str(data.get("preset_id") or "pilot3"),
+                    projection_mode=data.get("projection_mode"),
+                )
+                self._send_json(HTTPStatus.OK, res)
+            elif path == "/api/v1/inspect":
+                res = inspect_target_model(
+                    sysml_text=data.get("sysml_text"),
+                    model_key=data.get("model_key"),
+                    profile="strict" if data.get("profile") == "strict" else "general",
+                    pack_id=data.get("pack_id"),
+                    reqs_csv_text=data.get("reqs_csv_text"),
+                    focus_req_id=data.get("focus_req_id"),
+                    ibd_filter=data.get("ibd_filter"),
+                )
+                self._send_json(HTTPStatus.OK, res)
+            elif path == "/api/v1/parse-file":
+                res = svc.parse_and_screen_file(
+                    filename=str(data.get("filename") or "requirements.csv"),
+                    content_base64=data.get("content_base64"),
+                    content_text=data.get("content_text"),
+                    pack_id=str(data.get("pack_id") or "ears_incose_default"),
+                    slot_profile="strict" if data.get("slot_profile") == "strict" else "standard",
+                )
+                self._send_json(HTTPStatus.OK, res)
+            elif path == "/api/v1/rag-preview":
+                res = run_rag_preview_api(
+                    rows=list(data.get("rows") or []),
+                    pack_id=str(data.get("pack_id") or "ears_incose_default"),
+                )
+                self._send_json(HTTPStatus.OK, res)
+            elif path == "/api/v1/extract":
+                res = run_extract_api(
+                    rows=list(data.get("rows") or []),
+                    pack_id=str(data.get("pack_id") or "ears_incose_default"),
+                    package_name=str(data.get("package_name") or "ModelHarness_Build"),
+                    soi_name=str(data.get("soi_name") or "CommonCoreSystem"),
+                    slot_profile=str(data.get("slot_profile") or "standard"),
+                )
+                self._send_json(HTTPStatus.OK, res)
+            elif path == "/api/v1/seal-and-compile":
+                res = seal_and_compile_studio(
+                    package_name=str(data.get("package_name") or "ModelHarness_Build"),
+                    soi_name=str(data.get("soi_name") or "CommonCoreSystem"),
+                    items=list(data.get("items") or []),
+                    reviewer_id=str(data.get("reviewer_id") or "lead_systems_eng"),
+                    rationale=str(data.get("rationale") or "Approved in ModelHarness Studio."),
+                    pack_id=str(data.get("pack_id") or "ears_incose_default"),
+                    projection_mode=data.get("projection_mode"),
+                    reqs_csv_text=data.get("reqs_csv_text"),
+                    baseline_sysml_text=data.get("baseline_sysml_text"),
+                    verify_repeatability=bool(data.get("verify_repeatability", False)),
+                )
+                self._send_json(HTTPStatus.OK, res)
+            elif path == "/api/v1/what-if":
+                res = run_what_if_ecr(
+                    sysml_text=data.get("sysml_text"),
+                    model_key=data.get("model_key"),
+                    reqs_csv_text=data.get("reqs_csv_text"),
+                    pack_id=data.get("pack_id"),
+                    edited_req_id=data.get("edited_req_id"),
+                    edited_req_text=data.get("edited_req_text"),
+                    disable_switch=data.get("disable_switch"),
+                )
+                self._send_json(HTTPStatus.OK, res)
+            elif path == "/api/v1/reports":
+                raw_bytes, ctype, fname = build_binary_report(
+                    report_format=str(data.get("format") or "xlsx"),
+                    sysml_text=data.get("sysml_text"),
+                    model_key=data.get("model_key"),
+                    reqs_csv_text=data.get("reqs_csv_text"),
+                    pack_id=data.get("pack_id"),
+                    profile="general" if data.get("profile") == "general" else "strict",
+                )
+                self._send_binary(raw_bytes, ctype, fname)
+            elif path == "/api/v1/watch/scan":
+                res = scan_watch_directory(
+                    directory=str(data.get("directory") or ""),
+                    profile="strict" if data.get("profile") == "strict" else "general",
+                    pack_id=data.get("pack_id"),
+                    reqs_csv_path=data.get("reqs_csv_path"),
                 )
                 self._send_json(HTTPStatus.OK, res)
             else:

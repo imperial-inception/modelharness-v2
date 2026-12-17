@@ -14,6 +14,7 @@ and the validated `sysml-sdk` AST (`LoadedModel` + `ValidationReport`):
 from __future__ import annotations
 
 import html
+import textwrap
 from typing import Any
 
 from core.parser_adapter import LoadedModel, PartInfo
@@ -260,58 +261,71 @@ def render_requirement_linkage_svg(loaded: LoadedModel, req_id: str | None = Non
     ]
 
     satellites: list[tuple[str, str, list[str], int, int, str]] = [
-        ("Parent / Trace Tier", "«derive / trace»", sorted(set(parents + traces_up)) or ["(Top-Level Spec)"], 40, 62, "#1d4ed8"),
-        ("Logical Modes & Functions", "«refine / allocate»", (refines + allocs)[:3] or ["(Direct Structural)"], 40, 178, "#7c3aed"),
-        ("Derived Child Specs", "«derivation»", children[:3] or ["(Leaf Requirement)"], 40, 294, "#0369a1"),
-        ("Satisfying Architecture", "«satisfy»", sats or ["UNSATISFIED"], 650, 62, "#15803d"),
-        ("Quantitative Budgets", "«assert constraint»", budgets[:2] or ["(Qualitative / Structural)"], 650, 178, "#b45309"),
-        ("V&V Verification Cases", "«verify»", vers or ["UNVERIFIED"], 650, 294, "#0f766e"),
+        ("Parent / Trace Tier", "«derive / trace»", sorted(set(parents + traces_up)) or ["(Top-Level Spec)"], 28, 64, "#1d4ed8"),
+        ("Logical Modes & Functions", "«refine / allocate»", (refines + allocs)[:3] or ["(Direct Structural)"], 28, 184, "#7c3aed"),
+        ("Derived Child Specs", "«derivation»", children[:3] or ["(Leaf Requirement)"], 28, 304, "#0369a1"),
+        ("Satisfying Architecture", "«satisfy»", sats or ["UNSATISFIED"], 792, 64, "#15803d"),
+        ("Quantitative Budgets", "«assert constraint»", budgets[:2] or ["(Qualitative / Structural)"], 792, 184, "#b45309"),
+        ("V&V Verification Cases", "«verify»", vers or ["UNVERIFIED"], 792, 304, "#0f766e"),
     ]
 
     cards_svg: list[str] = []
-    cx_left, cx_right = 335, 585
-    cy_mid = 210
+    cx_left, cx_right = 405, 675
+    cy_mid = 230
+    card_w, card_h = 260, 88
     for title, stereo, items, bx, by, accent in satellites:
-        is_left = bx < 300
-        edge_x1 = bx + 230 if is_left else bx
+        is_left = bx < 400
+        edge_x1 = bx + card_w if is_left else bx
         edge_x2 = cx_left if is_left else cx_right
-        edge_y1 = by + 40
+        edge_y1 = by + card_h // 2
         mid_x = (edge_x1 + edge_x2) // 2
         mid_y = (edge_y1 + cy_mid) // 2
+        pill_w = max(78, len(stereo) * 5 + 16)
         cards_svg.append(
             f'<line x1="{edge_x1}" y1="{edge_y1}" x2="{edge_x2}" y2="{cy_mid}" stroke="{accent}" stroke-width="1.6" marker-end="url(#arrowSlate)"/>'
-            f'<text x="{mid_x}" y="{mid_y - 4}" text-anchor="middle" font-size="9.5" font-weight="600" fill="{accent}">{_esc(stereo)}</text>'
-            f'<rect x="{bx}" y="{by}" width="230" height="82" rx="7" fill="#ffffff" stroke="{accent}" stroke-width="1.5"/>'
-            f'<text x="{bx + 12}" y="{by + 20}" font-size="11" font-weight="700" fill="{accent}">{_esc(title)}</text>'
+            f'<rect x="{mid_x - pill_w // 2}" y="{mid_y - 10}" width="{pill_w}" height="18" rx="9" fill="#ffffff" stroke="{accent}" stroke-width="0.9"/>'
+            f'<text x="{mid_x}" y="{mid_y + 3}" text-anchor="middle" font-size="9.2" font-weight="600" fill="{accent}">{_esc(stereo)}</text>'
+            f'<rect x="{bx}" y="{by}" width="{card_w}" height="{card_h}" rx="7" fill="#ffffff" stroke="{accent}" stroke-width="1.5"/>'
+            f'<text x="{bx + 12}" y="{by + 21}" font-size="11" font-weight="700" fill="{accent}">{_esc(title)}</text>'
         )
         for idx, it in enumerate(items[:3]):
             cards_svg.append(
-                f'<text x="{bx + 12}" y="{by + 39 + idx * 16}" font-size="10" fill="#1e293b">• {_esc(_trunc(it, 33))}</text>'
+                f'<text x="{bx + 12}" y="{by + 41 + idx * 17}" font-size="10" fill="#1e293b">• {_esc(_trunc(it, 36))}</text>'
             )
 
     rat_note = req.rationale_text or str((req.provenance or {}).get("rationale") or "Approved baseline")
     cat_badge = str(req.req_meta.get("category") or "governed_requirement")
+    clean_doc = " ".join(str(req.doc_text or "").split())
+    wrapped_doc = textwrap.wrap(clean_doc, width=37)[:3]
+    if len(clean_doc) > sum(len(ln) for ln in wrapped_doc) + 4 and wrapped_doc:
+        wrapped_doc[-1] = _trunc(wrapped_doc[-1], 35)
+    doc_lines_svg = "".join(
+        f'<text x="419" y="{206 + idx * 15}" font-size="10" fill="#1e293b">{_esc(ln)}</text>'
+        for idx, ln in enumerate(wrapped_doc)
+    )
 
     return _compact_svg(
-        f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 405" width="100%" style="height:auto;" role="img" aria-label="Requirement Architecture Linkage View">
+        f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 430" width="100%" style="height:auto;" role="img" aria-label="Requirement Architecture Linkage View">
   {_svg_defs()}
-  <rect x="0" y="0" width="920" height="405" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
-  <text x="460" y="28" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="14.5" font-weight="700" fill="#0f172a">
-    MBSE Requirement-to-Architecture Multi-Edge Linkage — {_esc(req.req_id)} ({_esc(req.name)})
+  <rect x="0" y="0" width="1080" height="430" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+  <text x="540" y="30" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="14.5" font-weight="700" fill="#0f172a">
+    MBSE Requirement-to-Architecture Multi-Edge Linkage — {_esc(req.req_id)} ({_esc(_trunc(req.name, 42))})
   </text>
 
   <g font-family="Segoe UI, Arial, sans-serif">
     {''.join(cards_svg)}
 
     <!-- Central Requirement Node -->
-    <rect x="335" y="132" width="250" height="156" rx="9" fill="#eff6ff" stroke="#1e3a8a" stroke-width="2"/>
-    <text x="460" y="155" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1e3a8a">&lt;'{_esc(req.req_id)}'&gt; {_esc(_trunc(req.name, 22))}</text>
-    <text x="460" y="173" text-anchor="middle" font-size="10" font-weight="600" fill="#3b82f6">Category: {_esc(cat_badge)}</text>
-    <text x="349" y="196" font-size="10" fill="#1e293b">{_esc(_trunc(req.doc_text, 38))}</text>
-    <text x="349" y="212" font-size="10" fill="#1e293b">{_esc(_trunc(req.doc_text[38:76], 38))}</text>
-    <line x1="347" y1="226" x2="573" y2="226" stroke="#bfdbfe" stroke-width="1"/>
-    <text x="349" y="244" font-size="9.5" font-weight="600" fill="#475569">«rationale» {_esc(_trunc(rat_note, 34))}</text>
-    <text x="349" y="262" font-size="9" fill="#64748b">Def: {_esc(_trunc(req.def_name or 'RequirementDef', 32))}</text>
+    <g class="mh-svg-node" data-element-kind="req" data-element-id="{_esc(req.req_id)}" style="cursor:pointer;">
+      <rect x="405" y="132" width="270" height="186" rx="9" fill="#eff6ff" stroke="#1e3a8a" stroke-width="2"/>
+      <text x="540" y="155" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1e3a8a">&lt;'{_esc(req.req_id)}'&gt;</text>
+      <text x="540" y="171" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0f172a">{_esc(_trunc(req.name, 34))}</text>
+      <text x="540" y="187" text-anchor="middle" font-size="9.5" font-weight="600" fill="#2563eb">Category: {_esc(cat_badge)}</text>
+      {doc_lines_svg}
+      <line x1="418" y1="260" x2="662" y2="260" stroke="#bfdbfe" stroke-width="1"/>
+      <text x="419" y="279" font-size="9.5" font-weight="600" fill="#475569">«rationale» {_esc(_trunc(rat_note, 34))}</text>
+      <text x="419" y="298" font-size="9" fill="#64748b">Def: {_esc(_trunc(req.def_name or 'RequirementDef', 36))}</text>
+    </g>
   </g>
 </svg>"""
     )
@@ -322,12 +336,24 @@ def render_requirement_linkage_svg(loaded: LoadedModel, req_id: str | None = Non
 # ---------------------------------------------------------------------------
 
 
+def _fmt_metric_str(val: Any) -> str:
+    txt = str(val if val is not None else "")
+    # Clean floating-point representation artifacts like "99.70000000000002 pct"
+    parts = txt.split(" ", 1)
+    try:
+        num = float(parts[0])
+        num_str = f"{int(num)}" if num.is_integer() else f"{num:.3f}".rstrip("0").rstrip(".")
+        return f"{num_str} {parts[1]}" if len(parts) == 2 else num_str
+    except (ValueError, IndexError):
+        return txt
+
+
 def render_interconnection_ibd_svg(
     loaded: LoadedModel,
     report: ValidationReport | None = None,
     focus_filter: str | None = None,
 ) -> str:
-    """Render a Physical Interconnection Block Diagram (IBD) with `~Port` conjugation & `>20`-part scoping (`SA-6`)."""
+    """Render a Physical Interconnection Block Diagram (IBD) with `~Port` conjugation, SoI boundary ports & `>20`-part scoping (`SA-6`)."""
     container_names = {loaded.context_container_name, loaded.logical_container_name}
     usages = [
         p
@@ -335,10 +361,27 @@ def render_interconnection_ibd_svg(
         if not p.is_definition and not p.is_soi and p.name and p.name not in container_names
     ]
     soi_def = next((p.name for p in loaded.parts if p.is_definition and p.is_soi), "SystemOfInterest")
+    soi_usage_names = {p.name for p in loaded.parts if not p.is_definition and p.is_soi and p.name}
+
+    # Resolve SoI boundary port delegations (`bind boundaryPort = internalPart.port`)
+    boundary_port_to_internal: dict[str, str] = {}
+    for conn in loaded.connections:
+        if conn.kind != "binding":
+            continue
+        sc = conn.source_chain
+        tc = conn.target_chain
+        if len(sc) == 1 and len(tc) >= 2:
+            boundary_port_to_internal[sc[0]] = tc[-2]
+        elif len(tc) == 1 and len(sc) >= 2:
+            boundary_port_to_internal[tc[0]] = sc[-2]
 
     focus_tok = (focus_filter or "").strip().lower()
     if focus_tok:
-        matched_names = {p.name for p in usages if focus_tok in p.name.lower() or any(focus_tok in t.lower() for t in p.type_names)}
+        matched_names = {
+            p.name
+            for p in usages
+            if focus_tok in p.name.lower() or any(focus_tok in t.lower() for t in p.type_names)
+        }
         # Include 1-hop flow neighbors of matched parts
         for fl in loaded.flows:
             sp = _short(fl.source_part_qname)
@@ -347,10 +390,7 @@ def render_interconnection_ibd_svg(
                 matched_names.add(dp)
             elif dp in matched_names and sp:
                 matched_names.add(sp)
-        if matched_names:
-            scoped_usages = [p for p in usages if p.name in matched_names]
-        else:
-            scoped_usages = list(usages)
+        scoped_usages = [p for p in usages if p.name in matched_names] if matched_names else list(usages)
     else:
         scoped_usages = list(usages)
 
@@ -363,7 +403,6 @@ def render_interconnection_ibd_svg(
     sw_parts = sorted([p for p in scoped_usages if not p.is_external and p.is_switch], key=lambda p: p.name)
     lru_parts = sorted([p for p in scoped_usages if not p.is_external and not p.is_switch], key=lambda p: p.name)
 
-    # Split non-switch LRUs into sender/left column vs receiver/right column based on flow endpoints
     src_counts: dict[str, int] = {}
     dst_counts: dict[str, int] = {}
     for fl in loaded.flows:
@@ -384,125 +423,235 @@ def render_interconnection_ibd_svg(
         right_lrus = left_lrus[half:]
         left_lrus = left_lrus[:half]
 
+    row_pitch = 104
     max_rows = max(len(ext_parts), len(left_lrus), len(sw_parts), len(right_lrus), 2)
-    soi_h = max(250, max_rows * 86 + 52)
-    svg_h = soi_h + 156
+    soi_x, soi_y, soi_w = 278, 56, 980
+    soi_h = max(270, max_rows * row_pitch + 54)
+
+    checks = report.math_checks if report is not None else []
+    shown_checks = checks[:8]
+    budget_rows = (len(shown_checks) + 3) // 4 if shown_checks else 0
+    svg_h = soi_y + soi_h + 24 + budget_rows * 58 + (16 if budget_rows else 10)
 
     coords: dict[str, tuple[int, int, int, int]] = {}  # part_name -> (x, y, w, h)
+    col_of: dict[str, int] = {}
     nodes_svg: list[str] = []
 
-    def _draw_part_col(parts_list: list[PartInfo], col_x: int, start_y: int, box_fill: str, stroke: str, badge: str) -> None:
-        bw, bh = 182, 58
+    def _draw_part_col(
+        parts_list: list[PartInfo],
+        col_idx: int,
+        col_x: int,
+        bw: int,
+        start_y: int,
+        box_fill: str,
+        stroke: str,
+        badge: str,
+    ) -> None:
+        bh = 62
         for idx, pt in enumerate(parts_list):
-            by = start_y + idx * 86
+            by = start_y + idx * row_pitch
             coords[pt.name] = (col_x, by, bw, bh)
+            col_of[pt.name] = col_idx
             tlabel = pt.type_names[0] if pt.type_names else "Block"
             nodes_svg.append(
-                f'<rect x="{col_x}" y="{by}" width="{bw}" height="{bh}" rx="3" fill="{box_fill}" stroke="{stroke}" stroke-width="1.5"/>'
-                f'<line x1="{col_x}" y1="{by + 20}" x2="{col_x + bw}" y2="{by + 20}" stroke="{stroke}" stroke-opacity="0.25" stroke-width="1"/>'
-                f'<text x="{col_x + bw // 2}" y="{by + 14}" text-anchor="middle" font-size="9.5" font-weight="600" fill="{stroke}">{_esc(badge)}</text>'
-                f'<text x="{col_x + bw // 2}" y="{by + 38}" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">{_esc(_trunc(pt.name, 16))} : {_esc(_trunc(tlabel, 13))}</text>'
+                f'<g class="mh-svg-node" data-element-kind="part" data-element-id="{_esc(pt.name)}" style="cursor:pointer;">'
+                f'<rect x="{col_x}" y="{by}" width="{bw}" height="{bh}" rx="4" fill="{box_fill}" stroke="{stroke}" stroke-width="1.5"/>'
+                f'<line x1="{col_x}" y1="{by + 21}" x2="{col_x + bw}" y2="{by + 21}" stroke="{stroke}" stroke-opacity="0.22" stroke-width="1"/>'
+                f'<text x="{col_x + bw // 2}" y="{by + 15}" text-anchor="middle" font-size="9.5" font-weight="600" fill="{stroke}">{_esc(badge)}</text>'
+                f'<text x="{col_x + bw // 2}" y="{by + 42}" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">{_esc(_trunc(pt.name, 16))} : {_esc(_trunc(tlabel, 14))}</text>'
+                f"</g>"
             )
 
-    _draw_part_col(ext_parts, 24, 102, "#fefce8", "#854d0e", "«external»")
-    _draw_part_col(left_lrus, 268, 102, "#ffffff", "#003e63", "«block»")
-    _draw_part_col(sw_parts, 586, 102, "#f0f7ff", "#005686", "«switch»")
-    _draw_part_col(right_lrus, 904, 102, "#ffffff", "#0f766e", "«block»")
+    _draw_part_col(ext_parts, 0, 20, 178, 102, "#fefce8", "#854d0e", "«external»")
+    _draw_part_col(left_lrus, 1, 326, 190, 102, "#ffffff", "#003e63", "«block»")
+    _draw_part_col(sw_parts, 2, 686, 186, 102, "#f0f7ff", "#005686", "«switch»")
+    _draw_part_col(right_lrus, 3, 1042, 190, 102, "#ffffff", "#0f766e", "«block»")
 
-    # Draw directed flows with SysML proxy port squares & clean non-overlapping channel badges
+    # Collect internal flows & SoI boundary-crossing flows
     flows_svg: list[str] = []
+    pills_svg: list[str] = []
+    placed_pills: list[tuple[float, float, float, float]] = []
+
+    def _place_pill(cx: float, cy: float, label: str, accent: str = "#0f172a") -> None:
+        pw = max(68.0, len(label) * 5.3 + 14.0)
+        ph = 16.0
+        # Resolve vertical collisions cleanly by nudging up/down in small steps
+        best_y = cy
+        for step in (0, -18, 18, -36, 36, -54, 54, -72, 72):
+            cand_y = max(78.0, min(float(soi_y + soi_h - 14), cy + step))
+            x0, y0, x1, y1 = cx - pw / 2.0 - 2.0, cand_y - ph / 2.0 - 2.0, cx + pw / 2.0 + 2.0, cand_y + ph / 2.0 + 2.0
+            if not any(not (x1 < bx0 or x0 > bx1 or y1 < by0 or y0 > by1) for bx0, by0, bx1, by1 in placed_pills):
+                best_y = cand_y
+                placed_pills.append((x0, y0, x1, y1))
+                break
+        else:
+            placed_pills.append((cx - pw / 2.0, best_y - ph / 2.0, cx + pw / 2.0, best_y + ph / 2.0))
+        pills_svg.append(
+            f'<rect x="{cx - pw / 2.0:.1f}" y="{best_y - ph / 2.0:.1f}" width="{pw:.1f}" height="{ph:.1f}" rx="3" '
+            f'fill="#ffffff" fill-opacity="0.96" stroke="#cbd5e1" stroke-width="0.9"/>'
+            f'<text x="{cx:.1f}" y="{best_y + 3.2:.1f}" text-anchor="middle" font-size="8.8" font-weight="600" fill="{accent}">{_esc(label)}</text>'
+        )
+
     out_slot: dict[str, int] = {}
     in_slot: dict[str, int] = {}
     drawn_edges: dict[tuple[str, str], list[str]] = {}
     edge_meta: dict[tuple[str, str], tuple[bool, str]] = {}
+    boundary_flows: list[tuple[str, str, str, str, bool]] = []  # (ext_part, soi_port, direction, payload, conj_ok)
 
     for fl in loaded.flows:
         sp = _short(fl.source_part_qname)
         dp = _short(fl.target_part_qname)
-        if sp not in coords or dp not in coords or sp == dp:
-            continue
         dst_port = loaded.port_by_qname.get(fl.target_port_qname or "")
         conj_ok = dst_port.is_conjugated if dst_port is not None else True
         payload = fl.payload_types[0] if fl.payload_types else "item"
+
+        if sp in coords and dp in soi_usage_names:
+            boundary_flows.append((sp, _short(fl.target_port_qname), "in", payload, conj_ok))
+            continue
+        if dp in coords and sp in soi_usage_names:
+            boundary_flows.append((dp, _short(fl.source_port_qname), "out", payload, conj_ok))
+            continue
+        if sp not in coords or dp not in coords or sp == dp:
+            continue
         key = (sp, dp)
         if payload not in drawn_edges.setdefault(key, []):
             drawn_edges[key].append(payload)
         edge_meta[key] = (edge_meta.get(key, (True, ""))[0] and conj_ok, f"~{_short(fl.target_port_qname)}")
 
-    for (sp, dp), payloads in drawn_edges.items():
-        sx, sy, sw, sh = coords[sp]
-        dx, dy, dw, dh = coords[dp]
-        conj_ok, _ = edge_meta[(sp, dp)]
-        s_idx = out_slot.get(sp, 0)
-        out_slot[sp] = s_idx + 1
-        d_idx = in_slot.get(dp, 0)
-        in_slot[dp] = d_idx + 1
-
-        x1 = sx + sw if sx < dx else sx
-        x2 = dx if sx < dx else dx + dw
-        y1 = sy + 28 + ((s_idx % 3) - 1) * 11
-        y2 = dy + 28 + ((d_idx % 3) - 1) * 11
-
+    # Draw external <-> SoI boundary proxy ports + internal delegation bindings (`bind`)
+    seen_bports: set[tuple[str, str, str]] = set()
+    for b_idx, (ext_name, soi_port, direction, payload, conj_ok) in enumerate(boundary_flows):
+        bkey = (ext_name, soi_port, direction)
+        if bkey in seen_bports:
+            continue
+        seen_bports.add(bkey)
+        ex, ey, ew, eh = coords[ext_name]
+        py = ey + eh // 2 + ((b_idx % 3) - 1) * 14
         stroke_col = "#005686" if conj_ok else "#b91c1c"
         marker = "url(#arrowNavy)" if conj_ok else "url(#arrowRed)"
-        mid_x = (x1 + x2) // 2 + ((s_idx % 2) * 14 - 7)
-        lbl = _trunc(", ".join(payloads), 19)
-        pill_w = max(72, len(lbl) * 5 + 16)
-        lbl_y = (y1 + y2) // 2
+
+        if direction == "in":
+            x_start, x_end = ex + ew, soi_x
+        else:
+            x_start, x_end = soi_x, ex + ew
 
         flows_svg.append(
-            f'<polyline points="{x1},{y1} {mid_x},{y1} {mid_x},{y2} {x2},{y2}" fill="none" stroke="{stroke_col}" stroke-width="1.4" marker-end="{marker}"/>'
-            f'<rect x="{x1 - 4}" y="{y1 - 4}" width="8" height="8" fill="#ffffff" stroke="{stroke_col}" stroke-width="1.3"/>'
-            f'<rect x="{x2 - 4}" y="{y2 - 4}" width="8" height="8" fill="#e0f2fe" stroke="{stroke_col}" stroke-width="1.3"/>'
-            f'<rect x="{mid_x - pill_w // 2}" y="{lbl_y - 8}" width="{pill_w}" height="15" rx="2" fill="#ffffff" fill-opacity="0.92" stroke="#cbd5e1" stroke-width="0.8"/>'
-            f'<text x="{mid_x}" y="{lbl_y + 3}" text-anchor="middle" font-size="8.8" font-weight="600" fill="#0f172a">{_esc(lbl)}</text>'
+            f'<line x1="{x_start}" y1="{py}" x2="{x_end}" y2="{py}" stroke="{stroke_col}" stroke-width="1.6" marker-end="{marker}"/>'
+            f'<rect x="{ex + ew - 4}" y="{py - 4}" width="8" height="8" fill="#ffffff" stroke="{stroke_col}" stroke-width="1.3"/>'
+            f'<rect x="{soi_x - 5}" y="{py - 5}" width="10" height="10" fill="#dbeafe" stroke="#003e63" stroke-width="1.5"/>'
         )
+        _place_pill((ex + ew + soi_x) / 2.0, py - 14, _trunc(payload, 16), stroke_col)
 
-    # Quantitative Margin Strip at bottom
+        # Draw internal delegation connector if `bind boundaryPort = internalPart.port` exists
+        deleg_part = boundary_port_to_internal.get(soi_port)
+        if deleg_part and deleg_part in coords:
+            ix, iy, _, ih = coords[deleg_part]
+            iy_port = iy + ih // 2
+            mid_bx = soi_x + 24
+            flows_svg.append(
+                f'<polyline points="{soi_x + 5},{py} {mid_bx},{py} {mid_bx},{iy_port} {ix},{iy_port}" '
+                f'fill="none" stroke="#005686" stroke-width="1.3" stroke-dasharray="4,3" marker-end="url(#arrowNavy)"/>'
+                f'<rect x="{ix - 4}" y="{iy_port - 4}" width="8" height="8" fill="#e0f2fe" stroke="#005686" stroke-width="1.2"/>'
+            )
+
+    # Group internal edges by routing corridor so each vertical trunk gets a clean dedicated X lane
+    corridor_edges: dict[tuple[int, int], list[tuple[str, str, list[str]]]] = {}
+    for (sp, dp), payloads in drawn_edges.items():
+        c_pair = (min(col_of[sp], col_of[dp]), max(col_of[sp], col_of[dp]))
+        corridor_edges.setdefault(c_pair, []).append((sp, dp, payloads))
+
+    for c_pair, edge_list in corridor_edges.items():
+        total_in_corridor = len(edge_list)
+        for e_idx, (sp, dp, payloads) in enumerate(edge_list):
+            sx, sy, sw, sh = coords[sp]
+            dx, dy, dw, dh = coords[dp]
+            conj_ok, _ = edge_meta[(sp, dp)]
+            s_idx = out_slot.get(sp, 0)
+            out_slot[sp] = s_idx + 1
+            d_idx = in_slot.get(dp, 0)
+            in_slot[dp] = d_idx + 1
+
+            going_right = sx < dx
+            x1 = sx + sw if going_right else sx
+            x2 = dx if going_right else dx + dw
+            y1 = sy + 32 + ((s_idx % 4) - 1.5) * 10
+            y2 = dy + 32 + ((d_idx % 4) - 1.5) * 10
+
+            stroke_col = "#005686" if conj_ok else "#b91c1c"
+            marker = "url(#arrowNavy)" if conj_ok else "url(#arrowRed)"
+            span = abs(x2 - x1)
+            margin_x = min(30.0, span * 0.2)
+            frac = (e_idx + 1) / (total_in_corridor + 1)
+            mid_x = (min(x1, x2) + margin_x) + frac * max(10.0, span - 2 * margin_x)
+            lbl = _trunc(", ".join(payloads), 21)
+
+            flows_svg.append(
+                f'<polyline points="{x1:.1f},{y1:.1f} {mid_x:.1f},{y1:.1f} {mid_x:.1f},{y2:.1f} {x2:.1f},{y2:.1f}" '
+                f'fill="none" stroke="{stroke_col}" stroke-width="1.45" marker-end="{marker}"/>'
+                f'<rect x="{x1 - 4:.1f}" y="{y1 - 4:.1f}" width="8" height="8" fill="#ffffff" stroke="{stroke_col}" stroke-width="1.3"/>'
+                f'<rect x="{x2 - 4:.1f}" y="{y2 - 4:.1f}" width="8" height="8" fill="#e0f2fe" stroke="{stroke_col}" stroke-width="1.3"/>'
+            )
+            lbl_x = (x1 + x2) / 2.0 + ((e_idx % 2) * 28 - 14)
+            lbl_y = (y1 + y2) / 2.0
+            _place_pill(lbl_x, lbl_y, lbl, "#0f172a" if conj_ok else "#b91c1c")
+
+    # Quantitative Margin Strip at bottom (clean 4-column grid, up to 8 budgets)
     margin_badges: list[str] = []
-    checks = report.math_checks if report is not None else []
-    for idx, mc in enumerate(checks[:4]):
-        bx = 28 + idx * 276
-        by = soi_h + 88
+    for idx, mc in enumerate(shown_checks):
+        row_i, col_i = divmod(idx, 4)
+        bx = 20 + col_i * 314
+        by = soi_y + soi_h + 18 + row_i * 56
         ok = bool(mc.get("passed"))
         m_bg = "#f0fdf4" if ok else "#fef2f2"
         m_fg = "#15803d" if ok else "#b91c1c"
-        c_lbl = _trunc(f"{mc.get('constraint')}: {mc.get('actual')} {mc.get('operator')} {mc.get('limit')}", 38)
-        m_lbl = f"Margin: {mc.get('margin')} ({'PASS' if ok else 'FAIL'})"
+        actual_s = _fmt_metric_str(mc.get("actual"))
+        limit_s = _fmt_metric_str(mc.get("limit"))
+        margin_s = _fmt_metric_str(mc.get("margin"))
+        c_lbl = _trunc(f"{mc.get('constraint')}: {actual_s} {mc.get('operator')} {limit_s}", 45)
+        m_lbl = f"Margin: {margin_s} ({'PASS' if ok else 'FAIL'})"
         margin_badges.append(
-            f'<rect x="{bx}" y="{by}" width="262" height="44" rx="3" fill="{m_bg}" stroke="{m_fg}" stroke-width="1.2"/>'
-            f'<text x="{bx + 10}" y="{by + 18}" font-size="9.5" font-weight="700" fill="{m_fg}">{_esc(c_lbl)}</text>'
-            f'<text x="{bx + 10}" y="{by + 34}" font-size="9" fill="#334155">{_esc(m_lbl)}</text>'
+            f'<g class="mh-svg-node" data-element-kind="budget" data-element-id="{_esc(mc.get("constraint", ""))}" style="cursor:pointer;">'
+            f'<rect x="{bx}" y="{by}" width="300" height="46" rx="4" fill="{m_bg}" stroke="{m_fg}" stroke-width="1.2"/>'
+            f'<text x="{bx + 10}" y="{by + 19}" font-size="9.5" font-weight="700" fill="{m_fg}">{_esc(c_lbl)}</text>'
+            f'<text x="{bx + 10}" y="{by + 36}" font-size="9" fill="#334155">{_esc(m_lbl)}</text>'
+            f"</g>"
         )
 
     scope_banner = ""
     if omitted_count > 0:
         scope_banner = (
-            f'<text x="580" y="46" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" '
+            f'<text x="640" y="45" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" '
             f'font-size="10" font-weight="600" fill="#b45309">'
             f"Neighborhood Scoped View: showing 20 parts (+{omitted_count} additional parts scoped — apply focus filter)"
             f"</text>"
         )
 
     return _compact_svg(
-        f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 {svg_h}" width="100%" style="height:auto;" role="img" aria-label="Physical Interconnection Block Diagram">
+        f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 {svg_h}" width="100%" style="height:auto;" role="img" aria-label="Physical Interconnection Block Diagram">
   {_svg_defs()}
-  <rect x="0" y="0" width="1160" height="{svg_h}" rx="4" fill="#ffffff" stroke="#c8d1dc" stroke-width="1.2"/>
-  <rect x="0" y="0" width="295" height="24" rx="2" fill="#f1f5f9" stroke="#c8d1dc" stroke-width="1"/>
-  <text x="10" y="16" font-family="Consolas, Segoe UI, sans-serif" font-size="11" font-weight="700" fill="#003e63">
+  <rect x="0" y="0" width="1280" height="{svg_h}" rx="5" fill="#ffffff" stroke="#c8d1dc" stroke-width="1.2"/>
+  <rect x="0" y="0" width="335" height="26" rx="2" fill="#f1f5f9" stroke="#c8d1dc" stroke-width="1"/>
+  <text x="10" y="17" font-family="Consolas, Segoe UI, sans-serif" font-size="11" font-weight="700" fill="#003e63">
     ibd [block] {_esc(soi_def)} [Port -&gt; ~Port]
   </text>
+  <g font-family="Segoe UI, Arial, sans-serif" font-size="9.2" fill="#475569">
+    <line x1="905" y1="14" x2="928" y2="14" stroke="#005686" stroke-width="1.6"/>
+    <text x="934" y="17">Directed Flow (Port -&gt; ~Port)</text>
+    <line x1="1085" y1="14" x2="1108" y2="14" stroke="#005686" stroke-width="1.3" stroke-dasharray="4,3"/>
+    <text x="1114" y="17">Boundary Bind</text>
+  </g>
   {scope_banner}
 
   <!-- System-of-Interest Boundary Frame -->
-  <rect x="242" y="56" width="886" height="{soi_h}" rx="3" fill="#f8fafc" stroke="#003e63" stroke-width="1.5" stroke-dasharray="6,4"/>
-  <text x="254" y="76" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#003e63">
+  <rect x="{soi_x}" y="{soi_y}" width="{soi_w}" height="{soi_h}" rx="4" fill="#f8fafc" stroke="#003e63" stroke-width="1.6" stroke-dasharray="6,4"/>
+  <text x="{soi_x + 14}" y="{soi_y + 20}" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#003e63">
     «system» {_esc(soi_def)}
   </text>
 
   <g font-family="Segoe UI, Arial, sans-serif">
     {''.join(flows_svg)}
     {''.join(nodes_svg)}
+    {''.join(pills_svg)}
     {''.join(margin_badges)}
   </g>
 </svg>"""

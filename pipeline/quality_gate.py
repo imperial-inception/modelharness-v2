@@ -314,38 +314,74 @@ def screen_requirement(
     )
 
 
+COLUMN_ALIASES: dict[str, tuple[str, ...]] = {
+    "req_id": ("req_id", "id", "requirement_id", "req id", "object identifier", "foreign id", "reqif.foreignid", "identifier"),
+    "parent_req_id": ("parent_req_id", "parent_id", "parent", "parent req", "parent id", "derived_from", "derived from", "traces_to", "trace_to"),
+    "text": ("text", "requirement", "requirement_text", "requirement text", "specification", "specification text", "description", "statement", "object text", "reqif.text"),
+    "dal": ("dal", "assurance", "assurance_level", "assurance level", "safety_level", "safety level", "criticality", "asil", "sil"),
+    "verification_method": ("verification_method", "verification method", "verification", "verify", "v&v", "v&v_method", "v&v method", "iadt", "method"),
+    "owner": ("owner", "team", "subsystem", "discipline", "responsible", "assigned_to", "assignee"),
+    "category": ("category", "type", "req_type", "requirement_type", "requirement type"),
+    "spec_level": ("spec_level", "spec level", "level", "tier", "spec_tier", "spec tier", "hierarchy_level"),
+    "doc_section": ("doc_section", "section", "chapter", "paragraph"),
+    "rationale_note": ("rationale_note", "rationale", "justification", "notes", "comment"),
+}
+
+
+def detect_column_mapping(headers: Sequence[str]) -> dict[str, str]:
+    """Map real-world DOORS/Polarion/Excel column headers to canonical ModelHarness field names."""
+    norm_to_orig = {h.strip().lower(): h.strip() for h in headers if h and h.strip()}
+    mapping: dict[str, str] = {}
+    for canonical, aliases in COLUMN_ALIASES.items():
+        for alias in aliases:
+            if alias in norm_to_orig:
+                mapping[canonical] = norm_to_orig[alias]
+                break
+    return mapping
+
+
+def _extract_canonical_field(cleaned: dict[str, str], canonical: str) -> str:
+    for alias in COLUMN_ALIASES.get(canonical, (canonical,)):
+        val = cleaned.get(alias)
+        if val:
+            return val
+    return ""
+
+
+def _row_from_cleaned_map(cleaned: dict[str, str]) -> RequirementRow:
+    return RequirementRow(
+        req_id=_extract_canonical_field(cleaned, "req_id"),
+        parent_req_id=_extract_canonical_field(cleaned, "parent_req_id") or None,
+        text=_extract_canonical_field(cleaned, "text"),
+        dal=_extract_canonical_field(cleaned, "dal"),
+        verification_method=_extract_canonical_field(cleaned, "verification_method"),
+        owner=_extract_canonical_field(cleaned, "owner"),
+        category=_extract_canonical_field(cleaned, "category"),
+        spec_level=_extract_canonical_field(cleaned, "spec_level"),
+        doc_section=_extract_canonical_field(cleaned, "doc_section"),
+        rationale_note=_extract_canonical_field(cleaned, "rationale_note"),
+    )
+
+
 def load_requirements_csv(path: str | Path) -> list[RequirementRow]:
     """Load requirements from a structured CSV file."""
     return load_requirements_csv_text(Path(path).read_text(encoding="utf-8"))
 
 
 def load_requirements_csv_text(csv_text: str) -> list[RequirementRow]:
-    """Load requirements from CSV text content."""
+    """Load requirements from CSV text content (supporting standard & DOORS/Polarion header aliases)."""
     rows: list[RequirementRow] = []
     reader = csv.DictReader(io.StringIO(csv_text))
     for raw in reader:
         cleaned = {(k or "").strip().lower(): (v or "").strip() for k, v in raw.items() if k}
         if not any(cleaned.values()):
             continue
-        rows.append(
-            RequirementRow(
-                req_id=cleaned.get("req_id", ""),
-                parent_req_id=cleaned.get("parent_req_id") or None,
-                text=cleaned.get("text", ""),
-                dal=cleaned.get("dal", ""),
-                verification_method=cleaned.get("verification_method", ""),
-                owner=cleaned.get("owner", ""),
-                category=cleaned.get("category", ""),
-                spec_level=cleaned.get("spec_level", ""),
-                doc_section=cleaned.get("doc_section", ""),
-                rationale_note=cleaned.get("rationale_note", "") or cleaned.get("rationale", ""),
-            )
-        )
+        rows.append(_row_from_cleaned_map(cleaned))
     return rows
 
 
 def load_requirements_excel(path: str | Path) -> list[RequirementRow]:
-    """Load requirements from an Excel `.xlsx` worksheet."""
+    """Load requirements from an Excel `.xlsx` worksheet (supporting standard & DOORS/Polarion header aliases)."""
     wb = load_workbook(Path(path), read_only=True, data_only=True)
     ws = wb.active
     raw_rows = list(ws.iter_rows(values_only=True))
@@ -357,20 +393,7 @@ def load_requirements_excel(path: str | Path) -> list[RequirementRow]:
         row_map = {headers[i]: ("" if values[i] is None else str(values[i]).strip()) for i in range(min(len(headers), len(values)))}
         if not any(row_map.values()):
             continue
-        rows.append(
-            RequirementRow(
-                req_id=row_map.get("req_id", ""),
-                parent_req_id=row_map.get("parent_req_id") or None,
-                text=row_map.get("text", ""),
-                dal=row_map.get("dal", ""),
-                verification_method=row_map.get("verification_method", ""),
-                owner=row_map.get("owner", ""),
-                category=row_map.get("category", ""),
-                spec_level=row_map.get("spec_level", ""),
-                doc_section=row_map.get("doc_section", ""),
-                rationale_note=row_map.get("rationale_note", "") or row_map.get("rationale", ""),
-            )
-        )
+        rows.append(_row_from_cleaned_map(row_map))
     return rows
 
 

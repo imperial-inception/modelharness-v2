@@ -202,6 +202,38 @@ def build_parser() -> argparse.ArgumentParser:
     )
     p_demo.add_argument("--port", type=int, default=8501, help="Streamlit HTTP port (default: 8501).")
 
+    # 7. `watch` — Live Read-Only CATIA Magic / Cameo Export Folder Sidecar
+    p_watch = sub.add_parser(
+        "watch",
+        help="Watch a local folder for CATIA Magic / Cameo .sysml exports and run read-only audits automatically.",
+    )
+    p_watch.add_argument("directory", type=Path, help="Folder containing exported .sysml files to monitor.")
+    p_watch.add_argument("--profile", choices=("general", "strict"), default="general")
+    p_watch.add_argument("--pack", type=str, default=None)
+    p_watch.add_argument("--reqs", type=Path, default=None, help="Optional requirements source for Suspect Links.")
+    p_watch.add_argument("--interval", type=float, default=1.5, help="Polling interval in seconds (default: 1.5).")
+    p_watch.add_argument("--once", action="store_true", help="Scan once and exit (useful for CI/scripts).")
+
+    # 8. `push-cameo` — Push Validated Model to Open Cameo Project via Open-Source MCP
+    p_push = sub.add_parser(
+        "push-cameo",
+        help="Validate and push a .sysml model/test case into an open Cameo project via an open-source MCP plugin.",
+    )
+    p_push.add_argument("model_file", type=Path, nargs="?", help="Path to validated .sysml file.")
+    p_push.add_argument("--mcp-url", default="http://127.0.0.1:18740/mcp")
+    p_push.add_argument("--token", default="")
+    p_push.add_argument("--target-package", default="DESE_Imported_TestCases")
+    p_push.add_argument("--mode", choices=("auto", "sysml2", "sysml1"), default="auto")
+    p_push.add_argument("--profile", choices=("general", "strict"), default="general")
+    p_push.add_argument("--pack", default=None)
+    p_push.add_argument("--reqs", type=Path, default=None)
+    p_push.add_argument("--tool", default=None)
+    p_push.add_argument("--discover", action="store_true")
+    p_push.add_argument("--offline-plan", action="store_true")
+    p_push.add_argument("--execute", action="store_true")
+    p_push.add_argument("--force", action="store_true")
+    p_push.add_argument("--out-plan", type=Path, default=None)
+
     return parser
 
 
@@ -395,6 +427,34 @@ def _run_demo(args: argparse.Namespace) -> int:
     return subprocess.call(cmd)
 
 
+def _run_watch(args: argparse.Namespace) -> int:
+    import time
+
+    watch_dir: Path = args.directory.expanduser().resolve()
+    if not watch_dir.is_dir():
+        print(f"ERROR: Watch directory not found: {watch_dir}", file=sys.stderr)
+        return 1
+    pack = PackRegistry.load(args.pack) if args.pack else None
+    seen_mtimes: dict[Path, float] = {}
+    print(f"ModelHarness Sidecar Watcher monitoring: {watch_dir} (profile={args.profile}, Ctrl+C to stop)")
+    try:
+        while True:
+            for f in sorted(watch_dir.glob("*.sysml")):
+                mtime = f.stat().st_mtime
+                if seen_mtimes.get(f) != mtime:
+                    seen_mtimes[f] = mtime
+                    rep = validate_model_file(f, profile=args.profile, reqs_csv_path=args.reqs, pack=pack)
+                    status = "PASS" if rep.passed else f"FAIL ({len(rep.errors)} err)"
+                    print(f"[{time.strftime('%H:%M:%S')}] {f.name} -> {status} | {rep.semantic_element_count}/500 elems")
+                    for err in rep.errors:
+                        print(f"    - [{err.rule_id}] {err.element}: {err.message}")
+            if args.once:
+                return 0
+            time.sleep(max(0.25, float(args.interval)))
+    except KeyboardInterrupt:
+        return 0
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
@@ -445,6 +505,36 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     if args.command == "demo":
         return _run_demo(args)
+
+    if args.command == "watch":
+        return _run_watch(args)
+
+    if args.command == "push-cameo":
+        from integrations.cameo_mcp_push import main as push_main
+
+        fwd: list[str] = []
+        if args.model_file is not None:
+            fwd.append(str(args.model_file))
+        fwd.extend(["--mcp-url", args.mcp_url, "--target-package", args.target_package, "--mode", args.mode, "--profile", args.profile])
+        if args.token:
+            fwd.extend(["--token", args.token])
+        if args.pack:
+            fwd.extend(["--pack", args.pack])
+        if args.reqs:
+            fwd.extend(["--reqs", str(args.reqs)])
+        if args.tool:
+            fwd.extend(["--tool", args.tool])
+        if args.discover:
+            fwd.append("--discover")
+        if args.offline_plan:
+            fwd.append("--offline-plan")
+        if args.execute:
+            fwd.append("--execute")
+        if args.force:
+            fwd.append("--force")
+        if args.out_plan:
+            fwd.extend(["--out-plan", str(args.out_plan)])
+        return push_main(fwd)
 
     parser.print_help()
     return 2

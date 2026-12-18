@@ -5,6 +5,16 @@ License: Apache-2.0 | Compatibility: Python 3.12+ (verified on Windows 11 + Pyth
 
 ---
 
+## Documentation & Guides
+
+| Guide | PDF (Print / GitHub Viewer) | Markdown Source | What's Inside |
+| :--- | :--- | :--- | :--- |
+| **The Complete Book of ModelHarness** | **[Download / View PDF](docs/ModelHarness_Complete_Guide.pdf)** *(38 pages)* | [MODELHARNESS_COMPLETE_BOOK.md](MODELHARNESS_COMPLETE_BOOK.md) | 12-chapter zero-to-mastery handbook covering Systems Engineering, MBSE, Avionics, SysML v2 line-by-line, 6-layer pipeline, all 14 validation rules (`MH-01`..`MH-14`), 4 built-in pilots, architecture map, CATIA Magic / Cameo MCP setup, live demo playbooks, 20 tough Q&A & A–Z glossary. |
+| **Studio Demo & Presenter Guide** | **[Download / View PDF](docs/ModelHarness_Demo_Presenter_Guide.pdf)** *(9 pages)* | [DEMO_PRESENTER_GUIDE.md](DEMO_PRESENTER_GUIDE.md) | Plain-English MBSE/SysML v2 cheat sheet, 5-station factory overview, 60-second setup checklist, word-for-word 7-minute live demo script, and executive Q&A sheet. |
+| **Technical Architecture & Rules** | — | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · [docs/RULES_AND_SCHEMAS.md](docs/RULES_AND_SCHEMAS.md) · [docs/STUDIO_AND_MCP_BLUEPRINT.md](docs/STUDIO_AND_MCP_BLUEPRINT.md) | Architecture blueprint, Pydantic v2 contracts, 3-Store RAG design, and Studio/MCP specifications. |
+
+---
+
 ## Two Operating Modes on One Shared Deterministic Core
 
 1. **Build Mode (AeroSEC / EDGE):** Converts structured, derived architectural & interface requirements (CSV/Excel or single requirement text) into connected, formally validated, 4-chain traceable `.sysml` starter models + 4-sheet Excel (`RTM`, `ICD`, `N2_Matrix`, `Audit_Log`) and HTML reports. Accelerates SysML v2 modeling *after* architectural allocation; vague or incomplete rows go to the **Quarantine Queue**.

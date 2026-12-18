@@ -3,7 +3,7 @@
 
 > **How to Read This Book**
 > This book assumes **zero prior knowledge** of Systems Engineering, MBSE, SysML v2, aerospace avionics, compilers, ASTs, AI/RAG pipelines, or CATIA Magic / Cameo.
-> Every single idea is explained from first principles using everyday analogies first, then connected directly to the **exact files, code, math, and screens** inside your `ModelHarness` workspace (`C:\Users\Admin\Desktop\Documents\Projects\sysmlv2`).
+> Every single idea is explained from first principles using everyday analogies first, then connected directly to the **exact files, code, math, and screens** inside the `ModelHarness` repository.
 >
 > Take your time reading Chapters 1–6 to build rock-solid intuition, Chapters 7–10 to understand every file, rule, pilot, and integration in your repo, and Chapters 11–12 whenever you prepare to present or defend the system in front of engineers, professors, or executives.
 
@@ -197,7 +197,7 @@ This is the #1 concept in SysML v2—and it's super easy once you see the analog
   - `attribute :>> processingLatency = 40 [ms];` means *"Set this specific box's `processingLatency` attribute to `40 milliseconds`."*
 
 ## 3.3 Line-by-Line Walkthrough of Your Real `pilot1_fmc_cas.sysml`
-Let's read actual excerpts straight from your workspace file [`tests/golden/pilot1_fmc_cas.sysml`](file:///c:/Users/Admin/Desktop/Documents/Projects/sysmlv2/tests/golden/pilot1_fmc_cas.sysml) so you can read **any** SysML v2 screen during your demo without flinching!
+Let's read actual excerpts straight from [`tests/golden/pilot1_fmc_cas.sysml`](tests/golden/pilot1_fmc_cas.sysml) so you can read **any** SysML v2 screen during your demo without flinching!
 
 ### Block 1: Imports & Requirements with `@Provenance`
 ```sysml
@@ -400,7 +400,7 @@ Many teams make the mistake of dumping a 1,000-page SysML v2 specification PDF i
 - **Post-Decode Grounding Verifier (`verify_slot_grounding`):** After the LLM returns JSON, deterministic Python checks every extracted slot value against the raw requirement text and Store 1/2 glossary. If the LLM invented a word not grounded anywhere (e.g., `"HallucinatedQuantumDrive"`), it tags `UNGROUNDED_SLOT:<slot_id>` in `ambiguity_flags` so the human reviewer immediately sees an amber warning!
 
 ### Concrete Peek: What Does Layer 1 Actually Output? (Real `pilot1_signed.json` Excerpt)
-Notice there is **ZERO SysML v2 syntax** here—just clean, typed Pydantic JSON facts pulled straight from [`tests/inputs/pilot1_signed.json`](file:///c:/Users/Admin/Desktop/Documents/Projects/sysmlv2/tests/inputs/pilot1_signed.json):
+Notice there is **ZERO SysML v2 syntax** here—just clean, typed Pydantic JSON facts pulled straight from [`tests/inputs/pilot1_signed.json`](tests/inputs/pilot1_signed.json):
 ```json
 {
   "req_id": "REQ-FMC-001",
@@ -454,7 +454,7 @@ Notice how one single English sentence (*"When the FMC detects a sensor failure,
 
 ## 5.4 Layer 2 — Architecture Decision Tables (YAML → Rust `zen-engine`) (`pipeline/adt/`)
 Instead of burying engineering rules inside messy `if/elif` Python spaghetti, mapping rules are written in **human-readable, PR-reviewable YAML tables** (`packs/<pack_id>/rules/01_entities.yaml` .. `05_relationships.yaml`).
-- Example from [`packs/ears_incose_default/rules/02_interfaces.yaml`](file:///c:/Users/Admin/Desktop/Documents/Projects/sysmlv2/packs/ears_incose_default/rules/02_interfaces.yaml):
+- Example from [`packs/ears_incose_default/rules/02_interfaces.yaml`](packs/ears_incose_default/rules/02_interfaces.yaml):
   - **IF** `verb` is `"transmit"` AND `dal` is `"DAL-A"` AND `is_boundary_crossing == false` AND `has_dual_switches == true`
   - **THEN** emit `ADT-IF-003` → `arinc664_dual_channel_flow` with `sender_base_receiver_conjugated` and `dual_channel_distinct_switches`!
   - **IF** `dal` is `"DAL-D"` AND `has_dual_switches == false`
@@ -464,7 +464,7 @@ Instead of burying engineering rules inside messy `if/elif` Python spaghetti, ma
 - **No Guessing Rule:** If a claim matches zero rows, `zen-engine` returns `{}` → raises `UnmappedPatternError` (Quarantine) rather than guessing!
 
 ### Concrete Peek: What Does a Real YAML ADT Rule Look Like?
-Excerpt from [`packs/ears_incose_default/rules/02_interfaces.yaml`](file:///c:/Users/Admin/Desktop/Documents/Projects/sysmlv2/packs/ears_incose_default/rules/02_interfaces.yaml):
+Excerpt from [`packs/ears_incose_default/rules/02_interfaces.yaml`](packs/ears_incose_default/rules/02_interfaces.yaml):
 ```yaml
 table_id: dt_interfaces
 claim_type: interface_flow
@@ -518,7 +518,7 @@ Therefore, Layer 4 **ALWAYS runs 3 mandatory stages** (wrapped inside a 16 MB Wi
 
 # Chapter 6: All 14 Verification Rules Explained (`MH-01` Through `MH-14`)
 
-Every rule in [`validation/rules.py`](file:///c:/Users/Admin/Desktop/Documents/Projects/sysmlv2/validation/rules.py) has a dedicated fault-injection test model in `tests/broken_models/` proving it catches real engineering bugs!
+Every rule in [`validation/rules.py`](validation/rules.py) has a dedicated fault-injection test model in `tests/broken_models/` proving it catches real engineering bugs!
 
 | Rule ID | Official Name | What Bug It Catches (Plain English) | Real-World Consequence If Missed | Profile |
 | :---: | :--- | :--- | :--- | :---: |
@@ -542,7 +542,7 @@ Every rule in [`validation/rules.py`](file:///c:/Users/Admin/Desktop/Documents/P
 - **`strict` profile:** Designed for **governed ModelHarness baselines** and **Suspect Link audits**—enforces all rules including full `@Provenance` metadata and cryptographic `source_text_hash` cross-checking against your CSV/ReqIF source (`MH-12`).
 
 ## 6.2 Seeing Real Bugs Caught Red-Handed (`tests/broken_models/`)
-Here is an actual broken `.sysml` file from [`tests/broken_models/broken_mh03_backwards_conjugation.sysml`](file:///c:/Users/Admin/Desktop/Documents/Projects/sysmlv2/tests/broken_models/broken_mh03_backwards_conjugation.sysml). Notice how subtle this real aerospace bug is to the naked eye:
+Here is an actual broken `.sysml` file from [`tests/broken_models/broken_mh03_backwards_conjugation.sysml`](tests/broken_models/broken_mh03_backwards_conjugation.sysml). Notice how subtle this real aerospace bug is to the naked eye:
 
 ```sysml
 part def FMC :> LRU {
@@ -718,7 +718,7 @@ Knowing the exact story and numbers behind all 4 built-in projects makes your de
 
 # Chapter 9: Full Software Architecture & Complete Codebase Map
 
-Here is how your entire workspace (`C:\Users\Admin\Desktop\Documents\Projects\sysmlv2`) is structured and what every single piece does.
+Here is how the entire `ModelHarness` repository is structured and what every single piece does.
 
 ```mermaid
 flowchart TB

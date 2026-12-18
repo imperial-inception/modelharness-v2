@@ -76,7 +76,7 @@ flowchart LR
 
 ## Part 4: 60-Second Pre-Demo Setup Checklist
 
-Run this single command from your project folder (`C:\Users\Admin\Desktop\Documents\Projects\sysmlv2`):
+Run this single command from the repository root (`modelharness-v2/`):
 
 ```powershell
 .\.venv\Scripts\python.exe cli.py serve --host 127.0.0.1 --port 8090

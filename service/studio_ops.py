@@ -15,6 +15,7 @@ import difflib
 import io
 import re
 import tempfile
+import textwrap
 from pathlib import Path
 from typing import Any, Sequence
 
@@ -140,7 +141,7 @@ def _extract_sysml_snippet(sysml_text: str, token: str, max_lines: int = 24) -> 
             break
         if not opened and ";" in ln:
             break
-    return "\n".join(out)
+    return textwrap.dedent("\n".join(out)).strip("\n")
 
 
 def _format_attr_val(val: Any) -> str:

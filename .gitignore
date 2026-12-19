@@ -18,11 +18,13 @@ dist/
 htmlcov/
 .coverage
 
-# ChromaDB local persistence / temp artifacts / private session vault
+# ChromaDB local persistence / temp artifacts / private session vault / private domain work
 chroma_db/
 .cache/
 *.sqlite3
 _local_session_vault/
+private_work/
+packs/private_*/
 
 # OS & editor files
 .DS_Store

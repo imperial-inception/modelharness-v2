@@ -1,69 +1,62 @@
-# The Complete Book of ModelHarness
-## From Absolute Zero to Full Mastery: Systems Engineering, MBSE, SysML v2, Aerospace Avionics, Software Architecture, CATIA Magic / Cameo & Live Demos
+# The Complete Beginner-to-Mastery Guide to ModelHarness v2.1
+## Plain-English Systems Engineering, Upgraded 3-Tier Cameo Studio Walkthrough, SysML v2, Aerospace Avionics, Governed Deterministic AI Pipeline & Live Demos
 
-> **How to Read This Book**
-> This book assumes **zero prior knowledge** of Systems Engineering, MBSE, SysML v2, aerospace avionics, compilers, ASTs, AI/RAG pipelines, or CATIA Magic / Cameo.
-> Every single idea is explained from first principles using everyday analogies first, then connected directly to the **exact files, code, math, and screens** inside the `ModelHarness` repository.
+> **Welcome — How to Read This Handbook**
+> This handbook is written so that **anyone**—a first-time student, a software engineer new to aerospace, a project manager, or a senior systems architect—can understand **ModelHarness v2.1** from absolute zero without drowning in jargon.
 >
-> Take your time reading Chapters 1–6 to build rock-solid intuition, Chapters 7–10 to understand every file, rule, pilot, and integration in your repo, and Chapters 11–12 whenever you prepare to present or defend the system in front of engineers, professors, or executives.
+> Every chapter starts with a **plain-English everyday analogy**, walks you visually through **real screenshots of the upgraded 3-Tier Framed ModelHarness Studio UI**, and then connects straight to the **exact files, rules, SysML v2 models, and tests** inside the repository.
+>
+> **Choose Your Reading Path:**
+> - **Brand-new beginner (15 minutes)?** Start with **Chapters 1–4** — everyday analogies, live UI tour with screenshots, aerospace basics, and reading SysML v2 like plain English.
+> - **Systems / Safety Engineer evaluating governance?** Focus on **Chapters 5–8** — the strict AI boundary, 6-layer pipeline, all 14 formal rules (`MH-01`–`MH-14`), YAML Packs, Day-2 Cameo merge, and all 4 pilots.
+> - **Developer or Tool Integrator?** Check **Chapters 9–10** — codebase map, CLI commands, CATIA Magic / Cameo 2026x import, and open-source MCP push.
+> - **Presenting a Live Demo?** Jump straight to **Chapters 11–12** — updated click-by-click scripts for the new Studio UI, 20 tough audience Q&A, and a complete A–Z glossary.
 
 ---
 
 ## Table of Contents
 
-- **Chapter 1:** What Is Systems Engineering & MBSE? *(Starting from Scratch)*
-- **Chapter 2:** Aerospace Avionics 101 *(Understanding the Domain Your Project Models)*
-- **Chapter 3:** Learning SysML v2 Line-by-Line *(Using Your Own Real Model File)*
-- **Chapter 4:** The Core Philosophy — Why AI Must Be Caged *(The Strict AI Boundary)*
-- **Chapter 5:** Deep Dive Into the 6-Layer Pipeline *(Layer 0 Through Layer 5)*
-- **Chapter 6:** Every Single Validation Rule Explained (`MH-01` Through `MH-14`)
-- **Chapter 7:** Advanced Capabilities *(Governance Packs, 3 Projections, ReqIF, Day-2 Merge, What-If ECR & Blast Radius)*
+- **Chapter 1:** What Is ModelHarness? *(Starting From Absolute Zero)*
+- **Chapter 2:** Visual Guided Tour of the Upgraded ModelHarness Studio UI *(With Live Screenshots)*
+- **Chapter 3:** Aerospace Avionics 101 *(Understanding the Systems Your Models Represent)*
+- **Chapter 4:** Reading SysML v2 Like Plain English *(Line-by-Line Using a Real File)*
+- **Chapter 5:** Why AI Must Be Caged — The 5 Guardrails & 6-Layer Pipeline *(Layer 0 → Layer 5)*
+- **Chapter 6:** All 14 Formal Verification Rules Explained (`MH-01` Through `MH-14`)
+- **Chapter 7:** Enterprise Capabilities Made Simple *(Packs, 3 Projections, Day-2 Merge, Diff & Blast Radius)*
 - **Chapter 8:** Complete Walkthrough of All 4 Built-In Projects *(Pilots 1, 2, 3 & Quarantine Demo)*
-- **Chapter 9:** Full Software Architecture & Codebase Map *(Every Folder, File, API & Test Explained)*
-- **Chapter 10:** CATIA Magic / Cameo Integration & Open-Source MCP Push *(Including DESE Setup)*
-- **Chapter 11:** The Master Live Demo Playbook *(5-Minute Executive & 15-Minute Deep-Dive Scripts)*
-- **Chapter 12:** The 20 Toughest Questions Engineers Ask & Complete A–Z Glossary
+- **Chapter 9:** Full Software Architecture, Codebase Map & CLI Reference
+- **Chapter 10:** End-to-End SE Process, Private Requirements Prompts & Cameo MCP Automation
+- **Chapter 11:** The Master Live Demo Playbook *(Updated for the New 3-Tier Framed UI)*
+- **Chapter 12:** 20 Tough Questions Engineers Ask & Complete Plain-English A–Z Glossary
 
 ---
 
-# Chapter 1: What Is Systems Engineering & MBSE?
+# Chapter 1: What Is ModelHarness? (Starting From Absolute Zero)
 
-## 1.1 Why Building an Airplane Is Harder Than Building an App
-Imagine building a simple mobile app. One or two developers can hold the whole design in their heads. If a button crashes, you push a hotfix ten minutes later.
+> **What You'll Learn in This Chapter**
+> Why building safety-critical systems like airplanes requires formal engineering models (MBSE), what the famous "V-Model" actually means in plain English, how requirements are written so computers and humans agree on them, and what exact problem ModelHarness solves.
 
-Now imagine building the electronics inside a commercial passenger jet:
-- **500+ engineers** across 20 different teams (sensors, flight controls, cockpit displays, electrical power, cooling/thermal, networking, software, testing, safety certification).
-- **10,000+ written rules** (called **Requirements**) describing every single thing the aircraft must do, how fast it must do it, how heavy it can be, how cold it can get at 40,000 feet (`-55°C`), and what must happen if a computer fails mid-flight.
-- **Zero tolerance for guessing:** Before the aircraft is legally allowed to carry passengers, government regulators (like the **FAA** in the US or **EASA** in Europe) demand mathematical proof that:
-  1. Every requirement was actually designed into real hardware/software (**Forward Traceability**),
-  2. No rogue, unrequested mystery code or hardware was snuck into the airplane (**Backward Traceability / Anti-Gold-Plating**),
-  3. Every wire connects compatible signals and plugs in the right direction,
-  4. Every timing, weight, power, and temperature budget adds up safely, and
-  5. Every single requirement has a concrete verification test proving it works.
+## 1.1 The Big Idea in One Sentence
+**ModelHarness** turns structured engineering requirements (Excel spreadsheets, CSVs, or DOORS/ReqIF files) into **formally verified, traceable OMG SysML v2 architecture models**—and also acts as a **100% read-only safety auditor** for models exported from **CATIA Magic / Cameo 2026x**.
 
-**Systems Engineering (SE)** is the discipline of orchestrating all of that—connecting **What the customer needs** → **How the system behaves** → **What physical boxes & wires build it** → **How we prove it is safe**.
+> **Everyday Analogy — Paper Roadmaps vs. Google Maps**
+> Imagine planning a cross-country road trip using four disconnected items: a printed road map (PowerPoint diagram), handwritten driving rules (Word document), fuel calculations on a sticky note (Excel spreadsheet), and a separate checklist (test plan). If a bridge closes on Tuesday, **none of the other papers automatically update**.
+>
+> **MBSE (Model-Based Systems Engineering)** replaces those disconnected papers with **one live, computer-readable digital model**—just like Google Maps. Every requirement, function, hardware box, connector plug, wire, timing budget, and verification test is a **linked object** in one blueprint. Diagrams and reports are generated live from that model, and a computer can automatically check the wiring, verify the math, and compute the exact domino effect whenever a requirement changes.
 
-## 1.2 The Old Way (Document-Based Engineering) vs. MBSE
-For decades, engineers did Systems Engineering using **disconnected documents**:
-- Requirements lived in a 600-page Microsoft Word document (or a database called **IBM DOORS**).
-- Architecture diagrams were drawn in PowerPoint or Visio (just dumb rectangles and arrows—PowerPoint has no idea whether an arrow carries voltage or flight alerts!).
-- Weight, power, and timing budgets were calculated in separate Excel spreadsheets.
-- Test plans lived in another Word document.
+## 1.2 Why Building an Airplane Is Harder Than Building a Mobile App
+When a mobile app has a bug, a developer ships a hotfix ten minutes later. Inside a commercial passenger jet:
+- **500+ engineers** across 20 teams design sensors, flight computers, cockpit displays, power racks, cooling systems, and safety tests simultaneously.
+- **10,000+ formal rules** (called **Requirements**) specify what every subsystem must do, how fast it must react (`<= 70 ms`), how heavy it can be (`<= 28 kg`), how cold it must survive at 40,000 feet (`-55°C`), and how it survives hardware failures mid-flight.
+- **Regulators (FAA / EASA) demand mathematical proof** before an aircraft carries passengers:
+  1. **Forward Traceability:** Every written requirement is actually satisfied by real designed hardware/software.
+  2. **Backward Traceability (Anti-Gold-Plating):** No unrequested, mystery hardware or code was snuck into the design.
+  3. **Interface Correctness:** Every wire connects matching signals and compatible plug directions (`out` → `~in`).
+  4. **Quantitative Math Closure:** Every latency, mass, power, temperature, and availability budget adds up safely with explicit margins.
+  5. **Formal V&V Closure:** Every requirement has a named verification test proving it works.
 
-**What went wrong with documents?**
-Suppose on Tuesday, the Cockpit Display team edits a sentence in Word: *"Alert latency must be 150 ms instead of 200 ms."*
-- PowerPoint doesn't know.
-- The Excel timing spreadsheet doesn't know.
-- The Network team doesn't know.
-- Six months later, during expensive lab testing, the hardware fails by 20 milliseconds—costing millions of dollars to redesign.
-
-**MBSE (Model-Based Systems Engineering)** fixes this by moving from *drawings* to a **single, structured, computer-readable Engineering Model**—like replacing printed paper roadmaps with **Google Maps**:
-- Every requirement, function, physical box, plug/port, wire, numeric budget, and test case is a **real linked object** inside one database/model.
-- Diagrams are just **live views** rendered automatically from that underlying model.
-- Because the model is structured like code, a computer can automatically check the wiring, add up the math, detect when a requirement changed, and compute the exact domino effect (**Blast Radius**) of any change!
-
-## 1.3 The Systems Engineering "V-Model" (Your Project's Backbone)
-Every aerospace engineer lives by a famous diagram shaped like the letter **V** (defined in international standards **ISO/IEC/IEEE 15288** and aerospace standard **ARP4754A**). You literally saw this V-Model rendered inside ModelHarness's **SE Vee Closure** view!
+## 1.3 The Systems Engineering "V-Model" Made Simple
+Every systems engineer works along a lifecycle shaped like the letter **V** (standardized in **ISO/IEC/IEEE 15288** and aerospace standard **ARP4754A**). You can view this live inside ModelHarness under **Diagrams → SE Vee**.
 
 ```mermaid
 flowchart TB
@@ -76,130 +69,203 @@ flowchart TB
     R1["V-R1: Formal V&V & Provenance\nEvery requirement verified by IADT Test!\nGate: TRR/SVR - Test & System Verification"]
 ```
 
-**How to read the V-Model in 10 seconds:**
-- **Going down the Left side (Design):** You start broad (System Requirements) → break into Logical Functions ("What does it do?") → allocate to Physical Boxes & Wires ("Which computer runs it?").
-- **At the Bottom (Apex):** You synthesize the formal SysML v2 blueprint.
-- **Going up the Right side (Verification):** Each level on the Right **proves** the matching level on the Left!
-  - Physical wiring & math-check (`V-R3`) proves Physical Design (`V-L4`).
-  - Satisfaction & allocation checks (`V-R2`) prove Logical Architecture (`V-L3`).
-  - Verification test cases & provenance hashes (`V-R1`) prove Top-Level Requirements (`V-L1/L2`).
+**How to Read the V-Model in 10 Seconds:**
+- **Down the Left Wing (Design):** Start high-level (**What** the system must do) → define Logical Functions & Modes → assign them to Physical Boxes & Wires (**Which** computer runs it).
+- **At the Bottom Apex (Build):** Synthesize the deterministic, SHA-256-sealed **SysML v2** model.
+- **Up the Right Wing (Verify):** Each step on the Right mathematically proves the matching step across from it on the Left (`V-R3` proves wiring & budgets, `V-R2` proves 100% traceability, `V-R1` proves testing & provenance).
 
-## 1.4 Requirements Engineering Basics: EARS, Hierarchy & IADT
-Before anything enters a model, requirements themselves must follow strict engineering discipline:
+## 1.4 Two Modes on One Shared Core
+ModelHarness is intentionally honest about what it does and never invents hardware out of vague wishes. It provides **two clean modes** built on one deterministic engine:
+1. **Build Mode (Greenfield & Delta Acceleration):** Takes *already-derived* architectural/interface requirements (`.csv`, `.xlsx`, `.reqif`, `.reqifz`), screens out vague/incomplete specs, uses **bounded AI strictly to extract structured JSON**, lets a human engineer review & cryptographically sign off, and then **deterministically compiles** connected, validated `.sysml` models + Excel/HTML reports.
+2. **Audit Mode (Day-2 CATIA Magic Sidecar):** Runs **100% read-only** on *any* `.sysml` file exported from CATIA Magic / Cameo 2026x to verify grammar, deep references, port conjugation, unit-aware math, redundancy, V-model closure, plain-English diffs, and Suspect Links—**never overwriting Cameo diagrams**.
 
-1. **The Golden Keyword: `shall`**
-   - In engineering contracts, **`shall`** means *legally mandatory*. Words like *"should"*, *"may"*, or *"will"* are not binding requirements.
-2. **EARS Patterns (Easy Approach to Requirements Syntax):**
-   Engineers write requirements using standard sentence templates so nothing is ambiguous:
-   - **Ubiquitous (Always true):** *"The `<System>` shall `<action>`."*
-   - **State-Driven (Active in a mode):** *"**While** operating in `<Mode>`, the `<System>` shall `<action>`."*
-   - **Event-Driven (Triggered by an event):** *"**When** `<trigger occurs>`, the `<System>` shall `<action>` within `<limit>`."*
-   - **Unwanted Behavior (Fault handling):** *"**If** `<fault occurs>`, then the `<System>` shall `<mitigation>`."*
-   - **Complex (Combined):** *"**While** in `FlightMode`, **when** `FMC` detects a sensor failure, the `FMC` shall transmit `FailureAlert` to `CAS` within `200 ms`."*
-3. **Banned Vague Words:**
-   - Words like *"quickly"*, *"safely"*, *"fast"*, *"reliable"*, *"robust"*, *"efficiently"*, *"minimize"* (with no number) are **illegal** in formal requirements because you **cannot write a pass/fail test** for "quickly"! Does "quickly" mean 5 milliseconds or 5 seconds? ModelHarness automatically blocks these in **Quarantine**!
-4. **Tiered Requirement Hierarchy (`L1 → L2 → L3`):**
-   - **Level 1 (System / Black-Box):** Applies to the whole system as one black box (*"CommonCoreSystem shall keep end-to-end alert latency `<= 150 ms`"*).
-   - **Level 2 (Prime Item / Major Equipment):** Breaks the `150 ms` system requirement down into derived child requirements for major units (*"RDC shall acquire in `<= 20 ms`"*, *"Network transport `<= 145 ms`"*).
-   - **Level 3 (Subsystem / Detailed):** Further derived child requirements (*"Guidance command `<= 70 ms`"*, *"Crew alert display `<= 75 ms`"*).
-   - **Derivation Link (`derive`):** Every Level 2 and Level 3 requirement MUST point back to its parent requirement so nobody asks *"Why are we paying for this feature?"*
-5. **IADT — The 4 Official Verification Methods:**
-   Every requirement must specify *how* engineers will prove it passes:
-   - **I — Inspection:** Visually checking drawings, code, or physical hardware (e.g., *"Does Cabinet house the GPM module?"*).
-   - **A — Analysis:** Mathematical calculations, simulations, or reliability formulas (e.g., *"Availability = 99.85% × 99.85% = 99.70% >= 99.5%"*).
-   - **D — Demonstration:** Turning the system on and watching it work without specialized test rigs (e.g., *"Watch a maintenance log appear on the screen"*).
-   - **T — Test:** Running formal, instrumented lab/flight tests with stopwatches, thermal chambers (`-55°C`), and oscilloscopes (mandatory for most safety-critical `DAL-A` requirements!).
+## 1.5 Requirements Engineering 101: `shall`, EARS, Hierarchy & IADT
+Before requirements enter any model, they follow four simple, universal rules:
+
+1. **The Mandatory Word — `shall`:** In engineering contracts, **`shall`** means *mandatory*. Soft words like *"should"*, *"may"*, or *"will"* are not testable obligations.
+2. **EARS Patterns (*Easy Approach to Requirements Syntax*):** Standard sentence templates remove ambiguity:
+   - **Ubiquitous:** *"The `<System>` shall `<action>`."*
+   - **State-Driven:** *"**While** operating in `<Mode>`, the `<System>` shall `<action>`."*
+   - **Event-Driven:** *"**When** `<trigger occurs>`, the `<System>` shall `<action>` within `<limit>`."*
+   - **Unwanted Behavior:** *"**If** `<fault occurs>`, then the `<System>` shall `<mitigation>`."*
+   - **Complex (Compound):** *"**While** in `FlightMode`, **when** `FMC` detects a sensor failure, the `FMC` shall transmit `FailureAlert` to `CAS` within `200 ms`."*
+3. **Banned Vague Words:** Words like *"quickly"*, *"safely"*, *"fast"*, *"efficiently"*, *"adequate"*, or *"robust"* without numbers are **rejected automatically** because no test engineer can write a pass/fail test for "quickly."
+4. **Tiered Hierarchy (`L1 → L2 → L3`) & IADT Verification:**
+   - **L1 (System):** Whole system as a black box (`<= 150 ms` end-to-end).
+   - **L2 (Prime Item):** Major equipment slices derived from L1 (`<= 20 ms` acquire, `<= 145 ms` transport).
+   - **L3 (Subsystem):** Detailed subsystem budgets derived from L2 (`<= 70 ms` guidance, `<= 75 ms` display).
+   - **IADT — The 4 Official Ways to Prove a Requirement:** **I**nspection (visual/blueprint check), **A**nalysis (math/simulation), **D**emonstration (operate and observe), and **T**est (instrumented lab/flight measurements).
 
 ---
 
-# Chapter 2: Aerospace Avionics 101 (Understanding Your Project's Domain)
+# Chapter 2: Visual Guided Tour of the Upgraded ModelHarness Studio UI
 
-Your project's three built-in pilots model **modern aircraft avionics** (the computer network inside an airplane—similar to the Boeing 787 or Airbus A350!). Knowing these 6 basic avionics concepts will make you sound like an aerospace insider.
+> **What You'll Learn in This Chapter**
+> How to start ModelHarness Studio in 10 seconds, what every single window and toolbar button does in the upgraded **3-Tier Framed Cameo Workbench**, how to switch effortlessly between **Architectural Light** and **Obsidian Dark** modes, and a hands-on 2-minute exercise to master navigation immediately.
 
-## 2.1 What Is IMA (Integrated Modular Avionics)?
-In older 1980s airplanes, every function had its own dedicated metal box and miles of separate copper wires (one box for navigation, one for fuel, one for cabin alerts, etc.)—super heavy and expensive.
+## 2.1 Launching Studio in 2 Simple Steps
+From the `modelharness-v2/` project folder in PowerShell:
 
-Modern jets use **IMA (Integrated Modular Avionics)**: shared high-power computer cabinets connected by a deterministic aerospace Ethernet network called **ARINC 664 Part 7** (also known as **AFDX**).
+```powershell
+# Start ModelHarness Studio (serves both the React UI and the REST API)
+.\.venv\Scripts\python.exe cli.py serve --host 127.0.0.1 --port 8091
+```
+Then open **`http://127.0.0.1:8091`** in Chrome, Edge, or Firefox. *(Tip: `cli.py serve` defaults to port `8080`, or pass any free port such as `--port 8091` if `8080` is already used by another local tool.)*
 
-Here are the exact real-world avionics boxes (called **LRUs — Line Replaceable Units**) you see in ModelHarness:
+## 2.2 Understanding the 3-Tier Framed Workbench Layout
+ModelHarness Studio is designed like a precision desktop MBSE engineering workbench (inspired by **CATIA Magic / Cameo Enterprise Architecture** and modern engineering IDEs) using **3 clear visual depth tiers** so you always know *where you are* and *where each tool lives*:
 
-| Acronym | Full Name | Plain-English Role Inside the Airplane |
+- **Tier 0 — Structural Frame (Recessed Gutter):** Cool architectural steel-blue (Light) or deep obsidian (Dark) `7px` gutters visually separate every panel.
+- **Tier 1 — Docked Tool Windows (`MODEL EXPLORER` & `PROPERTIES INSPECTOR`):** Clearly titled left/right side windows with aligned `34px` headers.
+- **Tier 2 — Elevated Main Document Window:** Your wide primary workspace occupying ~78% of the screen, opening directly onto the live **Cameo-styled IBD Diagram**.
+
+![ModelHarness Studio Upgraded 3-Tier Framed Workbench — Architectural Light IBD View](docs/images/ui_light_ibd.png)
+
+### Every Region on Your Screen — Decoded in Plain English
+
+| Screen Region | What You See | What It Does (Beginner Explanation) |
 | :--- | :--- | :--- |
-| **`CCR`** | **Common Computing Resource** | The rugged metal computer cabinet/rack that physically houses computing modules and manages power/weight. |
-| **`GPM`** | **General Processing Module** | The "brains" (CPU blade inside the CCR cabinet) that runs flight software—computing guidance commands, monitoring faults, and triggering alerts. |
+| **Row 1: Global Mode Bar** *(Top)* | `MH ModelHarness Studio v2.1` · **`Diagrams`** · **`Overview`** · **`Specs`** · **`Allocate`** · **`Audit & ECR`** · `Quick Jump Ctrl+K` · `Dark/Light` · `?` | Switches between the **5 major stages of engineering** (keys `1`–`5`), opens instant search (`Ctrl+K`), toggles Light/Dark theme, and opens the keyboard cheat sheet (`?`). |
+| **Row 2: Model Context Strip** *(Below Row 1)* | `Model:` dropdown · `PASS 14/14` badge · `Pack:` · `Notation:` · `.sysml` / `Excel` / `HTML` · `Explorer` · `Inspector: Left` | Switches between the 4 built-in projects, shows the live validation verdict, changes Governance Pack or SysML v2 notation live, downloads deliverables, and toggles or moves panels. |
+| **Left Top: `MODEL EXPLORER`** | `Containment` \| `Spec Tree` \| `Projects` + filter box + expandable folders (`01 Physical Architecture`, `02 Requirements`, `03 Logical Behavior`, `04 Verification Cases`) | Your model's folder tree—just like Cameo's Containment Tree. Filter anything instantly or click any box/requirement to inspect it. |
+| **Left Bottom: `PROPERTIES INSPECTOR`** | `Properties` \| `Trace (N)` \| `SysML v2` + dock-right & close buttons | Live specification sheet for whatever you clicked! Shows the **2-column `Property / Value` grid**, conjugated ports (`out` vs `~in`), clickable trace chips, and syntax-highlighted **SysML v2 source** with `Wrap` and `Copy`. *(Press `]` to cycle: Bottom-Left → Right Side → Off!)* |
+| **Center: Main Document Window** | Aligned `34px` header (`IBD Diagram`, `Req Trace`, `SE Vee`, `RTM`, `ICD`, `N² Matrix` + Scope & Zoom controls) over a subtle dot-grid drafting board | Your main engineering canvas—no clutter, no duplicate sidebars. Click **directly on any hardware block or TPM constraint** inside the SVG to inspect it! |
+| **Bottom: Status Bar** | Live status message on left · `Elements: 225/500 \| Trace: 100%/100% \| TPM: 9/9 \| 14/14 Rules PASS` on right | Always-visible health summary showing progress, Cameo Community Edition 500-element budget, traceability coverage, TPM budget health, and rule count. |
+
+## 2.3 Inside the Upgraded Cameo-Styled Diagrams & Obsidian Dark `N² Matrix`
+When you click **`N² Matrix`** (or `RTM` / `ICD`) in the Main Document Window header—and optionally switch to **Obsidian Dark** mode via the top-right `Dark` button—every table sits inside a framed, padded engineering card with crisp cell borders, a **sticky `Source \ Target` left column**, high-contrast diagonal component pills, and clickable blue signal cells:
+
+![ModelHarness Studio Obsidian Dark Mode — N² Component Interaction Matrix](docs/images/ui_dark_n2.png)
+
+**How a Beginner Reads the `N² Matrix` in 5 Seconds:**
+- **Diagonal boxes (`acsA`, `gpm`, `rdc`, `cas`):** The physical hardware components in the system. Click any diagonal box to inspect it in `PROPERTIES INSPECTOR`.
+- **Shaded off-diagonal cells (e.g., row `gpm`, column `acsA` → `FlightAlert, MaintenanceLog`):** Means *Row (`gpm`) sends those signals TO Column (`acsA`)*! If a cell has `—`, no direct signal travels in that direction.
+- **Look at `IBD Diagram` again (Figure 2.1):** Notice each block now displays its **live AST attribute compartment** right inside the box (`latency = 30 ms`, `mass = 6 kg`, `power = 55 W`), square white **Base Ports (`out`)** vs blue **Conjugated Ports (`~in`)**, and a chamfered OMG SysML pentagon header frame!
+
+## 2.4 Exploring `Overview & TPMs` (Project Health at a Glance)
+Click **`Overview`** (or press `2`) to see your system's executive readiness dashboard:
+
+![ModelHarness Studio — Lifecycle Overview & Technical Performance Measures](docs/images/ui_overview_tpm.png)
+
+- **Top Gate Strip (`GATE 1 · SRR` → `GATE 4 · TRR / SVR`):** Click any gate to jump directly to its engineering view.
+- **4 KPI Cards:** Instant verdict (`PASS`), Forward/Reverse Traceability (`100% / 100%`), TPM Budgets (`9 / 9`), and Cameo 2026x 500-Element Budget (`225 / 500` semantic, `338` bundled).
+- **Interactive TPM Budget Bars:** Green (`PASS`), amber (`TIGHT`—e.g. `67 ms <= 70 ms`, only `3 ms` margin!), and red (`OVER`). Clicking **any bar** immediately loads that exact `assert constraint` formula and traced requirement into `PROPERTIES INSPECTOR`!
+
+## 2.5 Exploring `Specs & Quality` (The Quarantine Firewall in Action)
+Switch `Model:` in Row 2 to **`Incoming Draft Specs (Quarantine Demo)`** (or click **`Specs`** / press `3`) to watch Layer 0 block vague or incomplete requirements **before AI ever touches them**:
+
+![ModelHarness Studio — Specs & Quality Gate (Quarantine Hold Queue)](docs/images/ui_specs_quarantine.png)
+
+- **Red Quarantine Cards (`REQ-BAD-001`, `REQ-BAD-002`):** Clearly highlight every banned vague word (`"quickly"`, `"safely"`, `"adequate"`, `"efficiently"`) and missing field (`dal`, `verification_method`, `owner`, `shall`) alongside plain-English fix instructions.
+- **Beginner-Friendly Inline Repair:** Fix fields right inside the dropdowns, click **`Fill Valid Example`** to test a clean EARS sentence, and click **`Apply Fixes & Re-Screen`** to watch blocked rows clear to `0`!
+- **`Preview 3-Store RAG` & `Extract Architecture`:** Inspect offline glossary/AST/example grounding citations before running Layer 1 bounded AI extraction.
+
+## 2.6 The Other Two Primary Modes (`Allocate` & `Audit & ECR`)
+- **Mode 4 — `Allocate` (Press `4`):** Gate 1 human review spreadsheets (`Blocks, Functions & Modes`, `Ports & Redundancy Fabric`, `Parametric Budgets`, `Anatomy Slots`), mandatory override rationale input, **`Approve & Build SysML v2`**, **`5x Determinism Proof`** (proves 5/5 identical SHA-256 hashes live!), and a full syntax-highlighted SysML v2 code viewer on the right.
+- **Mode 5 — `Audit & ECR` (Press `5`):** Four engineering verification labs in one place:
+  1. **Read-Only 14-Rule Audit:** Upload any Cameo `.sysml` file or test all **14 built-in fault-injection samples** (`broken_mh03_backwards_conjugation.sysml`, etc.).
+  2. **What-If ECR & SPOF Lab:** Safely tighten a requirement threshold (`145 ms → 40 ms`) to preview red/green Word Diff, proposed budget margin, `MH-12` Suspect Link, and V&V Blast Radius—or simulate failing a switch (`ACS_B`) to prove `MH-09` SPOF detection!
+  3. **10-Bucket AST Diff:** Plain-English comparison between any two `.sysml` models.
+  4. **Cameo Folder Watch:** Point at your Cameo export folder and auto-audit every newly saved `.sysml` file read-only every 4 seconds.
+
+## 2.7 Beginner's Keyboard & Navigation Cheat Sheet
+
+| Shortcut | Action |
+| :---: | :--- |
+| **`Ctrl + K`** | Open **Quick Jump Command Palette** — type any block, requirement, TPM budget, project, or tab name and press `Enter` |
+| **`1` – `5`** | Switch instantly between `Diagrams` (`1`), `Overview` (`2`), `Specs` (`3`), `Allocate` (`4`), and `Audit & ECR` (`5`) |
+| **`[`** | Show or hide the **Model Explorer** panel |
+| **`]`** | Cycle **Properties Inspector** position: `Bottom-Left` → `Right Side` → `Off` |
+| **`?`** | Show / hide the Keyboard Shortcuts popup |
+| **`Esc`** | Close any open modal or Quick Jump palette |
+
+> **Try It Yourself (Your First 2-Minute Exercise!)**
+> 1. Open **`http://127.0.0.1:8091`** — Pilot 3 (`Common Core Avionics`) loads directly onto the **IBD Diagram**.
+> 2. Click directly on the yellow **`gpmFlight : GpmFlight`** box inside the diagram → watch `PROPERTIES INSPECTOR` update with `30 ms`, `6 kg`, `55 W`. Click its **`Trace (15)`** tab, then **`SysML v2`** tab to read the exact SysML v2 code!
+> 3. Click **`N² Matrix`** in the canvas header, then click **`Dark`** in the top-right corner to inspect the Obsidian Dark matrix.
+> 4. Press **`Ctrl + K`**, type `guidance`, and press `Enter` to jump straight to the tight `67 <= 70 ms` budget constraint!
+
+---
+
+# Chapter 3: Aerospace Avionics 101 (Understanding What Your Models Represent)
+
+> **What You'll Learn in This Chapter**
+> Plain-English explanations of the avionics hardware boxes (`CCR`, `GPM`, `RDC`, `ACS`, `FMC`, `CAS`), what safety levels (`DAL-A` through `DAL-D`) mean, why dual-channel switches prevent catastrophic failures, and how physical budgets with units work.
+
+Your project's built-in pilots model **modern aircraft avionics**—the onboard computer network inside jets like the Boeing 787 or Airbus A350.
+
+## 3.1 What Is IMA (Integrated Modular Avionics)?
+In 1980s aircraft, every job had its own heavy metal box and miles of dedicated copper wiring. Modern jets use **IMA (Integrated Modular Avionics)**: modular computer blades mounted in shared cabinets, connected over a deterministic aerospace Ethernet fabric called **ARINC 664 Part 7 (AFDX)**.
+
+| Acronym | Full Name | Everyday Analogy / Role Inside the Aircraft |
+| :--- | :--- | :--- |
+| **`CCR`** | **Common Computing Resource** | The rugged server rack/cabinet holding computing blades and managing rack weight (`kg`) and power (`W`). |
+| **`GPM`** | **General Processing Module** | The "CPU brain" blade inside the cabinet that runs flight guidance and alert logic. |
 | **`FMC`** | **Flight Management Computer** | The main flight navigation & sensor monitoring computer (used in Pilot 1). |
-| **`RDC`** | **Remote Data Concentrator** | A rugged translator box located near external aircraft sensors (like pitot tubes on the nose). It collects raw analog/digital sensor readings (`AirDataSample`) and puts them onto the digital network (`AirDataFrame`). |
-| **`ACS`** | **Avionics Core Switch** | A high-reliability aerospace network router/switch (`ACS_A` and `ACS_B`) inside the network core. |
-| **`ARS`** | **Avionics Remote Switch** | A secondary network switch (`ARS_Fwd`) located in a different physical bay of the aircraft for extra isolation. |
-| **`CAS` / `GDU`** | **Crew Alerting System / Graphics Display Unit** | The cockpit pilot screens that flash red/amber warnings (`FailureAlert`, `CrewAlertSymbology`) to the pilots! |
-| **`FCM`** | **Flight Control Module** | The computer that receives `GuidanceCommand` signals and moves the aircraft's wings/ailerons/rudder! |
-| **`NMS` / `MaintenanceTerminal`** | **Network Management Server / Maintenance Terminal** | The mechanic's non-flight-critical logging computer that records `DiagnosticHealthLog` / `MaintenanceLog` for ground technicians after landing. |
-| **`AirDataSensor`** | **External Air Data Sensor** | Physical pitot/static probes mounted **outside** the avionics system boundary (`ExternalActor`) measuring airspeed and altitude. |
+| **`RDC`** | **Remote Data Concentrator** | A rugged field translator near nose/wing sensors that converts raw probes (`AirDataSample`) into network packets (`AirDataFrame`). |
+| **`ACS`** | **Avionics Core Switch** | A high-reliability aerospace network router (`ACS_A` and `ACS_B`) inside the network core. |
+| **`ARS`** | **Avionics Remote Switch** | A physically separated switch (`ARS_Fwd`) in another aircraft bay for extra fault isolation. |
+| **`CAS` / `GDU`** | **Crew Alerting System / Graphics Display Unit** | The cockpit screens that flash red/amber warnings (`FailureAlert`, `CrewAlertSymbology`) to pilots. |
+| **`FCM`** | **Flight Control Module** | The computer receiving `GuidanceCommand` signals to steer flight surfaces (ailerons, elevator, rudder). |
+| **`NMS` / `MaintenanceTerminal`** | **Network Management Server** | The ground mechanic's non-flight-critical health logger (`DiagnosticHealthLog`, `MaintenanceLog`). |
+| **`AirDataSensor`** | **External Air Data Sensor** | Pitot/static probes mounted **outside** the avionics system boundary (`ExternalActor`) measuring airspeed and altitude. |
 
-## 2.2 Safety Criticality: DAL-A through DAL-E & QM
-Aerospace standard **ARP4754A / DO-178C** classifies every function by its **DAL (Design Assurance Level)**—how catastrophic it would be if that function failed mid-flight:
+## 3.2 Safety Criticality: `DAL-A` Through `DAL-E` & `QM`
+Aerospace certification standards (**ARP4754A / DO-178C**) grade every function by its **DAL (Design Assurance Level)**—how severe a failure would be mid-flight:
 
-| Level | Failure Impact | Real Example in Your Project | Redundancy Rule (`MH-09`) |
+| Level | Failure Impact | Real Example in ModelHarness | Redundancy Rule (`MH-09`) |
 | :---: | :--- | :--- | :--- |
-| **`DAL-A`** | **Catastrophic** (could cause loss of aircraft) | Flight Control (`GuidanceCommand`), Air Data (`AirDataFrame`), Crew Warnings (`FailureAlert`, `CrewAlertSymbology`) | **MUST have Dual-Redundant Disjoint Switches** (`Channel A` via `ACS_A` AND `Channel B` via `ACS_B` or `ARS_Fwd`). **ZERO Single Point of Failure!** |
-| **`DAL-B`** | **Hazardous** (serious injury / major workload) | Cold-soak survival (`RDC_AirData` at `-55°C`), critical backup systems | **Dual-Redundant Switches Required** on critical flows. |
-| **`DAL-C`** | **Major** | Secondary navigation/utility data | Single channel allowed. |
-| **`DAL-D`** | **Minor** | Mechanic logs (`MaintenanceLog`, `DiagnosticHealthLog` to `NMS_Server`) | **Single channel (`ACS_A` only) is ALLOWED!** ModelHarness proves zero false alarms on `DAL-D`. |
+| **`DAL-A`** | **Catastrophic** (loss of aircraft) | Flight Control (`GuidanceCommand`), Air Data (`AirDataFrame`), Crew Warnings (`FailureAlert`, `CrewAlertSymbology`) | **MUST have Dual-Redundant Disjoint Switches** (`ACS_A` + `ACS_B` or `ARS_Fwd`). Zero Single Point of Failure! |
+| **`DAL-B`** | **Hazardous** (serious injury / severe workload) | Cold-soak survival (`RDC_AirData` at `-55°C`), critical backup functions | **Dual-Redundant Switches Required** on critical flows. |
+| **`DAL-C`** | **Major** | Secondary navigation/utility links | Single channel allowed. |
+| **`DAL-D`** | **Minor** | Mechanic health logs (`MaintenanceLog`, `DiagnosticHealthLog`) | **Single channel (`ACS_A` only) ALLOWED!** Zero false alarms. |
 | **`DAL-E` / `QM`** | **No Safety Effect** | Cabin entertainment, quality-managed utilities | Single channel allowed. |
 
-## 2.3 Why Dual-Channel Disjoint Switches Matter (SPOF Prevention)
-Imagine a `DAL-A` signal flying from `RDC` to `GPM`:
-- **BAD (Single Point of Failure / SPOF):** Both Channel A and Channel B pass through `ACS_A`—OR Channel A passes through `ACS_A` and then `ACS_B` in a single chain (`RDC → ACS_A → ACS_B → GPM`). If `ACS_A` loses power or gets hit by lightning, **100% of air data dies instantly!**
-- **GOOD (True Parallel Redundancy):**
-  - **Path A:** `RDC → ACS_A → GPM`
-  - **Path B:** `RDC → ACS_B → GPM`
-  Even if `ACS_A` completely explodes, Path B via `ACS_B` keeps delivering `AirDataFrame` to `GPM` without dropping a beat!
-- Your validation rule **`MH-09`** actually builds a mathematical **graph path analysis** of every switch in the model to prove that removing ANY single switch still leaves a working route from source to destination!
+## 3.3 Why Dual-Channel Disjoint Switches Matter (SPOF Prevention)
+> **Everyday Analogy — Two Bridges Across a River**
+> If an ambulance must cross a river in an emergency (`DAL-A`), having **two lanes on the same bridge** (or crossing Bridge A and then Bridge B in series) still leaves you trapped if Bridge A collapses (**Single Point of Failure / SPOF**). You need **two completely separate bridges in parallel**!
 
-## 2.4 Quantitative Budgets (TPMs) & Conservation Laws
-Engineers track **Technical Performance Measures (TPMs)**—real physical numbers with real scientific units—across the whole system:
-1. **Additive Budgets (`Latency`, `Mass`, `Power`):**
-   - The parts along a chain add up!
-   - Example (Pilot 1): `FMC (40 ms)` + `ACS_A (50 ms)` + `CAS (60 ms)` = **`150 ms`**. Requirement limit = `<= 200 ms`. **Margin = `+50 ms` (PASS!)**.
-   - Example (Pilot 3 Cabinet): `CCR Enclosure (16 kg)` + `GPM (6 kg)` = **`22 kg <= 28 kg`** (**Margin `+6 kg`**). Power: `75 W + 55 W = 130 W <= 180 W` (**Margin `+50 W`**).
-   - **Unit-Aware Math:** If one box says `0.05 s` and another says `40 ms`, ModelHarness converts both to SI base units (`0.05 s + 0.04 s = 0.09 s = 90 ms`) automatically!
-2. **Worst-Case Envelope Budgets (`Temperature`):**
-   - Temperatures do NOT add up! If the requirement says *"operate down to `-55 degC`"*, the component must be rated at least as cold (e.g., `-60 degC <= -55 degC`, Margin = `+5 degC` colder!).
-   - ModelHarness even handles **affine temperature conversion** (`°C ↔ Kelvin`: `K = °C + 273.15`, so `-55 degC = 218.15 K`!).
-3. **Probabilistic Product Budgets (`Availability`):**
-   - If a chain depends on two components in series with `99.85%` (`0.9985`) availability each, overall dispatch availability multiplies: `0.9985 × 0.9985 = 0.99700225` = **`99.70% >= 99.5%`** (**Margin `+0.20%`, PASS!**).
+- **BAD (SPOF):** `RDC → ACS_A → GPM` only, OR series chain `RDC → ACS_A → ACS_B → GPM`. Losing `ACS_A` kills 100% of air data.
+- **GOOD (True Parallel Redundancy):** Path A (`RDC → ACS_A → GPM`) **AND** Path B (`RDC → ACS_B → GPM`). Even if `ACS_A` loses power completely, `ACS_B` keeps delivering `AirDataFrame` uninterrupted.
+- ModelHarness rule **`MH-09`** mathematically verifies graph path-disjointness across every switch in the model!
+
+## 3.4 Unit-Aware Quantitative Budgets (TPMs)
+ModelHarness evaluates **Technical Performance Measures (TPMs)** using genuine scientific unit math—never naïve string comparison:
+1. **Additive Rollups (`Latency`, `Mass`, `Power`):**
+   - Pilot 1 latency: `FMC (40 ms) + ACS_A (50 ms) + CAS (60 ms) = 150 ms <= 200 ms` (**Margin `+50 ms`**).
+   - Mixed units (`0.05 s + 40 ms`) convert automatically to SI base units (`90 ms`).
+   - Pilot 3 cabinet: Mass `16 kg + 6 kg = 22 kg <= 28 kg` (`+6 kg`), Power `75 W + 55 W = 130 W <= 180 W` (`+50 W`).
+2. **Worst-Case Envelope (`Temperature`):**
+   - Temperatures do not add—`-60 degC <= -55 degC` passes with `+5 degC` margin, using proper **affine Kelvin conversion** (`K = °C + 273.15`)!
+3. **Probabilistic Products (`Availability`):**
+   - Series availability multiplies: `99.85% × 99.85% = 99.700225% >= 99.5%` (**Margin `+0.200225 pct`**).
 
 ---
 
-# Chapter 3: Learning SysML v2 Line-by-Line (Using Your Real Project!)
+# Chapter 4: Reading SysML v2 Like Plain English
 
-## 3.1 SysML v1 vs. SysML v2 (Why Everyone Is Moving to v2)
-- **SysML v1 (2007–2024):** Built on top of software UML diagrams. Stored inside proprietary binary/XML `.mdzip` files. Hard to diff in Git, hard to automate, slow to validate outside Cameo.
-- **SysML v2 (Modern OMG Standard, 2025/2026x):** Has **BOTH** a clean human-readable **Textual Notation (`.sysml` files)** AND **Graphical Diagrams** backed by the **exact same formal math/metamodel (KerML)**!
-  - Because `.sysml` is plain text (like Python or C++), it works in Git, CI/CD, diffs cleanly, and can be parsed by an official open-source parser (**Open-MBEE `sysml-sdk`**) and imported directly into **CATIA Magic / Cameo 2026x**!
+> **What You'll Learn in This Chapter**
+> The difference between SysML v1 and SysML v2, the 4 clean packages inside every ModelHarness file, the "Cookie Cutter" rule (`def` vs usage), how Port Conjugation (`~`) works like a wall plug and socket, and a plain-English walkthrough of real `.sysml` code.
 
-## 3.2 The 8 Building Blocks of SysML v2
-Every `.sysml` model in ModelHarness is organized into **4 clean sub-packages** inside a root `package`:
-1. **`package Requirements`** — What the system must do (`requirement def`, `requirement`, `#derivation`, `@Provenance`).
-2. **`package Logical`** — What functions, operating modes/states, and data items exist, independent of physical metal boxes (`item def`, `state def`, `action def`).
-3. **`package Physical`** — Real hardware boxes, plugs/ports, wires, flows, budgets, allocations, and satisfaction links (`part def`, `part`, `port def`, `port`, `connect`, `bind`, `flow`, `constraint def`, `assert constraint`, `allocate`, `satisfy`).
-4. **`package Verification`** — How we prove every requirement works (`verification def`, `verification`, `verify`, `@VerificationSpec`).
+## 4.1 SysML v1 vs. SysML v2
+- **SysML v1 (Legacy):** Stored inside proprietary binary/XML `.mdzip` archives; hard to version-control in Git or validate outside expensive GUI tools.
+- **SysML v2 (Modern OMG Standard, 2025/2026x):** Provides **both** clean human-readable **Textual Notation (`.sysml` files)** and **Graphical Diagrams** backed by the exact same formal metamodel (**KerML**). Because `.sysml` is plain text, Git, CI/CD, Open-MBEE `sysml-sdk`, and **CATIA Magic 2026x** all read the exact same source of truth!
 
-### Definitions vs. Usages (The Cookie Cutter Rule!)
-This is the #1 concept in SysML v2—and it's super easy once you see the analogy:
-- **`def` (Definition) = A Cookie Cutter / Blueprint Class**
-  - Example: `part def AlertCoreSwitch :> ACS;` means *"Here is the blueprint for an Avionics Core Switch."*
-- **Usage (no `def`) = An Actual Cookie / Real Physical Instance**
-  - Example: `part acsA : AlertCoreSwitch;` and `part acsB : AlertCoreSwitch;` mean *"Install TWO real switches—`acsA` and `acsB`—built from that blueprint!"*
-- **`:>` (Specialization / Inherits From):**
-  - `part def FMC :> LRU;` means *"An `FMC` IS-A kind of `LRU`"* (so it automatically inherits `processingLatency`, `mass`, and `powerDraw` from `AvionicsLibrary::LRU`!).
-- **`:>>` (Redefinition / Setting a Specific Value):**
-  - `attribute :>> processingLatency = 40 [ms];` means *"Set this specific box's `processingLatency` attribute to `40 milliseconds`."*
+## 4.2 The 4 Clean Packages & The "Cookie Cutter" Rule
+Every compiled ModelHarness file is neatly partitioned into **4 sub-packages**:
+1. **`package Requirements`** — What the system must do (`requirement`, `#derivation`, `@Provenance`).
+2. **`package Logical`** — Genuine functions, operating modes/states, and signal payloads (`item def`, `state def`, `action def`). *(Architectural Hygiene: we never emit fake dummy "LogicalFMC" mirror boxes for every physical box!)*
+3. **`package Physical`** — Hardware boxes, plugs/ports, wires, flows, budgets, allocations, and satisfaction links (`part`, `port`, `connect`, `bind`, `flow`, `assert constraint`, `allocate`, `satisfy`).
+4. **`package Verification`** — Formal IADT test cases proving every requirement (`verification`, `verify`, `@VerificationSpec`).
 
-## 3.3 Line-by-Line Walkthrough of Your Real `pilot1_fmc_cas.sysml`
-Let's read actual excerpts straight from [`tests/golden/pilot1_fmc_cas.sysml`](tests/golden/pilot1_fmc_cas.sysml) so you can read **any** SysML v2 screen during your demo without flinching!
+> **Everyday Analogy — The Cookie Cutter (`def`) vs. Real Cookies (Usages)**
+> - **`part def AlertCoreSwitch :> ACS;`** is a **cookie cutter (blueprint)**. The `:>` symbol means *"inherits from `ACS`"* (so it automatically inherits attributes like `processingLatency`).
+> - **`part acsA : AlertCoreSwitch;`** and **`part acsB : AlertCoreSwitch;`** are **two real physical cookies (switches)** stamped from that blueprint!
+> - **`:>>`** sets a specific value on one box: `attribute :>> processingLatency = 40 [ms];`.
 
-### Block 1: Imports & Requirements with `@Provenance`
+## 4.3 Line-by-Line Walkthrough of Real `pilot1_fmc_cas.sysml`
+
+### Excerpt 1: Requirements & Tamper-Evident `@Provenance`
 ```sysml
 package Pilot1_FMC_CAS {
     private import ScalarValues::*;
@@ -227,33 +293,14 @@ package Pilot1_FMC_CAS {
         }
     }
 ```
-**Plain-English Translation:**
-- `private import AvionicsLibrary::*;` loads our reusable avionics types (`LRU`, `ACS`, `ms`, `ARINC664Port`) and `@Provenance` metadata.
-- `<'REQ-FMC-001'>` assigns the official short ID (`REQ-FMC-001`) to the requirement usage `fmcFailureAlertReq`.
-- `@Provenance { ... }` stamps who approved it, why, and the **SHA-256 fingerprint (`source_text_hash`)** of the exact English sentence—which powers **Suspect Link (`MH-12`)** detection later!
-- `#derivation connection` formally links child `REQ-FMC-001` back to parent `SYS-ALERT-001`.
+- `<'REQ-FMC-001'>` stamps the official short requirement ID.
+- `@Provenance` records who signed off, why, and the **SHA-256 fingerprint (`source_text_hash`)** of the exact English sentence—allowing **`MH-12`** to flag **Suspect Links** if the requirement text ever drifts later!
+- `#derivation connection` formally links child `REQ-FMC-001` to parent `SYS-ALERT-001`.
 
-### Block 2: Logical Behavior (No Dummy Mirror Boxes!)
-```sysml
-    package Logical {
-        item def FailureAlert :> ARINC664Frame;
+### Excerpt 2: Port Conjugation (`Port` vs `~Port`) — Plug Into Socket!
+> **Everyday Analogy — Power Plugs & Wall Outlets**
+> You cannot plug a male power plug into another male power plug! In SysML v2, a `port def` defines a plug sending data **`out`**. Putting a tilde **`~`** (`~AlertPort`, called **Conjugation**) on the receiver flips **`out` → `in`**, turning it into the matching socket!
 
-        state def SensorHealthState {
-            state Normal;
-            state SensorFailure;
-        }
-
-        action def DetectSensorFailure;
-        action def TransmitFailureAlert;
-    }
-```
-**Plain-English Translation:**
-- `FailureAlert` is a network message payload inheriting from `ARINC664Frame`.
-- `SensorHealthState` is a state machine with two operating states (`Normal` and `SensorFailure`).
-- `DetectSensorFailure` and `TransmitFailureAlert` are genuine **logical functions**.
-- **Architectural Hygiene Rule (#7):** We *only* put actual functions, states, and signals in `Logical`—we **never** create fake duplicate "LogicalFMC" mirror boxes for every physical box (which clutters models and wastes Cameo's 500-element cap!).
-
-### Block 3: Physical Hardware & Port Conjugation (`Port` vs `~Port`)
 ```sysml
     package Physical {
         port def AlertPort :> ARINC664Port {
@@ -261,22 +308,18 @@ package Pilot1_FMC_CAS {
         }
 
         part def FMC :> LRU {
-            port alertOutA : AlertPort;      // SENDER: normal AlertPort (out!)
+            port alertOutA : AlertPort;      // SENDER: sends FailureAlert OUT
             port alertOutB : AlertPort;
         }
 
         part def CAS :> LRU {
-            port alertInA : ~AlertPort;      // RECEIVER: tilde ~ flips out -> in!
+            port alertInA : ~AlertPort;      // RECEIVER: tilde ~ flips out -> IN!
             port alertInB : ~AlertPort;
         }
 ```
-**Plain-English Translation (THIS IMPRESSES EVERY ENGINEER!):**
-- `port def AlertPort` defines a plug that sends `out item alert : FailureAlert`.
-- On the **sender (`FMC`)**, we use `AlertPort` directly → it sends `FailureAlert` **OUT**.
-- On the **receiver (`CAS`)**, we put a tilde **`~`** (`~AlertPort`, called **Conjugation**) → it flips `out` into **`in`** so `CAS` receives `FailureAlert` **IN**!
-- If an engineer accidentally forgets the `~` on `CAS`, they just plugged an **output into an output**—and our rule **`MH-03`** catches it instantly using the real `sysml-sdk` `ConjugatedPortTyping` AST node!
+If anyone forgets `~` on `CAS`, they wired an output to an output—and rule **`MH-03`** catches it instantly via the real `sysml-sdk` `ConjugatedPortTyping` AST node!
 
-### Block 4: System Boundary (`bind`), Connections, Flows & Budgets
+### Excerpt 3: System Boundary (`bind`), Flows, Math Budgets & 4-Chain Closure
 ```sysml
         part def AlertSystem :> SystemOfInterest {
             port sensorBoundaryIn : ~SensorFaultPort;
@@ -295,14 +338,7 @@ package Pilot1_FMC_CAS {
                 in maxLatency = 200 [ms];
             }
         }
-```
-**Plain-English Translation:**
-- `bind sensorBoundaryIn = fmc.faultIn;` enforces **System Boundary Discipline (`MH-08`)**: an external sensor outside `AlertSystem` is NEVER allowed to reach illegally inside and wire directly to `fmc`—it MUST enter through the outer SoI boundary port `sensorBoundaryIn`, which then delegates (`bind`) inside to `fmc`!
-- `connect` creates the physical wire; `flow` declares the actual `FailureAlert` data traveling along it with `@FlowAssurance` redundancy metadata.
-- `assert constraint` binds the live formula `40 [ms] + 50 [ms] + 60 [ms] <= 200 [ms]` directly to the hardware attributes!
 
-### Block 5: Traceability Closure (`allocate`, `satisfy`, `verify`)
-```sysml
         allocate logicalBehavior.detectSensorFailure to alertSystem.fmc;
         satisfy Requirements::fmcFailureAlertReq by alertSystem.fmc;
 
@@ -314,36 +350,40 @@ package Pilot1_FMC_CAS {
         verification verifyFmcFailureAlert : VerifyFmcFailureAlert;
     }
 ```
-**The 4-Chain Traceability Loop (Complete!):**
+**The Complete 4-Chain Traceability Loop:**
 1. **`derive`** links `REQ-FMC-001` → parent `SYS-ALERT-001`.
-2. **`allocate`** places Logical function `detectSensorFailure` → Physical box `fmc`.
+2. **`allocate`** assigns Logical action `detectSensorFailure` → Physical box `fmc`.
 3. **`satisfy`** proves Physical box `fmc` fulfills `REQ-FMC-001`.
-4. **`verify`** binds Formal Test Case `VerifyFmcFailureAlert` (`Test`, `DAL-A`) → `REQ-FMC-001`.
+4. **`verify`** attaches Formal Test Case `VerifyFmcFailureAlert` (`Test`, `DAL-A`) → `REQ-FMC-001`.
 
 ---
 
-# Chapter 4: The Core Philosophy — Why AI Must Be Caged
+# Chapter 5: Why AI Must Be Caged — The 5 Guardrails & 6-Layer Pipeline
 
-Before diving into the 6 layers of ModelHarness, understand **why this architecture wins every technical review**.
+> **What You'll Learn in This Chapter**
+> Why letting an LLM write `.sysml` directly fails in real engineering, the 5 non-negotiable guardrails that make ModelHarness certifiable, and a step-by-step trace of a requirement flowing from Layer 0 through Layer 5.
 
-If someone pitches *"I hooked GPT/Claude/Llama up to generate SysML v2 files!"*, experienced aerospace engineers immediately reject it for 4 fatal reasons:
-1. **Syntax & Semantic Hallucinations:** LLMs invent invalid SysML v2 keywords, drop `~` conjugations, create broken references, or mix up `ms` and `s`.
-2. **Non-Determinism:** Even at `temperature = 0`, GPU floating-point differences or prompt tweaks produce different models every run. Safety standards (**DO-178C / ARP4754A**) demand **repeatable, auditable toolchains**.
-3. **Silent Guesswork on Bad Requirements:** If you feed an LLM *"The plane shall react quickly"*, an LLM happily hallucinates `50 ms` out of thin air—which is **catastrophically dangerous**!
-4. **Destructive Edits:** Engineers spend months laying out diagrams in Cameo. An AI script that regenerates and overwrites their files is immediately banned.
+## 5.1 Why Prompting an LLM to Write `.sysml` Directly Fails
+When teams ask GPT/Claude/Llama to output `.sysml` code directly, four fatal problems appear immediately:
+1. **Hallucinated Syntax & Broken Wiring:** LLMs invent invalid keywords, omit `~` conjugations, reference ports that don't exist, or confuse `s` with `ms`.
+2. **Non-Determinism:** Running the same prompt twice produces slightly different files—unacceptable under aerospace certification (**DO-178C / ARP4754A**).
+3. **Silent Guessing on Vague Specs:** Feed an LLM *"react quickly"* and it happily invents `50 ms` out of thin air.
+4. **Destructive Overwrites:** Regenerating files wipes out months of hand-crafted CATIA Magic diagrams.
 
-### The 5 Non-Negotiable Architectural Guardrails of ModelHarness (`AGENTS.md`)
-1. **Strict AI Boundary:** LLMs are invoked **ONLY in Layer 1** to extract structured Pydantic v2 JSON (`IntentBundle`). An explicit regex firewall (`RAW_SYSML_LEAK_RE` in `pipeline/llm_adapter.py`) **immediately crashes with `SysMLBoundaryViolationError`** if an LLM ever tries to output raw SysML syntax like `package`, `part def`, or `satisfy`!
-2. **Zero AI in Layers 2–5:** Downstream rule mapping, multi-requirement assembly, math rollups, validation, and `.sysml` emission are **100% deterministic Python + Rust (`zen-engine`, `sysml-sdk`)**. Running Layers 2–5 ten times produces **10/10 bit-for-bit identical `.sysml` files** (verified by SHA-256).
-3. **Quarantine Over Guessing:** Vague requirements (Layer 0) or unknown engineering patterns (Layer 2) are **never guessed**—they are deterministically routed to the **Quarantine Queue** for human clarification.
-4. **Real Parser Only (Zero Regex):** Every parse, lint, diff, report, and diagram reads the real **Open-MBEE `sysml-sdk 0.3.1`** typed AST (backed by Rust native library `sysmlv2_abi.dll` + official OMG Standard Library).
-5. **Human-in-the-Loop Cryptographic Sign-Off:** Nothing compiles without passing through **Gate 1**, where a human engineer reviews tabular allocations, writes mandatory rationales for any edits, and seals the baseline with a tamper-evident **SHA-256 digest**.
+> **Everyday Analogy — The Certified Aerospace Factory**
+> Think of ModelHarness as a **5-station certified factory**:
+> - **Layer 0 (The Bouncer — No AI):** Rejects vague or incomplete orders at the front door into Quarantine.
+> - **Layer 1 (The AI Intake Clerk — ONLY AI in the Factory):** Reads clean English and fills out a strict structured clipboard form (JSON). **Strictly forbidden from touching blueprints!**
+> - **Gate 1 (The Chief Engineer's Signature):** A human reviews friendly spreadsheets, documents any changes, and stamps a tamper-evident **SHA-256 seal**.
+> - **Layers 2, 3 & 5 (Precision CNC Machines — Zero AI):** Deterministic YAML rule tables + Rust `zen-engine` + Python compiler produce **10/10 bit-for-bit identical** `.sysml` blueprints.
+> - **Layer 4 (The Independent Inspector — Real Rust Parser):** Parses the emitted `.sysml` with Open-MBEE `sysml-sdk` and audits all 14 safety & math rules.
 
----
-
-# Chapter 5: Deep Dive Into the 6-Layer Pipeline (Layer 0 → Layer 5)
-
-Let's follow a single requirement—**`REQ-FMC-001`**—all the way through all 6 layers so you know *exactly* what happens inside the code at every millisecond!
+### The 5 Non-Negotiable Architectural Guardrails (`AGENTS.md`)
+1. **Strict AI Boundary:** LLMs run **only in Layer 1** to output strict Pydantic v2 JSON (`IntentBundle`). A hard regex firewall (`RAW_SYSML_LEAK_RE`) throws `SysMLBoundaryViolationError` if an LLM ever leaks SysML syntax!
+2. **Zero AI in Layers 2–5:** Everything downstream of human sign-off is 100% deterministic Python + Rust (`zen-engine`, `sysml-sdk`), proven **10/10 bit-for-bit identical** via SHA-256.
+3. **Quarantine Over Guessing:** Vague specs (Layer 0) or unknown patterns (Layer 2) go to the **Quarantine Queue**—never guessed.
+4. **Real Parser Only (Zero Regex):** Every audit, diff, diagram, and Excel/HTML report reads the typed **Open-MBEE `sysml-sdk 0.3.1`** AST.
+5. **Cryptographic Human Governance:** Every build requires Gate 1 review + SHA-256 baseline sealing (`SignedBaseline`).
 
 ```mermaid
 flowchart TD
@@ -370,37 +410,23 @@ flowchart TD
     L4 --> OUT["Deliverables: Cameo .sysml, 4-Sheet Excel, HTML, 3 SVGs, Diff, Blast Radius"]
 ```
 
-## 5.1 Layer 0 — The Deterministic Quality Screening Gate (`pipeline/quality_gate.py`, `pipeline/reqif_loader.py`)
-- **Zero AI.** Pure deterministic Python.
-- **Ingestion:** Reads `.csv`, `.xlsx`, and **OMG ReqIF 1.2 (`.reqif` / `.reqifz`)** (the international XML exchange format used by IBM DOORS Next, Siemens Polarion, and Jama).
-  - **Security (`SA-3`):** Rejects malicious XML `<!DOCTYPE` / `<!ENTITY` ("Billion Laughs" DoS attacks) upfront before parsing.
-  - **Smart Column Alias Mapper:** Automatically maps real-world spreadsheet columns (`Object Identifier` → `req_id`, `Derived From` → `parent_req_id`, `Requirement Text` → `text`, `Safety Level` → `dal`, `Subsystem` → `owner`).
-- **Checks performed on every row:**
-  1. Required metadata present (`req_id`, `text`, valid `dal`, valid `IADT` verification method, `owner`, mandatory `shall`).
-  2. **EARS Classification:** Ubiquitous, State-Driven (`while`), Event-Driven (`when`), Unwanted (`if`), Optional (`where`), or Complex.
-  3. **Compound Detection:** Recognizes when one sentence contains multiple linked claims (trigger + flow + timing bound) so downstream layers preserve all of them together.
-  4. **Vagueness Firewall:** Blocks subjective terms (`quickly`, `safely`, `adequate`, `efficiently`, `fast`, `robust`, `seamlessly`, `properly`, unbounded `minimize`/`maximize`).
-  5. **Pack Anatomy Slots & Co-Required Triads (`strict` mode):** In `structured_slot_profile`, an event-triggered functional requirement MUST include all 3 pieces of the triad: `[event_trigger, input_interface, response_timing]`. Missing any one quarantines the row with exact remediation hints!
-  6. **Assurance Rigor Advisories (`SE-6`):** Flags if a safety-critical `DAL-A`/`DAL-B` performance or environmental requirement mistakenly specifies `Inspection` instead of `Test` or `Analysis`.
+## 5.2 Layer 0 — Deterministic Quality Screening (`pipeline/quality_gate.py`, `pipeline/reqif_loader.py`)
+- Reads `.csv`, `.xlsx`, and **OMG ReqIF 1.2 (`.reqif` / `.reqifz`)** with built-in XML entity-bomb DoS protection (`SA-3`) and smart DOORS/Polarion column alias mapping (`Object Identifier` → `req_id`, `Safety Level` → `dal`, `Subsystem` → `owner`).
+- Screens mandatory metadata, EARS pattern classification, compound multi-claim structure, banned vague words, strict pack anatomy triads (`[event_trigger, input_interface, response_timing]`), and `SE-6` DAL-A/B verification rigor advisories.
 
-## 5.2 Layer 1 — Purpose-Built 3-Store RAG, SQLite Cache & Bounded AI Extractor (`pipeline/retriever.py`, `pipeline/extraction_cache.py`, `pipeline/extractor.py`, `pipeline/llm_adapter.py`)
-Only rows that **PASS Layer 0** ever reach Layer 1!
+## 5.3 Layer 1 — Purpose-Built 3-Store RAG, SQLite Cache & Bounded AI (`pipeline/retriever.py`, `extractor.py`, `llm_adapter.py`)
+Instead of dumping giant SysML grammar PDFs into a vector store, Layer 1 retrieves strictly from **3 curated precision stores**:
+1. **Store 1 — Canonical Glossary & Libraries:** Maps human aliases (`"Flight Management Computer" → FMC`, `"Crew Alerting System" → CAS`) and boundary roles (`soi`, `internal`, `external`).
+2. **Store 2 — Dynamic Active Model Index (`sysml-sdk`):** Indexes components, ports, and signals already defined in earlier requirements or an existing Cameo baseline so names stay 100% consistent across the whole batch.
+3. **Store 3 — Approved Few-Shot Bank (`examples.yaml`):** Engineer-approved `(English → JSON)` examples preserving compound requirements.
 
-### What Is "3-Store RAG" and Why NOT Index SysML PDFs?
-Many teams make the mistake of dumping a 1,000-page SysML v2 specification PDF into a vector database. That makes LLMs hallucinate syntax! We **never** put grammar PDFs in RAG because Layers 2–5 guarantee grammar deterministically. Instead, we retrieve strictly from **3 tiny, high-precision stores**:
-1. **Store 1 — Canonical Glossary & Library Catalog (`glossary.yaml` + `AvionicsLibrary.sysml`):** Maps human synonyms (`"Flight Management Computer" → FMC`, `"Crew Alerting System" → CAS`) and defines boundary roles (`soi`, `internal`, `external`) and base hardware types (`LRU`, `ACS`, `RDC`, `GPM`).
-2. **Store 2 — Dynamic Active Model Index (`sysml-sdk`):** As requirements are extracted one-by-one (or when merging into an existing Cameo `.sysml` baseline), Store 2 indexes every component, port, and signal already introduced so Requirement #5 uses the exact same `AirDataFrame` and `GPM` introduced in Requirement #2!
-3. **Store 3 — Approved Few-Shot Extraction Bank (`examples.yaml`):** Curated, engineer-approved `(English sentence → structured JSON)` examples demonstrating how to preserve multi-claim compound requirements.
+- Runs offline with zero-dependency **`rank-bm25`** by default, or upgrades automatically to **Hybrid BM25 + ChromaDB MMR (RRF)** when `EMBEDDING_MODEL` is set in `.env`.
+- **Composite-Key SQLite WAL Cache:** Keyed by `SHA-256(requirement || pack_sha256 || store1_2_digest || schema_version)`—instant cache hits on unchanged rows, automatic invalidation on any edit!
+- **Dual-Provider AI Adapter:** Supports local **Ollama** (`qwen2.5-coder:14b` / `gemma4:12b`) OR any **Enterprise OpenAI-compatible API** via `.env`.
+- **Post-Decode Grounding Check (`verify_slot_grounding`):** Flags any ungrounded invented token with `UNGROUNDED_SLOT` so human reviewers spot it immediately.
 
-- **Retrieval Engine:** Uses pure **`rank-bm25`** offline with zero external dependencies by default. If you configure `EMBEDDING_MODEL=nomic-embed-text` in `.env`, it automatically upgrades to **Hybrid BM25 + ChromaDB MMR fused via Reciprocal Rank Fusion (RRF)**.
-- **Composite-Key SQLite WAL Cache (`pipeline/extraction_cache.py`):** Caches extractions by `SHA-256(requirement_row || pack_sha256 || store1_2_digest || schema_version)`. Re-running unchanged specs is instant; changing a single word in a requirement OR editing a YAML pack rule automatically invalidates the cache key!
-- **Dual-Provider AI Adapter (`pipeline/llm_adapter.py`):**
-  - **Local Ollama** (`LLM_PROVIDER=ollama`, default `qwen2.5-coder:14b` or `gemma4:12b`, `temperature=0`, JSON Schema enforced).
-  - **Enterprise OpenAI-Compatible API** (`LLM_PROVIDER=openai_compat` with `LLM_BASE_URL` and `LLM_API_KEY` from `.env`).
-- **Post-Decode Grounding Verifier (`verify_slot_grounding`):** After the LLM returns JSON, deterministic Python checks every extracted slot value against the raw requirement text and Store 1/2 glossary. If the LLM invented a word not grounded anywhere (e.g., `"HallucinatedQuantumDrive"`), it tags `UNGROUNDED_SLOT:<slot_id>` in `ambiguity_flags` so the human reviewer immediately sees an amber warning!
-
-### Concrete Peek: What Does Layer 1 Actually Output? (Real `pilot1_signed.json` Excerpt)
-Notice there is **ZERO SysML v2 syntax** here—just clean, typed Pydantic JSON facts pulled straight from [`tests/inputs/pilot1_signed.json`](tests/inputs/pilot1_signed.json):
+### Real Example: What Layer 1 Outputs (Pure Structured JSON — Zero SysML!)
+Excerpt from [`tests/inputs/pilot1_signed.json`](tests/inputs/pilot1_signed.json):
 ```json
 {
   "req_id": "REQ-FMC-001",
@@ -429,42 +455,17 @@ Notice there is **ZERO SysML v2 syntax** here—just clean, typed Pydantic JSON 
       "channel_b_switch": "ACS_B",
       "is_boundary_crossing": false,
       "trigger_state": "SensorFailure"
-    },
-    {
-      "claim_type": "behavior_state",
-      "behavior_kind": "state",
-      "name": "SensorHealthState",
-      "allocated_to": "FMC",
-      "states": ["Normal", "SensorFailure"]
     }
   ]
 }
 ```
-Notice how one single English sentence (*"When the FMC detects a sensor failure, the FMC shall transmit a Failure Alert to the CAS within 200 ms"*) stays **linked together** inside one bundle (`entity` + `interface_flow` + `behavior_state` + `constraint`)—AND notice the LLM wrote `"Flight Management Computer"` and `"Crew Alerting System"`, which Layer 3 will deterministically canonicalize to `FMC` and `CAS` via Store 1!
 
-## 5.3 Gate 1 — Human Sign-Off & Cryptographic SHA-256 Sealing (`pipeline/human_gate.py`, `core/schemas.py`)
-- Engineers never have to read curly-brace JSON! `Gate1Session.bundle_to_se_tables()` projects each extracted `IntentBundle` into 4 clean spreadsheets:
-  1. **Blocks, Functions & Operational Modes**
-  2. **Ports, Directed Flows & Redundancy Switches (`Switch A` / `Switch B`)**
-  3. **Parametric Budgets (Latency, Mass, Power, Temp, Availability)**
-  4. **Requirement Anatomy Slots**
-- **Configuration Management (CM) Control:** If the engineer edits any cell, `apply_se_tables_edit()` **rejects saving** unless a non-empty **engineering rationale** is provided (`BaselineSignatureError`).
-- **SHA-256 Sealing (`SignedBaseline.seal()`):** Serializes all approved bundles canonically (`frozen=True`, `strict=True`, `extra="forbid"`) and computes a 64-character `bundle_sha256` + records `pack_id`, `pack_sha256`, `reviewer_id`, `timestamp`, and `rationale`.
-- **Tamper Protection:** Before Layer 2 runs, `assert_valid_signature()` recomputes the SHA-256 hash. If anyone secretly edited even a single character in the signed JSON file, compilation **halts immediately**!
+## 5.4 Gate 1 — Human Review Tables & SHA-256 Sealing (`pipeline/human_gate.py`)
+Engineers never edit raw JSON. Gate 1 projects every bundle into 4 clean spreadsheets in the **Allocate** tab (`Blocks, Functions & Modes`, `Ports & Redundancy Fabric`, `Parametric Budgets`, `Anatomy Slots`). Editing any cell requires a non-empty **engineering override rationale**, and approving seals the immutable `SignedBaseline` with a **64-character SHA-256 hash**. Any tampering after sign-off immediately halts compilation (`BaselineSignatureError`).
 
-## 5.4 Layer 2 — Architecture Decision Tables (YAML → Rust `zen-engine`) (`pipeline/adt/`)
-Instead of burying engineering rules inside messy `if/elif` Python spaghetti, mapping rules are written in **human-readable, PR-reviewable YAML tables** (`packs/<pack_id>/rules/01_entities.yaml` .. `05_relationships.yaml`).
-- Example from [`packs/ears_incose_default/rules/02_interfaces.yaml`](packs/ears_incose_default/rules/02_interfaces.yaml):
-  - **IF** `verb` is `"transmit"` AND `dal` is `"DAL-A"` AND `is_boundary_crossing == false` AND `has_dual_switches == true`
-  - **THEN** emit `ADT-IF-003` → `arinc664_dual_channel_flow` with `sender_base_receiver_conjugated` and `dual_channel_distinct_switches`!
-  - **IF** `dal` is `"DAL-D"` AND `has_dual_switches == false`
-  - **THEN** emit `ADT-IF-007` → `arinc664_single_channel_flow` (`single_channel_exempt`)!
-- `compile_jdm.py` deterministically compiles those YAML tables into **GoRules JDM JSON** executed inside the blazing-fast Rust **`zen-engine`** (~12 microseconds per rule!).
-- Supports both `hit_policy: first` (single winning rule) and `hit_policy: collect` (multi-edge rules firing simultaneously for `allocate`, `satisfy`, `refine`, `trace`, `verify`).
-- **No Guessing Rule:** If a claim matches zero rows, `zen-engine` returns `{}` → raises `UnmappedPatternError` (Quarantine) rather than guessing!
+## 5.5 Layers 2, 3, 5 & 4 — The 100% Deterministic Core
+- **Layer 2 (`pipeline/adt/`):** Clean PR-reviewable YAML Decision Tables compiled via `compile_jdm.py` into **GoRules Rust `zen-engine` JDM** (~12 microseconds/rule). Supports `hit_policy: first` and `collect` (multi-edge rules). Unmatched patterns return `{}` and quarantine safely.
 
-### Concrete Peek: What Does a Real YAML ADT Rule Look Like?
-Excerpt from [`packs/ears_incose_default/rules/02_interfaces.yaml`](packs/ears_incose_default/rules/02_interfaces.yaml):
 ```yaml
 table_id: dt_interfaces
 claim_type: interface_flow
@@ -485,246 +486,131 @@ rules:
       redundancy_policy: '"dual_channel_distinct_switches"'
       validation_tags: '"MH-03,MH-04,MH-09"'
 ```
-Any chief systems engineer—even one who does not write Python—can open this YAML file in a pull request, read it in 5 seconds, and audit the exact architectural policy!
 
-## 5.5 Layer 3 — Multi-Requirement Canonical Assembler (`core/assembler.py`)
-Real models aren't 1 requirement—they are 10 to 500 interconnected requirements that refer to the same boxes, ports, and signals! Layer 3 merges all directives into a single clean, deduplicated **`SemanticModelGraph`**:
-- **Canonical Alias Resolution:** `"Flight Management Computer"`, `"FMC"`, and `"fmc"` all merge into ONE single `FMC` block—zero duplicate `part def`s!
-- **Logical/Physical Hygiene:** Only genuine actions/states go in `Logical` and get `allocate`d to `Physical` blocks.
-- **Black-Box SoI Allocation (`SE-1`):** Level 1 system-wide requirements can be satisfied directly by the root `SystemOfInterest` block (`CommonCoreSystem`).
-- **Unilateral Boundary Port Auto-Wiring (`SE-2`):** If Requirement A says *"RDC transmits `NavStateFrame` via `NavStatePort`"* (without naming receiver) and Requirement B says *"GPM receives `NavStateFrame` via `NavStatePort`"* (without naming sender), Layer 3 automatically pairs them across requirements and wires `rdc.navStateOut → gpm.~navStateIn`!
-- **Semantic Naming (`SE-8`):** Turns `L1-CCS-001` into clean readable identifiers (`commonCoreSystemDistributeFlightCriticalReq` with short ID `<'L1-CCS-001'>`).
-- **Cross-Requirement Conflict Detection:** Detects if two requirements give contradictory budgets or illegal SoI self-flows and logs explicit `GraphConflict` records.
-
-## 5.6 Layer 5 — Multi-Projection Deterministic SysML v2 Emitter (`core/emitter.py`)
-*(Notice Layer 5 emits canonical text, which Layer 4 immediately parses and validates!)*
-- Emits clean, readable, Cameo-tested SysML v2 textual notation normalized to **UTF-8 with Unix LF (`\n`) line endings** (`write_canonical_utf8_lf`) so the on-disk file's SHA-256 **matches `emit_and_hash()` bit-for-bit on Windows and Linux!**
-- **Three Export Modes for CATIA Magic:**
-  1. **Single-File Bundled (`--bundle`):** Embeds `AvionicsLibrary`, `TraceabilityLibrary`, and `ConceptProfileLibrary` inside one `.sysml` file → 1-click import into a fresh Cameo project!
-  2. **Modular Package (`.sysml`) + Shared Libraries (`.zip`):** Import shared libraries once, then import multiple modular packages into the same Cameo project without duplicating library definitions.
-  3. **Federated Owner Shards (`--partition-by owner`):** Splits a large model into `SharedInterfaces.sysml` + one file per subsystem team (`Subsystem_Network_Team.sysml`, `Subsystem_Flight_Controls.sysml`, etc.) so multiple teams can work in Git without merge conflicts!
-
-## 5.7 Layer 4 — The 3-Stage Formal Verification Engine (`core/parser_adapter.py`, `validation/rules.py`)
-During preflight testing, we discovered a critical quirk in Open-MBEE `sysml-sdk 0.3.1`:
-- Syntax errors crash immediately during `Model.from_toolkit(...)`.
-- **HOWEVER**, unresolved references (like typing a port as `: NonExistentPort`) load **silently** without error until you actively traverse the AST pointer (`UnresolvedReference`)!
-
-Therefore, Layer 4 **ALWAYS runs 3 mandatory stages** (wrapped inside a 16 MB Windows worker thread stack helper `threading.stack_size(16 * 1024 * 1024)` + deterministic `LoadedModel.close()` C-heap session cleanup):
-1. **Stage 1:** Parse with Open-MBEE `sysml-sdk` + official OMG Standard Library (`MH-01`).
-2. **Stage 2:** Deep Reference Walker inspecting every `ownedRelationship`, `ownedTyping`, port, connection, flow, allocation, constraint, and requirement target (`MH-02`).
-3. **Stage 3:** Execute all semantic, wiring, math, redundancy, hierarchy, and provenance rules (`MH-03` through `MH-14`).
+- **Layer 3 (`core/assembler.py`):** Merges all requirements into one deduplicated `SemanticModelGraph`: resolves aliases (`"Flight Management Computer" → FMC`), keeps Logical/Physical hygiene clean, supports Black-Box SoI allocation (`SE-1`), auto-wires unilateral boundary ports across requirements (`SE-2`), and detects cross-requirement conflicts.
+- **Layer 5 (`core/emitter.py`):** Emits canonical UTF-8 LF `.sysml` across 3 notation styles (`vanilla`, `metadata_tags`, `semantic_dsl`) and 3 export formats (Single-File Cameo Bundle, Modular + Shared Libraries `.zip`, or Federated Owner Shards).
+- **Layer 4 (`core/parser_adapter.py`, `validation/rules.py`):** Runs **3 mandatory validation stages** inside a 16 MB Windows stack-safe worker thread with deterministic C-heap cleanup (`LoadedModel.close()`):
+  1. **Stage 1:** Parse with Open-MBEE `sysml-sdk` + OMG Standard Library (`MH-01`).
+  2. **Stage 2:** Deep Reference Walker inspecting every AST pointer (`MH-02`—catches silent `UnresolvedReference` defects that the raw parser doesn't raise until traversed!).
+  3. **Stage 3:** Execute all semantic, wiring, math, redundancy, hierarchy, and provenance rules (`MH-03`–`MH-14`).
 
 ---
 
-# Chapter 6: All 14 Verification Rules Explained (`MH-01` Through `MH-14`)
+# Chapter 6: All 14 Formal Verification Rules Explained (`MH-01` Through `MH-14`)
 
-Every rule in [`validation/rules.py`](validation/rules.py) has a dedicated fault-injection test model in `tests/broken_models/` proving it catches real engineering bugs!
+> **What You'll Learn in This Chapter**
+> Every single engineering check ModelHarness performs—translated into plain English—plus the real broken test models you can audit live in Studio to watch each rule catch defects red-handed.
 
-| Rule ID | Official Name | What Bug It Catches (Plain English) | Real-World Consequence If Missed | Profile |
+| Rule ID | Official Name | What Bug It Catches (Plain English) | Real-World Risk If Missed | Profile |
 | :---: | :--- | :--- | :--- | :---: |
-| **`MH-01`** | **OMG SysML v2 Syntax** | Missing semicolons, mismatched braces, invalid SysML v2 keywords (`ToolkitError`). | CATIA Magic / Cameo refuses to import the file at all. | General & Strict |
-| **`MH-02`** | **Deep Reference Integrity** | Pointing to a type, port, part, or requirement that does not exist (`UnresolvedReference`). | Silent broken links in Cameo (red unresolved proxies everywhere). | General & Strict |
-| **`MH-03`** | **Port Conjugation & Directionality** | Plugging `out` into `out` (missing `~` on receiver) OR plugging `~in` into `~in` (sender accidentally conjugated). | Reversed hardware/software interface—two boxes both trying to transmit on the same pin! | General & Strict |
-| **`MH-04`** | **Flow Endpoint & Payload Compatibility** | Sending a `MaintenanceLog` payload through a port declared to carry `FailureAlert`, or wiring incompatible port types. | Data corruption or runtime deserialization crash on the avionics bus. | General & Strict |
-| **`MH-05`** | **Requirement Satisfaction Coverage** | A requirement exists in the model, but **no** part/block has a `satisfy` relationship fulfilling it. Also computes **Reverse Traceability (`SE-4`)** flagging untraced "gold-plated" hardware! | You forgot to build a customer requirement—or built unapproved mystery hardware! | General & Strict |
-| **`MH-06`** | **V-Model Verification Closure** | A requirement has no `verify` case, OR its `@VerificationSpec` method isn't one of the 4 official IADT methods (`Inspection`, `Analysis`, `Demonstration`, `Test`). | Regulators reject certification because there's no proof the requirement will be tested. | General & Strict |
-| **`MH-07`** | **Bound Constraint Discipline** | Floating/unbound constraints that aren't tied to actual part attributes (`actualLatency <= maxLatency` with no inputs wired!). | "Paper math" that looks nice in a diagram but never actually checks real component numbers. | General & Strict |
-| **`MH-08`** | **System Boundary Discipline** | An `ExternalActor` (outside the system) illegally bypassing the `SystemOfInterest` boundary to connect straight to an internal LRU without a boundary port + `bind`. | Broken ICD boundary—nobody owns the external aircraft connector pinout! | General & Strict |
-| **`MH-09`** | **DAL-Gated Redundancy (No SPOF)** | A safety-critical **`DAL-A` or `DAL-B`** flow has 0 switches, only 1 switch, or 2 switches wired in series (so removing 1 switch breaks all paths!). **Smart Exemption:** `DAL-C`/`DAL-D`/`DAL-E`/`QM` single-switch flows PASS with zero false positives! | Single lightning strike or switch power loss wipes out flight controls! | General & Strict |
-| **`MH-10`** | **Quantitative Budget Rollup (Unit-Aware Math)** | Evaluates every `assert constraint` mathematically using real unit conversion (`ms ↔ s`, `kg ↔ g ↔ lb`, `W ↔ mW ↔ kW`, `degC ↔ K` affine `+273.15`, `MBps ↔ Mbps`, `pct * pct` availability products) and checks `<=`, `<`, `>=`, `>`, `==` with exact margin! | Aircraft system misses timing deadline (`220 ms > 200 ms`, margin `-20 ms`) or exceeds rack mass/power limit! | General & Strict |
-| **`MH-11`** | **Derivation & Scale Hygiene** | Orphan derived requirements missing a parent `#derivation` link, OR total element count exceeding **CATIA Magic Community Edition's 500-element cap** (`WARN` above 350, `ERROR` above 500). | Untraceable requirement creep or a model that refuses to load in Cameo CE. | General & Strict |
-| **`MH-12`** | **Provenance & Suspect Link Detection** | Missing required `@Provenance` fields (`req_id`, `source_text_hash`, `approver_id`, `rationale`, etc.), OR the `source_text_hash` stored in the `.sysml` model **no longer matches** the current requirement text in the CSV/Excel/ReqIF file! | Requirements drifted in DOORS/Excel after modeling—your blueprint is silently obsolete! | **Strict Only** |
-| **`MH-13`** | **Pack Slot Anatomy & Multi-Edge Closure** | Checks that pack-governed requirements populated mandatory anatomy slots (including co-required triads like `[event_trigger, input_interface, response_timing]`) and emitted all required traceability edges (`allocate`, `satisfy`, `refine`, `verify`). | Incomplete event-triggered specifications slip into design without defining which port triggers them. | Pack-Active |
-| **`MH-14`** | **Hierarchy Ordering & Vertical Budget Conservation** | Checks that child requirements never claim a higher tier than their parent (e.g., `Level1_System` derived from `Level3_Subsystem` = illegal!) AND verifies vertical budget conservation across parent-child specs (e.g., child cold-soak `-40 degC` violates parent `-55 degC` envelope!). | Subsystem team secretly relaxes a budget, breaking the parent system guarantee! | Pack-Active |
+| **`MH-01`** | **OMG SysML v2 Syntax** | Missing semicolons, mismatched braces, invalid SysML v2 grammar (`ToolkitError`). | CATIA Magic refuses to import the file. | General & Strict |
+| **`MH-02`** | **Deep Reference Integrity** | Typing a part, port, or requirement to a name that doesn't exist (`UnresolvedReference`). | Silent red broken proxies inside Cameo. | General & Strict |
+| **`MH-03`** | **Port Conjugation & Direction** | Wiring `out` to `out` (missing `~` on receiver) OR `~in` to `~in` (sender accidentally conjugated). | Two boxes transmitting into each other on the same pin! | General & Strict |
+| **`MH-04`** | **Flow Endpoint & Payload Match** | Sending `MaintenanceLog` through a port typed for `FailureAlert`, or mismatched port defs. | Data corruption or bus runtime crash. | General & Strict |
+| **`MH-05`** | **Requirement Satisfaction & Reverse Trace** | Requirement with zero `satisfy` links—plus **Reverse Trace (`SE-4`)** flagging untraced "gold-plated" hardware. | Missed customer capability or unapproved mystery hardware. | General & Strict |
+| **`MH-06`** | **V-Model Verification Closure** | Requirement missing a `verify` case or using an invalid method outside IADT. | Regulators reject certification (no proof of test). | General & Strict |
+| **`MH-07`** | **Bound Constraint Discipline** | Floating math constraints not wired to actual hardware attributes. | "Paper math" disconnected from real component numbers. | General & Strict |
+| **`MH-08`** | **System Boundary Discipline** | External actor bypassing the `SystemOfInterest` boundary to wire directly to an internal LRU without `bind`. | Broken external ICD ownership and connector pinout. | General & Strict |
+| **`MH-09`** | **DAL-Gated Redundancy (No SPOF)** | `DAL-A`/`DAL-B` flow routed through 0 switches, 1 switch, or series switches. *(Smartly exempts `DAL-C`/`D`/`E`/`QM`!)* | Single switch outage wipes out flight controls! | General & Strict |
+| **`MH-10`** | **Unit-Aware Quantitative Budgets** | Evaluates every `assert constraint` with SI + affine units (`ms/s`, `kg/lb`, `W/kW`, `degC/K`, `pct*pct`) and exact margin. | Missed deadline (`220 > 200 ms`), overweight or overheating rack. | General & Strict |
+| **`MH-11`** | **Derivation & Scale Hygiene** | Orphan derived requirements missing parent `#derivation`, OR element count exceeding Cameo CE's 500-element cap. | Untraceable scope creep or Cameo CE refusal to load. | General & Strict |
+| **`MH-12`** | **Provenance & Suspect Links** | Missing `@Provenance` metadata OR `source_text_hash` no longer matching the requirement CSV/ReqIF text. | Silent requirement drift—blueprint no longer matches contract! | **Strict Only** |
+| **`MH-13`** | **Pack Anatomy & Multi-Edge Closure** | Missing mandatory pack anatomy slots/triads or missing multi-edge traceability (`allocate`, `satisfy`, `refine`, `verify`). | Incomplete event-triggered specs slipping into design. | Pack-Active |
+| **`MH-14`** | **Hierarchy Ordering & Conservation** | Child claiming higher tier than parent (`L1` under `L3`) OR child relaxing a parent budget envelope. | Subsystem silently violates parent system guarantee. | Pack-Active |
 
-### Understanding `--profile general` vs. `--profile strict`
-- **`general` profile:** Designed for **Day-2 Audit Mode on ANY hand-authored CATIA Magic / Cameo `.sysml` export**—even models created completely outside ModelHarness that don't have `@Provenance` tags! It skips `MH-12` cleanly while still enforcing syntax, deep refs, `~Port` conjugation, boundary discipline, DAL-A redundancy, and unit-aware math (`MH-01`..`MH-11`).
-- **`strict` profile:** Designed for **governed ModelHarness baselines** and **Suspect Link audits**—enforces all rules including full `@Provenance` metadata and cryptographic `source_text_hash` cross-checking against your CSV/ReqIF source (`MH-12`).
+### `general` vs. `strict` Profiles Made Simple
+- **`general` profile:** Use on **any hand-authored Cameo `.sysml` export** created outside ModelHarness (skips `@Provenance` `MH-12` cleanly while enforcing `MH-01`–`MH-11`).
+- **`strict` profile:** Use on **governed ModelHarness baselines** and **Suspect Link audits** (enforces all rules including cryptographic `source_text_hash` verification).
 
-## 6.2 Seeing Real Bugs Caught Red-Handed (`tests/broken_models/`)
-Here is an actual broken `.sysml` file from [`tests/broken_models/broken_mh03_backwards_conjugation.sysml`](tests/broken_models/broken_mh03_backwards_conjugation.sysml). Notice how subtle this real aerospace bug is to the naked eye:
-
+### Live Broken Models You Can Test in `Audit & ECR` (`tests/broken_models/`)
+For example, [`broken_mh03_backwards_conjugation.sysml`](tests/broken_models/broken_mh03_backwards_conjugation.sysml) compiles with **zero syntax errors**, yet wires `out → out`:
 ```sysml
-part def FMC :> LRU {
-    port alertOut : AlertPort;      // out item alert : FailureAlert
-}
-part def CAS :> LRU {
-    /* DEFECT: Missing ~ conjugation on receiver port! */
-    port alertIn : AlertPort;       // BUG! Also 'out' instead of '~AlertPort' ('in')!
-}
+part def FMC :> LRU { port alertOut : AlertPort; }    // out item alert : FailureAlert
+part def CAS :> LRU { port alertIn : AlertPort; }     // BUG: missing ~ conjugation!
 ```
-- **Why regex fails here:** Both lines look like valid SysML v2 syntax! Even Open-MBEE `sysml-sdk`'s parser loads this file with **ZERO syntax errors**!
-- **How ModelHarness catches it:** Layer 4 walks the real AST `connect` and `flow` endpoints, checks `ConjugatedPortTyping` on both ends, sees `out → out` (`direction_mismatch`), and immediately flags **`MH-03 ERROR`**—and in the **Excel ICD sheet**, marks that row `[MISMATCH] out -> out`!
-
-### Complete Catalog of All 14 Fault-Injection Test Models
-You can run **any** of these live in Studio (`Day-2 Audit & ECR Lab → Read-Only Audit`) during a demo:
-1. `broken_mh01_syntax_error.sysml` — Invalid SysML v2 grammar (`MH-01`)
-2. `broken_mh02_unresolved_ref.sysml` — Port typed by a non-existent `GhostPort` (`MH-02` Stage 2 Deep Walker)
-3. `broken_mh03_backwards_conjugation.sysml` — Missing `~` on receiver `CAS.alertIn` (`MH-03`)
-4. `broken_mh03_sender_conjugated.sysml` — Accidental `~` on sender `FMC.alertOut` (`MH-03`)
-5. `broken_mh04_payload_mismatch.sysml` — Wrong item payload flowing across a typed port (`MH-04`)
-6. `broken_mh05_unsatisfied_req.sysml` — Requirement with zero `satisfy` links (`MH-05`)
-7. `broken_mh06_missing_verify.sysml` — Requirement missing `verify` case (`MH-06`)
-8. `broken_mh07_floating_constraint.sysml` — Unbound math constraint not wired to attributes (`MH-07`)
-9. `broken_mh08_boundary_bypass.sysml` — External actor wired straight to internal LRU (`MH-08`)
-10. `broken_mh09_dala_single_switch_spof.sysml` — `DAL-A` flow routed through only 1 switch (`MH-09`)
-11. `broken_mh10_latency_budget_exceeded.sysml` — Latency chain sums higher than limit (`MH-10`)
-12. `broken_mh10_mixed_units_exceeded.sysml` — Mixed `s` + `ms` chain exceeds budget after SI conversion (`MH-10`)
-13. `broken_mh11_orphan_derived_req.sysml` — Derived requirement missing parent `#derivation` (`MH-11`)
-14. `broken_mh12_missing_provenance.sysml` — Missing `@Provenance` metadata under `strict` profile (`MH-12`)
-
+ModelHarness's AST validator catches `MH-03 ERROR (direction_mismatch)` immediately and marks the Excel ICD row `[MISMATCH] out -> out`. All 14 fault models are pre-loaded in Studio's **Audit & ECR → Read-Only 14-Rule Audit** dropdown (`broken_mh01` through `broken_mh12`, including mixed-unit overflow and single-switch SPOF)!
 
 ---
 
-# Chapter 7: Advanced Capabilities That Set ModelHarness Apart
+# Chapter 7: Enterprise Capabilities Made Simple
 
-Once you understand the 6-layer pipeline and the 14 rules, these **7 advanced capabilities** are what transform ModelHarness from a student prototype into an enterprise-grade Systems Engineering platform.
+> **What You'll Learn in This Chapter**
+> The 7 enterprise capabilities that move ModelHarness beyond a demo into a production MBSE platform: pluggable YAML Governance Packs, 3 live SysML v2 notation styles, lossless Day-2 Cameo merging, plain-English AST diffs, BFS Blast Radius, What-If ECR simulation, and AST-generated reports.
 
-## 7.1 Declarative YAML Governance Packs (`packs/`) & Zero-Code Domain Portability
-Most engineering tools hardcode one company's rules directly inside Python/Java code. If a new program (say, Satellites instead of Avionics) uses different terminology, different safety levels (`ASIL-D` instead of `DAL-A`), or different rules, you have to rewrite the software.
+## 7.1 Zero-Code Domain Portability via YAML Governance Packs (`packs/`)
+Instead of hardcoding avionics rules inside Python, ModelHarness separates **Engine (Python + Rust)** from **Policy (YAML Packs under `packs/<pack_id>/`)**:
+- **`ears_incose_default`:** Clean ISO/IEC/IEEE 29148 + INCOSE + EARS baseline (Pilots 1 & 2).
+- **`structured_slot_profile`:** Strict 4-category anatomy matrix, 13 typed slots, co-required event triads, and 3-tier vertical conservation laws (Pilot 3).
+- **Proven Third-Domain Portability:** Automated test `test_vr2_zero_code_third_domain_spacecraft_thermal_and_power_pack_portability` builds and verifies a brand-new **Spacecraft Thermal & Electrical Power** pack (`-135 degC` cryogenic + bus `W`) with **zero Python edits**!
 
-ModelHarness cleanly separates **Mechanism (Python + Rust)** from **Policy (YAML Governance Packs)**! Each pack lives in its own folder under `packs/<pack_id>/`:
-- `pack.yaml` — Assurance levels, vague-word blacklist, rigor rules (`SE-6`), hierarchy levels (`L1/L2/L3`), conservation laws (`additive`, `worst_case_min`, `probabilistic_product`), and metric definitions (`latency`, `mass`, `power`, `temperature`, `availability`, `data_rate`).
-- `grammar_slots.yaml` — Requirement categories (`functional_performance`, `design`, `environmental`, `suitability`), mandatory slots, and co-required triads.
-- `ontology_profile.yaml` — How concepts map onto SysML v2 stereotypes (`@ResourceArtifact`, `#resourceArtifact`, etc.).
-- `glossary.yaml` — Canonical component names, aliases, boundary roles (`soi`/`internal`/`external`), and base types.
-- `examples.yaml` — Approved few-shot examples for Store 3 RAG.
-- `rules/01_entities.yaml` .. `05_relationships.yaml` — Architecture Decision Tables compiled into `zen-engine` JDM.
-- `libraries/*.sysml` — Optional domain-specific SysML v2 profile libraries (`ConceptProfileLibrary.sysml`).
+## 7.2 Three Live SysML v2 Notation Projections
+Switch the **`Notation:`** dropdown in Row 2 of Studio at any time to re-emit the exact same underlying model in three valid OMG SysML v2 styles (all passing `14/14` rules):
+1. **`vanilla`** — Pure standard SysML v2 (`part gpmFlight : GpmFlight;`).
+2. **`metadata_tags`** — Rich ontology annotations (`@ResourceArtifact;`, `#refine connection`, `@Rationale`).
+3. **`semantic_dsl`** — Domain-specific keywords via OMG `SemanticMetadata` (`#resourceArtifact part gpmFlight : GpmFlight;`).
 
-**Two Packs Ship Out of the Box:**
-1. **`ears_incose_default`** — Clean open ISO/IEC/IEEE 29148 + INCOSE + EARS baseline (powers Pilots 1 & 2).
-2. **`structured_slot_profile`** — Strict 4-category anatomy matrix, 13 typed slots, 8 canonical avionics archetypes, co-required event-trigger triads, and 3-tier vertical conservation laws (powers Pilot 3).
-
-**Proven Zero-Code Portability:** In `tests/test_v2_1_packs_incremental_and_service.py`, test `test_vr2_zero_code_third_domain_spacecraft_thermal_and_power_pack_portability` dynamically creates a brand-new **Spacecraft Thermal & Electrical Power YAML Pack** (`Mission → Spacecraft → Payload`, `-135 degC` cryogenic survival + bus `W` power conservation) and compiles + verifies it end-to-end with **ZERO Python code edits**!
-
-## 7.2 Three SysML v2 Notation Projections (From One Model Graph!)
-Different companies prefer different SysML v2 visual styles. From the **exact same neutral `SemanticModelGraph`**, ModelHarness can emit any of **3 valid OMG SysML v2 projections** (you can even toggle them live in the top bar of ModelHarness Studio!):
-1. **`vanilla`** — Pure, unadorned standard OMG SysML v2 (`part gpmFlight : GpmFlight;`). Maximum portability across every tool.
-2. **`metadata_tags`** — Attaches formal `@ConceptTag` metadata annotations (`@ResourceArtifact;`, `#refine connection`, `#trace connection`, `@Rationale`) inside elements for rich ontology tagging.
-3. **`semantic_dsl`** — Uses OMG `Metaobjects::SemanticMetadata` domain keywords directly in front of declarations (`#resourceArtifact part gpmFlight : GpmFlight;`, `#systemFunction perform action ...`)—turning SysML v2 into a clean, domain-specific engineering language!
-
-All 3 projections parse cleanly in Open-MBEE `sysml-sdk` and pass **14/14 rules**!
-
-## 7.3 Lossless Day-2 Baseline Merging (`core/baseline_merger.py`)
-**The #1 Question on Day 2:** *"We imported your starter `.sysml` model into CATIA Magic, and then our mechanical and thermal teams added custom packages (`package UserExtensions`, `ThermalBracket`, trade studies) inside Cameo. Now a requirement changed in DOORS—if we re-run ModelHarness, will it wipe out our Cameo work?"*
-
-**Answer: NO!** When you pass `--baseline existing_cameo.sysml` to `mh compile`:
-1. `extract_unmanaged_slices()` locates all human-authored packages outside ModelHarness's managed sections (`Requirements`, `Logical`, `Physical`, `Verification`) using byte-accurate slicing that works identically on **Windows CRLF (`\r\n`)** AND **Linux LF (`\n`)** files!
-2. It merges the updated delta requirement(s) with the untouched baseline requirements.
-3. It re-injects all human-authored packages verbatim!
-4. **Mathematical Idempotency Law (`SA-5`):** Merging the same delta twice produces the exact same file hash: `SHA256(merge(merge(B, D), D)) == SHA256(merge(B, D))`.
+## 7.3 Lossless Day-2 Cameo Baseline Merging (`--baseline`)
+When mechanical or thermal teams add custom packages (`package UserExtensions`, trade studies) inside CATIA Magic, running `mh compile --baseline existing_cameo.sysml` extracts unmanaged human-authored slices byte-accurately across **Windows CRLF** and **Linux LF**, updates only changed requirements, and preserves all custom Cameo packages verbatim—with mathematical **idempotency** (`merge(merge(B, D), D) == merge(B, D)`).
 
 ## 7.4 Plain-English 10-Bucket AST Semantic Diff (`validation/semantic_diff.py`)
-Comparing two `.sysml` files with `git diff` is noisy—reordering lines or changing whitespace triggers false diffs. ModelHarness parses **both** `.sysml` revisions into real Open-MBEE `sysml-sdk` ASTs and compares them semantically across **10 engineering buckets**:
-1. Parts & LRUs
-2. Ports & Conjugation *(catches `~AlertPort` flipped to `AlertPort` immediately!)*
-3. Connections & Bindings
-4. Directed Flows & Payloads
-5. Constraints & Budgets
-6. Requirements & Text
-7. `satisfy` Links
-8. `verify` Cases & IADT Methods
-9. States & Actions
-10. Allocations, Derivations, Refines & Traces
+Compares two parsed `sysml-sdk` ASTs across 10 engineering buckets (Parts, Ports & Conjugation, Connections, Flows, Constraints, Requirements, Satisfy, Verify, States/Actions, Allocations/Derivations) and prints plain-English summaries like *"Port conjugation modified on `CAS::alertIn`: `~AlertPort` → `AlertPort`."*
 
-Output is plain English: e.g., *"Port conjugation modified on `CAS::alertIn`: `~AlertPort` (conjugated) → `AlertPort` (non-conjugated)."*
+## 7.5 Transitive BFS Blast Radius & Interactive What-If ECR Lab
+When a requirement changes (e.g., tightening `L2-CCS-005` from `145 ms` to `40 ms`), ModelHarness runs a **Breadth-First Search (BFS)** over the parsed AST dependency graph (`derive`, `trace`, `satisfy`, `allocate`, `refine`, `flow`, `verify`) to list every affected child requirement, LRU, wire, and **exact V&V test case that must be re-run**.
+In Studio's **Audit & ECR → What-If ECR & SPOF Lab**, you can test both spec tightening and **DAL-A switch outages (`ACS_B`)** safely in an isolated temporary copy before touching your Cameo model!
 
-## 7.5 Transitive BFS Change Impact / Blast Radius (`validation/blast_radius.py`)
-When a requirement changes (e.g., `L2-CCS-005` in Pilot 3), how do you know what else in the aircraft is affected?
-ModelHarness builds an in-memory dependency graph directly from the parsed AST (`derive`, `trace`, `satisfy`, `allocate`, `refine`, `flow`, `verify`) and runs a **Breadth-First Search (BFS)** starting from the changed requirement ID(s):
-- **Impacted Requirements:** Walks downward through child derived specs (`L2-CCS-005 → L3-CCS-006, L3-CCS-007`).
-- **Impacted LRUs / Blocks:** Finds every hardware box satisfying or allocated from those requirements (`rdcAirData`, `gpmFlight`, `acsA`, `acsB`, `fcmPrimary`, `gduPrimary`).
-- **Impacted Flows & Ports:** Identifies every wire/signal touching those blocks.
-- **V&V Verification Cases to Re-Run:** Lists the exact formal tests that must be re-executed for recertification (`VerifyL2Ccs005`, `VerifyL3Ccs006`, `VerifyL3Ccs007`)!
-
-## 7.6 Interactive What-If ECR & Switch Outage Simulator (`service/studio_ops.py`)
-Exclusive to **ModelHarness Studio**, engineers don't have to edit their real Cameo model to test an Engineering Change Request (ECR):
-1. **Spec Drift What-If:** Pick any requirement (`L2-CCS-005`), edit its limit (`145 ms → 40 ms`), and click **Simulate ECR Impact** → instantly computes:
-   - Word-by-word red/green diff,
-   - Live proposed budget margin (`55 ms` actual vs `40 ms` proposed = **`-15 ms BUDGET EXCEEDED`**),
-   - Real `MH-12` Suspect Link hash mismatch, and
-   - Full Transitive V&V Blast Radius (`43` impacted elements, `3` test cases to re-run)!
-2. **DAL-A Switch Outage SPOF Drill:** Pick a switch (`ACS_B`) and click **Simulate Switch Outage** → reroutes traffic onto surviving switch `ACS_A` in an isolated temporary model and runs real `sysml-sdk` `MH-09` validation so you watch real Single-Point-of-Failure diagnostics light up!
-
-## 7.7 AST-Driven Engineering Reports & 3 Pure-Python SVGs (`validation/reports.py`, `validation/svg_views.py`)
-Every single deliverable is generated directly from the validated `sysml-sdk` AST (never from stale CSV copies!):
-- **4-Sheet Excel Workbook (`ModelHarness_Report.xlsx`):**
-  1. `RTM` (Requirements Traceability Matrix with exact `@TracedTo` joins and Suspect Flag)
-  2. `ICD` (Interface Control Document showing real `out → in` vs `[MISMATCH] out → out` conjugation + flow-only latency budgets)
-  3. `N2_Matrix` (Component-to-Component interaction grid)
-  4. `Audit_Log` (All 12 or 14 rules with error/warning counts & notes)
-- **Standalone HTML Engineering Report (`ModelHarness_Report.html`):** Embeds crisp vector SVGs + tables in one email-ready file.
-- **3 Zero-Dependency Interactive XML SVGs:**
-  1. **SE Vee Lifecycle Closure Diagram** (`SRR → SFR/PDR → CDR → TRR/SVR`)
-  2. **Multi-Edge Requirement Traceability Diagram** (`derive/trace`, `refine/allocate`, `satisfy`, `assert constraint`, `verify`)
-  3. **Physical Interconnection Block Diagram (IBD)** with external actors, SoI boundary proxy ports, dashed internal `bind` delegation, de-overlapped flow labels, `>20`-part neighborhood scoping (`SA-6`), and bottom budget margin strip!
+## 7.6 AST-Driven Excel/HTML Deliverables & Upgraded Cameo SVGs
+Every export comes directly from the validated `sysml-sdk` AST (available in one click from Row 2 of Studio):
+- **4-Sheet Excel Workbook (`.xlsx`):** `RTM`, `ICD`, `N2_Matrix`, and `Audit_Log`.
+- **Standalone HTML Report (`.html`):** Self-contained executive review page embedding crisp diagrams and tables.
+- **3 Cameo-Styled Interactive XML SVGs:** `IBD Diagram` (chamfered OMG pentagon frame, live AST attribute compartments inside blocks, `Base Port (out)` vs `Conjugated (~in)` ports, `>20`-part scoping), `Req Trace`, and `SE Vee Closure`.
 
 ---
 
 # Chapter 8: Complete Walkthrough of All 4 Built-In Projects
 
-Knowing the exact story and numbers behind all 4 built-in projects makes your demo effortless.
+Switch between all 4 ready-to-explore projects at any time using the **`Model:`** dropdown in Row 2 (or **`MODEL EXPLORER → Projects`**).
 
-## Project 1: Flight Alert (`FMC → CAS`) — *The Clean Starter Story*
-- **Files:** `tests/inputs/pilot1_reqs.csv` + `pilot1_signed.json` + `tests/golden/pilot1_fmc_cas.sysml`
-- **Pack:** `ears_incose_default` | **Validation:** `12/12 PASS`
-- **The Story (2 Requirements):**
-  1. `SYS-ALERT-001` *(Top-Level, DAL-A, Test)*: Avionics Alert System notifies flight crew of critical sensor failures within certified latency limits.
-  2. `REQ-FMC-001` *(Derived from `SYS-ALERT-001`, DAL-A, Test)*: *"When the FMC detects a sensor failure, the FMC shall transmit a Failure Alert to the CAS within 200 ms."*
-- **What It Proves:**
-  - Compound requirement preservation (`SensorFailure` state + `FailureAlert` flow + `200 ms` budget stay linked!).
-  - Exact Port Conjugation (`FMC.alertOutA : AlertPort` → `CAS.alertInA : ~AlertPort`).
-  - Dual-redundant `DAL-A` switches (`ACS_A` & `ACS_B`).
-  - Exact Latency Math: **`40 ms (FMC) + 50 ms (ACS) + 60 ms (CAS) = 150 ms <= 200 ms`** (**Margin: `+50 ms`**).
+## Project 1: Flight Alert (`FMC → CAS`) — *Best Starter Project*
+- **Pack:** `ears_incose_default` | **Verdict:** `PASS 12/12` | **Requirements:** 2 (`SYS-ALERT-001`, `REQ-FMC-001`)
+- **What It Demonstrates:** Compound requirement preservation (`SensorFailure` state + `FailureAlert` flow + `200 ms` budget stay linked), exact `AlertPort → ~AlertPort` conjugation, dual `DAL-A` switches (`ACS_A` & `ACS_B`), and latency rollup `40 + 50 + 60 = 150 ms <= 200 ms` (**Margin `+50 ms`**).
 
-## Project 2: ARINC 664 IMA Platform — *Multi-Requirement Merging & DAL-D Exemption*
-- **Files:** `tests/inputs/pilot2_reqs.csv` + `pilot2_signed.json` + `tests/golden/pilot2_arinc664.sysml`
-- **Pack:** `ears_incose_default` | **Validation:** `12/12 PASS`
-- **The Story (7 Interconnected Requirements):**
-  - `SYS-IMA-001` *(Parent)*: Top-level IMA platform spec.
-  - `REQ-IMA-001`: `CCR` houses `GPM` and executes air data monitoring (`Inspection`).
-  - `REQ-IMA-002`: External `AirDataSensor` sends `AirDataSample` through the **SoI boundary port** into `RDC` within **`20 ms`** (`20 <= 20 ms`, `0 ms` margin).
-  - `REQ-IMA-003` & `REQ-IMA-004`: `RDC` sends `AirDataFrame` to `GPM` over **dual-redundant `ACS_A` + `ACS_B`** (`DAL-A`) within **`100 ms`** (`20 + 25 + 25 = 70 ms <= 100 ms`, `+30 ms` margin).
-  - `REQ-IMA-005`: When `GPM` detects `AirDataFault`, it transmits `FlightAlert` to `CAS` over dual switches (`DAL-A`) within **`150 ms`** (`100 ms <= 150 ms`, `+50 ms` margin).
-  - `REQ-IMA-006` *(THE CLEVER ONE!)*: `GPM` sends `MaintenanceLog` to `MaintenanceTerminal` over a **SINGLE switch (`ACS_A`)** with criticality **`DAL-D`** (`Demonstration`).
-- **What It Proves:**
-  - Zero duplicate `part def`s when merging 7 requirements referencing shared LRUs (`RDC`, `GPM`, `ACS_A`, `ACS_B`).
-  - **Smart DAL-Gated Redundancy (`MH-09`):** `DAL-D` single-switch maintenance traffic **PASSES with zero false alarms**, while `DAL-A` flows strictly enforce dual disjoint switches!
+## Project 2: ARINC 664 IMA Platform — *Multi-Requirement Merging & Smart DAL-D Exemption*
+- **Pack:** `ears_incose_default` | **Verdict:** `PASS 12/12` | **Requirements:** 7 (`SYS-IMA-001` + `REQ-IMA-001`..`006`)
+- **What It Demonstrates:** Cleanly merges 7 requirements sharing `RDC`, `GPM`, `ACS_A`, and `ACS_B` with zero duplicate `part def`s, enforces SoI boundary entry for external `AirDataSensor`, and proves **`REQ-IMA-006` (`DAL-D` single-switch `MaintenanceLog`) passes `MH-09` with zero false alarms** while `DAL-A` flows strictly require dual switches.
 
-## Project 3: Common Core Avionics (8 LRUs) — *The Flagship Enterprise Benchmark*
-- **Files:** `tests/inputs/pilot3_ccs_reqs.csv` + `pilot3_ccs_signed.json` + `outputs/pilot3_ccs/Pilot3_ModularAvionics_CCS_bundled.sysml`
-- **Pack:** `structured_slot_profile` | **Projection:** `@metadata_tags` (also passes `vanilla` & `semantic_dsl`) | **Validation:** `14/14 PASS` | **Elements:** `225` semantic (`338` bundled) `< 500` Cameo Community cap | **Traceability:** `100%` Forward / `100%` Backward.
-- **All 9 Tiered Requirements (`Level1 → Level2 → Level3`) & Their Live TPM Budgets:**
+## Project 3: Common Core Avionics (8 LRUs) ★ — *Flagship Enterprise Benchmark*
+- **Pack:** `structured_slot_profile` | **Verdict:** `PASS 14/14` | **Elements:** `225` semantic (`338` bundled) `< 500` Cameo CE cap | **Traceability:** `100% / 100%`
 
-| Req ID | Tier | Parent | Category | DAL | What It Requires | Live TPM Math Check |
+| Req ID | Tier | Parent | Category | DAL | Summary | Live TPM Math Result |
 | :--- | :--- | :--- | :--- | :---: | :--- | :--- |
-| **`L1-CCS-001`** | L1 System | *(Root)* | Functional/Perf | DAL-A | Black-box `CommonCoreSystem` distributes flight-critical telemetry `<= 150 ms` | Parent envelope (`150 ms`) |
-| **`L1-CCS-002`** | L1 System | *(Root)* | Suitability | DAL-A | `CommonCoreSystem` dispatch availability `>= 99.5%` | `99.85% × 99.85% = 99.70% >= 99.5%` (**+0.20% PASS**) |
-| **`L2-CCS-003`** | L2 Prime | `L1-CCS-001` | Design | DAL-A | `CCR_Cabinet` houses `GPM_Flight`, mass `<= 28 kg`, power `<= 180 W` | Mass `22 <= 28 kg` (**+6 kg**); Power `130 <= 180 W` (**+50 W**) |
+| **`L1-CCS-001`** | L1 System | *(Root)* | Functional/Perf | DAL-A | Black-box `CommonCoreSystem` distributes critical telemetry `<= 150 ms` | Parent envelope (`150 ms`) |
+| **`L1-CCS-002`** | L1 System | *(Root)* | Suitability | DAL-A | Dispatch availability `>= 99.5%` | `99.85% × 99.85% = 99.70% >= 99.5%` (**+0.20% PASS**) |
+| **`L2-CCS-003`** | L2 Prime | `L1-CCS-001` | Design | DAL-A | `CCR_Cabinet` houses `GPM_Flight`, `<= 28 kg`, `<= 180 W` | `22 <= 28 kg` (**+6 kg**); `130 <= 180 W` (**+50 W**) |
 | **`L2-CCS-004`** | L2 Prime | `L1-CCS-001` | Functional/Perf | DAL-A | External `AirDataSensor` → `RDC_AirData` boundary acquire `<= 20 ms` | `15 <= 20 ms` (**+5 ms PASS**) |
 | **`L2-CCS-005`** | L2 Prime | `L1-CCS-001` | Functional/Perf | DAL-A | `RDC_AirData` → `GPM_Flight` dual-channel (`ACS_A`/`ACS_B`) `<= 145 ms` | `55 <= 145 ms` (**+90 ms PASS**) |
 | **`L3-CCS-006`** | L3 Subsys | `L2-CCS-005` | Functional/Perf | DAL-A | `GPM_Flight` → `FCM_Primary` via `ACS_A` & `ARS_Fwd` `<= 70 ms` | `67 <= 70 ms` (**+3 ms TIGHT!**) |
 | **`L3-CCS-007`** | L3 Subsys | `L2-CCS-005` | Functional/Perf | DAL-A | `GPM_Flight` → `GDU_Primary` crew alert via `ACS_A` & `ACS_B` `<= 75 ms` | `70 <= 75 ms` (**+5 ms TIGHT!**) |
-| **`L3-CCS-008`** | L3 Subsys | `L2-CCS-003` | Environmental | DAL-B | `RDC_AirData` operates in `ColdSoakMode` at `<= -55 degC` for `>= 2 h` | `-60 <= -55 degC` (**+5 degC PASS**, affine `K` verified!) |
-| **`L3-CCS-009`** | L3 Subsys | `L1-CCS-002` | Functional/Perf | DAL-D | `GPM_Flight` → `NMS_Server` health log via single `ACS_A` `<= 500 ms` | `80 <= 500 ms` (**+420 ms PASS**, DAL-D exempt!) |
+| **`L3-CCS-008`** | L3 Subsys | `L2-CCS-003` | Environmental | DAL-B | `RDC_AirData` cold-soak `<= -55 degC` for `>= 2 h` | `-60 <= -55 degC` (**+5 degC PASS**, affine `K`) |
+| **`L3-CCS-009`** | L3 Subsys | `L1-CCS-002` | Functional/Perf | DAL-D | `GPM_Flight` → `NMS_Server` health log via single `ACS_A` `<= 500 ms` | `80 <= 500 ms` (**+420 ms PASS**, DAL-D exempt) |
 
 ## Project 4: Incoming Draft Specs (Quarantine Demo)
-- **File:** `tests/inputs/demo_mixed_reqs.csv` (7 rows: **5 PASS, 2 QUARANTINED**)
-- **`REQ-BAD-001` (Blocked):** *"The avionics system shall respond **quickly** and **safely** under abnormal conditions."* → Blocked for subjective vague terms (`quickly`, `safely`) and missing measurable units!
-- **`REQ-BAD-002` (Blocked):** *"The flight system **should minimize** latency **efficiently** and **adequately**."* (Missing `DAL`, invalid V&V method `Review`, missing `Owner`, missing `shall`, unbounded `minimize`, vague `efficiently` & `adequately`!) → Blocked with exact remediation guidance!
+- **File:** `tests/inputs/demo_mixed_reqs.csv` (7 rows: **5 Cleared, 2 Blocked at SRR Gate**)
+- **`REQ-BAD-001`:** *"respond **quickly** and **safely**"* → Blocked for subjective vague words & missing thresholds.
+- **`REQ-BAD-002`:** *"should **minimize** latency **efficiently** and **adequately**"* (missing `DAL`, invalid `Review` method, missing `Owner`, missing `shall`) → Blocked with guided inline dropdown repairs!
 
 ---
 
-# Chapter 9: Full Software Architecture & Complete Codebase Map
+# Chapter 9: Full Software Architecture, Codebase Map & CLI Reference
 
-Here is how the entire `ModelHarness` repository is structured and what every single piece does.
+> **What You'll Learn in This Chapter**
+> How the entire codebase fits together from the React Studio frontend down to the Rust Open-MBEE `sysml-sdk` parser, where every key file lives, and every single `cli.py` command you need.
 
 ```mermaid
 flowchart TB
     subgraph UI["User Interfaces"]
-        REACT["frontend/ (React 19 + Vite + TypeScript)\n3-Pane ModelHarness Studio SPA\nServed at http://127.0.0.1:8090"]
-        STREAMLIT["ui/app.py + ui/view_helpers.py\nLegacy 4-Tab Streamlit Workbench\nServed at http://127.0.0.1:8501 or 8502"]
+        REACT["frontend/ (React 19 + Vite + TypeScript)\n3-Tier Framed ModelHarness Studio SPA\nArchitectural Light & Obsidian Dark"]
+        STREAMLIT["ui/app.py + ui/view_helpers.py\nLegacy 4-Tab Streamlit Workbench\nServed at http://127.0.0.1:8501"]
         CLI["cli.py (mh command)\nscreen, check, diff, compile, serve, demo, watch, push-cameo"]
         MCP["integrations/cameo_mcp_push.py\nJSON-RPC 2.0 Streamable HTTP Bridge\nto Cameo MCP Plugin (Port 18740)"]
     end
@@ -752,7 +638,7 @@ flowchart TB
     subgraph VAL["Verification, Diff, Blast Radius & Reports"]
         RULES["validation/rules.py (MH-01..MH-14)"]
         DIFF["validation/semantic_diff.py + blast_radius.py"]
-        RPT["validation/reports.py (Excel/HTML) + svg_views.py (3 SVGs)"]
+        RPT["validation/reports.py (Excel/HTML) + svg_views.py (3 Cameo SVGs)"]
     end
 
     REACT --> API
@@ -760,44 +646,23 @@ flowchart TB
     OPS & STREAMLIT & CLI & MCP --> PIPE & CORE & VAL
 ```
 
-## 9.1 Guided Tour of the ModelHarness Studio 3-Pane IDE (`http://127.0.0.1:8090`)
-When you open **ModelHarness Studio**, the interface works like a real professional engineering IDE (similar to CATIA Magic or VS Code) organized into **4 regions**:
-
-1. **Top Navy Command Bar:**
-   - Shows the active **Project Name**, live **Validation Badge** (`PASS 14/14` in green or `FAIL (N)` in red), **Governance Pack selector** (`ears_incose_default` / `structured_slot_profile`), **Notation Projection toggle** (`vanilla` / `@metadata_tags` / `#semantic_dsl`), and **Audit Profile** (`strict` / `general`).
-2. **Left Pane — Model Explorer Dock (`ExplorerDock.tsx`):**
-   - **Quick-Load Built-In Projects:** One-click switching between *Common Core Avionics (8 LRUs)*, *ARINC 664 IMA Platform*, *Flight Alert (FMC → CAS)*, and *Incoming Draft Specs (Quarantine Demo)*.
-   - **Collapsible Containment Tree:** Browse `Requirements`, `Physical Parts`, `Flows`, `Budgets (TPMs)`, and `V&V Cases` directly from the live parsed AST—with an instant search box (`Filter elements...`)! Clicking any item selects it in the Right Inspector.
-3. **Center Pane — 5-Tab Engineering Workspace:**
-   - **Tab 1 — `Overview & TPMs` (`OverviewTab.tsx`):** ISO/IEC/IEEE 15288 4-gate maturity bar (`SRR → SFR/PDR → CDR → TRR/SVR`), 4 executive KPI tiles (Traceability Closure, Cameo 500-Element Budget, V&V Closure, Rule Score), clickable **TPM Margin Bars** (color-coded green `PASS` vs amber `TIGHT` vs red `FAIL`), and 1-click deliverable download buttons (`.sysml`, 4-sheet `.xlsx`, `.html`, `.json`).
-   - **Tab 2 — `Specs & Quality` (`SpecsTab.tsx`):** Drag-and-drop `.csv` / `.xlsx` / `.reqif` / `.reqifz` uploader with automatic DOORS/Polarion column mapping, **Quarantine Alert Banner** with guided inline dropdown repairs (`DAL`, `IADT`, text fix) + **`Apply Fixes & Re-Screen`**, **3-Store RAG Preview** drawer, and **`Extract Architecture`** (live Ollama / Enterprise LLM extraction).
-   - **Tab 3 — `Allocate & SysML` (`AllocateTab.tsx`):** Gate 1 human review tables (Blocks/Functions, Ports/Flows/Switches, Parametric Budgets), mandatory rationale field on overrides, **`Seal Baseline (SHA-256) & Compile`** button, dark syntax-highlighted **SysML v2 Code Viewer** with copy/download, and **`5x Determinism Proof`** verifying identical SHA-256 hashes live!
-   - **Tab 4 — `Diagrams & Matrices` (`DiagramsTab.tsx`):** Interactive **IBD Diagram** (clicking any hardware block inside the SVG inspects it live on the right!), **Requirement Traceability Diagram**, **SE Vee Closure Diagram**, plus live AST-backed **RTM** and **ICD** searchable tables.
-   - **Tab 5 — `Day-2 Audit & ECR Lab` (`AuditLabTab.tsx`):** Three live engineering labs:
-     - *Read-Only Audit:* Upload any Cameo `.sysml` export OR pick any of the 14 built-in fault-injection samples.
-     - *What-If ECR & SPOF Simulator:* Edit a requirement spec limit (e.g., `145 ms → 40 ms`) to preview red/green word diff, proposed budget margin, `MH-12` Suspect Link, and BFS Blast Radius—OR simulate a `DAL-A` switch outage (`ACS_B`) to prove `MH-09` SPOF detection!
-     - *10-Bucket AST Semantic Diff & Cameo Folder Watch:* Plain-English comparison between two `.sysml` revisions and live scanning of local Cameo export folders.
-4. **Right Pane — Live Element Inspector (`ElementInspector.tsx`):**
-   - Updates instantaneously whenever you click an element in the Left Tree, a TPM Bar, or a block inside the IBD SVG! Shows the element's stereotype, typed attributes (`latency`, `mass`, `power`, `temperature`), color-coded ports (blue `out` vs green `~in` conjugated), linked requirements/flows/tests, and the exact SysML v2 snippet!
-
 ## Directory-by-Directory Map
-| Folder / File | Purpose & Key Contents |
+
+| Folder / File | Plain-English Purpose & Key Modules |
 | :--- | :--- |
-| **`core/`** | The 100% deterministic heart of ModelHarness:<br>• `schemas.py` — Immutable Pydantic v2 data contracts (`RequirementRow`, `IntentBundle`, `SignedBaseline`, `SemanticModelGraph`).<br>• `pack_loader.py` — Loads & SHA-256 hashes YAML Governance Packs (`packs/`), blocks path traversal (`SA-2`).<br>• `assembler.py` — Multi-requirement canonicalizer, alias merger, Black-Box SoI (`SE-1`), unilateral port auto-wiring (`SE-2`).<br>• `baseline_merger.py` — Lossless Day-2 `--baseline` merger preserving unmanaged Cameo packages across CRLF/LF.<br>• `emitter.py` — Canonical LF UTF-8 emitter for `vanilla`, `metadata_tags`, `semantic_dsl`, `--bundle`, `--partition-by owner`, and `.zip` libraries.<br>• `parser_adapter.py` — Open-MBEE `sysml-sdk 0.3.1` loader (16 MB Windows thread stack wrapper + Stage 2 Deep Reference Walker + affine unit converter + `LoadedModel.close()` C-heap cleanup). |
-| **`pipeline/`** | Left-Vee ingestion, bounded Layer 1 AI, Gate 1 & Layer 2 ADT:<br>• `quality_gate.py` — Layer 0 EARS, vagueness, slot screening, `SE-6` rigor, smart DOORS/Excel column alias mapper.<br>• `reqif_loader.py` — Pure-stdlib OMG ReqIF 1.2 XML & `.reqifz` ZIP loader with Billion Laughs XXE guard.<br>• `retriever.py` — 3-Store RAG (`rank-bm25` default; hybrid ChromaDB MMR + RRF when `EMBEDDING_MODEL` set).<br>• `extraction_cache.py` — Composite-key SQLite WAL extraction cache (`.cache/extractions.sqlite3`).<br>• `llm_adapter.py` — Dual-provider client (local Ollama + Enterprise OpenAI-compatible API) with `RAW_SYSML_LEAK_RE` AI firewall.<br>• `extractor.py` — Layer 1 dynamic pack-schema extractor + deterministic post-decode `verify_slot_grounding()`.<br>• `human_gate.py` — Gate 1 bidirectional SE tables (`bundle_to_se_tables` / `apply_se_tables_edit`), mandatory override rationale, SHA-256 sealing.<br>• `adt/` — Compiles YAML rules into Rust `zen-engine` JDM (`hit_policy: first` and `collect`). |
-| **`validation/`** | Right-Vee formal verification & reporting:<br>• `rules.py` — All 14 deterministic rules (`MH-01`..`MH-14`) across `general` and `strict` profiles.<br>• `semantic_diff.py` — 10-bucket plain-English AST diff.<br>• `blast_radius.py` — Transitive BFS downstream change impact & V&V re-test scoping.<br>• `reports.py` — AST-driven 4-sheet Excel (`openpyxl`), standalone HTML, Markdown, and JSON reports.<br>• `svg_views.py` — Pure-Python valid XML SVG renderers (V-Model, Requirement Trace, IBD with interactive click hooks). |
-| **`service/`** | Stateless backend service:<br>• `api.py` — Hardened stdlib `ThreadingHTTPServer` (`10 MB` payload cap, CORS, REST `/api/v1/*`, static SPA serving for `frontend/dist/`).<br>• `studio_ops.py` — Full Studio model snapshot builder, What-If ECR & Switch SPOF simulator, binary report streamer, watch folder scanner. |
-| **`frontend/`** | **ModelHarness Studio** (React 19 + Vite 6 + TypeScript + `lucide-react`):<br>• `src/App.tsx`, `src/api.ts`, `src/types.ts`, `src/styles.css` — 3-pane IDE shell.<br>• `src/components/` — `ExplorerDock`, `ElementInspector`, `OverviewTab`, `SpecsTab`, `AllocateTab`, `DiagramsTab`, `AuditLabTab`, `SysmlCodeViewer`.<br>• `dist/` — Built production static bundle served directly by `mh serve` (zero Node needed at runtime once built!). |
-| **`ui/`** | Legacy 4-tab Streamlit Workbench (`ui/app.py` < 750 lines + `ui/view_helpers.py`), preserved 100% intact for `mh demo` and `AppTest` regression suites. |
-| **`integrations/`** | `cameo_mcp_push.py` — Open-source Cameo MCP JSON-RPC 2.0 Streamable HTTP push bridge (`mh push-cameo`). |
-| **`packs/` & `libraries/`** | Declarative YAML Governance Packs (`ears_incose_default/`, `structured_slot_profile/`) and reusable SysML v2 base libraries (`AvionicsLibrary.sysml`, `TraceabilityLibrary.sysml`, `ConceptProfileLibrary.sysml`). |
-| **`cli.py`** | Unified `mh` command-line tool (`screen`, `check`, `diff`, `compile`, `serve`, `demo`, `watch`, `push-cameo`). |
-| **`tests/` & `preflight_tests/`** | **9 automated test suites (`83` verified tests!)** covering preflight toolchain, all 14 fault-injected broken models, 10/10 determinism, QA hardening regressions, live Ollama E2E, REST DoS security, 3rd-domain Spacecraft portability, Streamlit `AppTest`, Studio API + What-If ECR, and Cameo MCP Push! |
+| **`frontend/`** | **Upgraded ModelHarness Studio** (React 19 + Vite 6 + TypeScript + `lucide-react`):<br>• `src/App.tsx`, `src/styles.css`, `src/api.ts`, `src/types.ts` — 3-tier framed Cameo workbench shell, 2-bar header, Light/Obsidian Dark themes.<br>• `src/components/` — `ExplorerDock`, `ElementInspector` (bottom-left/right/off dockable grid), `DiagramsTab` (unified view header + drafting board + framed sticky-column `N² Matrix`), `OverviewTab`, `SpecsTab`, `AllocateTab`, `AuditLabTab`, `SysmlCodeViewer` (dedented + Wrap/Copy), `CommandPalette` (`Ctrl+K`).<br>• `dist/` — Built production bundle served directly by `cli.py serve` (zero Node needed at runtime!). |
+| **`service/`** | Stateless backend:<br>• `api.py` — Hardened stdlib `ThreadingHTTPServer` (`10 MB` DoS cap, REST `/api/v1/*`, SPA static hosting).<br>• `studio_ops.py` — AST snapshot builder, dedented SysML snippet extractor, What-If ECR & Switch SPOF lab, report streamer, folder-watch scanner. |
+| **`core/`** | 100% deterministic compiler & AST engine:<br>• `schemas.py` — Immutable Pydantic v2 contracts (`IntentBundle`, `SignedBaseline`, `SemanticModelGraph`).<br>• `pack_loader.py` — Loads & SHA-256 hashes YAML packs under `packs/`.<br>• `assembler.py` & `baseline_merger.py` — Alias canonicalizer, unilateral port wiring, lossless CRLF/LF Day-2 merge.<br>• `emitter.py` — Canonical UTF-8 LF emitter (`vanilla`, `metadata_tags`, `semantic_dsl`, `--bundle`, `--partition-by owner`).<br>• `parser_adapter.py` — Open-MBEE `sysml-sdk 0.3.1` loader (16 MB Windows stack guard, Stage 2 Deep Ref Walker, SI/affine unit math). |
+| **`pipeline/`** | Left-Vee screening, bounded AI, Gate 1 & ADT:<br>• `quality_gate.py` + `reqif_loader.py` — Layer 0 EARS, vagueness, slots, `SE-6` rigor, DOORS/ReqIF loader.<br>• `retriever.py` + `extraction_cache.py` + `llm_adapter.py` + `extractor.py` — 3-Store RAG, SQLite WAL cache, Ollama/OpenAI adapter + `RAW_SYSML_LEAK_RE` firewall + grounding verifier.<br>• `human_gate.py` — Gate 1 bidirectional SE tables & SHA-256 sealing.<br>• `adt/` — YAML → GoRules Rust `zen-engine` JDM compiler & evaluator. |
+| **`validation/`** | Right-Vee auditing & deliverables:<br>• `rules.py` — All 14 deterministic rules (`MH-01`..`MH-14`).<br>• `semantic_diff.py` & `blast_radius.py` — 10-bucket AST diff & transitive BFS V&V re-test scoping.<br>• `reports.py` & `svg_views.py` — 4-sheet Excel, standalone HTML, and Cameo-styled interactive XML SVGs (with live AST block attribute compartments). |
+| **`packs/` & `libraries/`** | YAML Governance Packs (`ears_incose_default/`, `structured_slot_profile/`) and reusable SysML v2 libraries (`AvionicsLibrary.sysml`, `TraceabilityLibrary.sysml`, `ConceptProfileLibrary.sysml`). |
+| **`integrations/` & `ui/`** | Open-source Cameo MCP push bridge (`cameo_mcp_push.py`) and legacy Streamlit Workbench (`ui/app.py`). |
+| **`tests/` & `preflight_tests/`** | Automated verification suites covering toolchain preflight, all 14 broken models, 10/10 determinism, security guards, Spacecraft third-domain portability, Studio REST APIs, and MCP push. |
 
 ## All CLI Commands at a Glance
 ```powershell
-# 1. Start ModelHarness Studio (Modern React 3-Pane Web App + REST API)
-.\.venv\Scripts\python.exe cli.py serve --host 127.0.0.1 --port 8090
+# 1. Start Upgraded ModelHarness Studio (Web App + REST API)
+.\.venv\Scripts\python.exe cli.py serve --host 127.0.0.1 --port 8091
 
 # 2. Screen a requirement table (.csv, .xlsx, .reqif, .reqifz) at SRR Gate
 .\.venv\Scripts\python.exe cli.py screen tests\inputs\pilot3_ccs_reqs.csv --pack structured_slot_profile --slot-profile strict
@@ -814,160 +679,234 @@ When you open **ModelHarness Studio**, the interface works like a real professio
 # 6. Live folder-watch sidecar for CATIA Magic / Cameo exports
 .\.venv\Scripts\python.exe cli.py watch outputs --profile general
 
-# 7. Push a validated test case directly into an open DESE Cameo project via open-source MCP
+# 7. Push a validated model directly into an open DESE Cameo project via open-source MCP
 .\.venv\Scripts\python.exe cli.py push-cameo outputs\pilot3_ccs\Pilot3_ModularAvionics_CCS_bundled.sysml --pack structured_slot_profile --target-package DESE_TestCases --execute
 
-# 8. Launch legacy Streamlit UI
-.\.venv\Scripts\python.exe cli.py demo --port 8502
+# 8. Launch legacy Streamlit Workbench
+.\.venv\Scripts\python.exe cli.py demo --port 8501
 
-# 9. Run the entire automated qualification test suite
+# 9. Run the full automated qualification test suite
 .\.venv\Scripts\pytest.exe -v -rs
 ```
 
 ---
 
-# Chapter 10: CATIA Magic / Cameo Integration & DESE MCP Setup
+# Chapter 10: End-to-End SE Process, Private Requirements Prompts & Cameo MCP Automation
 
-How ModelHarness connects to CATIA Magic / Cameo depends on which edition of Cameo you are using:
+> **What You'll Learn in This Chapter**
+> The complete 9-stage Systems Engineering (SE) lifecycle from private/confidential requirements to a verified CATIA Magic / Cameo model, how to convert your own private requirements offline using **Prompt #1**, how to run our turnkey Cameo MCP script (`integrations/run_cameo_mcp_workflow.ps1`), and copy-paste prompts (**Prompts #2 & #3**) so an AI model can safely orchestrate compilation, 14-rule auditing, and Cameo MCP insertion.
 
-## Path A: CATIA Magic Community Edition (`MSOSA 2026x Refresh2 CE`)
-- **Constraint:** Community Edition has a **500-element limit** and disables custom Java OpenAPI plugins and headless batch CLIs.
-- **How to use ModelHarness with CE cleanly:**
-  1. Launch MSOSA → choose **Community Edition** in the license dialog → install the **SysML v2 Plugin** via `Help > Resource/Plugin Manager`.
-  2. Create a new project: **File > New Project > SysML v2 Project**.
-  3. Import **one** bundled file per fresh project: **File > Import From > SysML v2 Textual File...** → select `outputs/pilot3_ccs/Pilot3_ModularAvionics_CCS_bundled.sysml` (338 elements, safely under 500!).
-  4. When editing inside Cameo, export `.sysml` into a folder monitored by `mh watch <folder>` (or Tab 5 → **Cameo Folder Watch**) for instant read-only audits!
+## 10.1 The Complete 9-Stage Systems Engineering Lifecycle Process
+ModelHarness is **100% generic and domain-portable**—it works identically on aerospace, defense, spacecraft, automotive, robotics, or private proprietary projects without ever leaving your machine:
 
-## Path B: Open-Source Cameo MCP Plugin Push (For Your DESE Cameo Project!)
-When running standard/academic/commercial Cameo (2024x or 2026x) with an open-source MCP plugin installed:
-- **[`millserd/Cameo-mcp-full`](https://github.com/millserd/Cameo-mcp-full):** Pure Java Cameo plugin running an embedded Streamable HTTP MCP server at **`http://127.0.0.1:18740/mcp`** (supports both SysML v2 textual import AND SysML v1 creation!). Check status inside Cameo via **`MCP > MCP Server Status...`**.
-- **[`ajhcs/cameo-mcp-bridge`](https://github.com/ajhcs/cameo-mcp-bridge):** Python + Java Cameo bridge on port `18740` for SysML v1 projects.
+| Stage | SE Gate | What Happens | Input | Tool / Action | Exit Criteria |
+| :---: | :--- | :--- | :--- | :--- | :--- |
+| **0** | **Allocation** | Engineers derive subsystem & interface specs from stakeholder wishes. *(ModelHarness never invents hardware from vague wishes.)* | Private Word / Excel / DOORS / ReqIF | Human SE Review | Derived requirements with owners & limits. |
+| **1** | **Spec Prep** | Normalize private specs into ModelHarness CSV + optional local `glossary.yaml` using your approved local/private LLM. | Raw private docs | **Prompt #1** *(Section 10.3)* | Every `[NEEDS_SME_INPUT]` resolved by SME. |
+| **2** | **SRR (L0)** | Pure-Python quality screening (`shall`, EARS, vague-word blocklist, IADT, slots). **Zero AI.** | `private_reqs.csv` / `.xlsx` / `.reqif` | `cli.py screen` or Studio **Specs** | **0 Quarantined rows.** |
+| **3** | **L1 AI** | Bounded extraction via **3-Store RAG** (Glossary + Active AST + Few-Shot) → strict Pydantic JSON. **AI never writes `.sysml`.** | Cleared rows + Pack | Studio **Specs → Extract Architecture** | Grounded JSON bundles + `verify_slot_grounding`. |
+| **4** | **SFR/PDR (Gate 1)** | Human reviews 4 tables (`Blocks`, `Ports/Flows`, `Budgets`, `Slots`), writes override rationale, and seals **SHA-256**. | Draft bundles | Studio **Allocate → Approve & Build** | Immutable `SignedBaseline` (`bundle_sha256`). |
+| **5** | **CDR (L2–L5)** | Deterministic YAML/Rust `zen-engine` ADT → Assembler → UTF-8 LF `.sysml` (`vanilla` / `@metadata_tags` / `#semantic_dsl`). | `SignedBaseline` | `cli.py compile --bundle --reports` | **10/10 identical** `.sysml` + Excel + HTML. |
+| **6** | **TRR/SVR (L4)** | Open-MBEE `sysml-sdk` parse + Deep Ref Walker + Rules `MH-01`..`MH-14`. | Compiled `.sysml` | `cli.py check --profile strict` | **0 Blocking Errors (`PASS`).** |
+| **7** | **Cameo Push** | Insert into an isolated Cameo package via **MCP script** (`run_cameo_mcp_workflow.ps1`) or `.sysml` import. | Validated `.sysml` | Script / **Prompt #2** / File Import | Dry-run verified → pushed into `--target-package`. |
+| **8** | **Day-2 Ops** | Track requirement drift, What-If ECR, SPOF outage drills, 10-bucket AST diffs, and lossless `--baseline` merges. | Cameo `.sysml` + CSV | Studio **Audit & ECR** / `cli.py watch` | Suspect Links caught; Cameo work preserved. |
 
-**3-Step Push Workflow (`integrations/cameo_mcp_push.py`):**
-1. **Discover live tools:** `mh push-cameo --discover --mcp-url http://127.0.0.1:18740/mcp`
-2. **Dry-run safely (validates first via `sysml-sdk`, touches nothing):**
-   `mh push-cameo outputs/pilot3_ccs/Pilot3_ModularAvionics_CCS_bundled.sysml --pack structured_slot_profile --target-package DESE_TestCases --mode auto`
-3. **Execute live push into DESE Cameo project:** Add `--execute` (or `--mode sysml1` if your DESE Cameo project is SysML v1!).
+## 10.2 Three Ways to Connect to CATIA Magic / Cameo
+- **Path A — CATIA Magic Community Edition (`MSOSA 2026x Refresh2 CE`, 500-element cap):**
+  1. Launch MSOSA → **Community Edition** → install the **SysML v2 Plugin** (`Help > Resource/Plugin Manager`).
+  2. Create **`File > New Project > SysML v2 Project`** → choose **`File > Import From > SysML v2 Textual File...`** and select your bundled `*_bundled.sysml` file (Pilot 3 = 338 elements `< 500`).
+  3. Export edits from Cameo into a folder monitored by `cli.py watch <folder>` or Studio's **`Audit & ECR → Cameo Folder Watch`**.
+- **Path B — Open-Source Cameo MCP Plugin Push (Standard / Academic / DESE Cameo 2024x–2026x):**
+  Compatible with **`millserd/Cameo-mcp-full`** (SysML v2 + SysML v1) and **`ajhcs/cameo-mcp-bridge`** (SysML v1) listening on **`http://127.0.0.1:18740/mcp`** (check `MCP > MCP Server Status...` inside Cameo).
+- **Path C — Enterprise Teamwork Cloud / CI Gate:**
+  Run `cli.py serve` on an internal CI runner to execute read-only `/api/v1/audit` checks on every branch without overwriting diagrams.
 
-## Path C: Commercial Enterprise Teamwork Cloud / CI Gate
-In enterprise settings with Dassault Teamwork Cloud / 3DEXPERIENCE:
-- Run `mh serve` on an internal server as a **read-only CI/CD quality gate** over the OMG Standard SysML v2 REST API—or pair a thin 300-line Java Cameo `ValidationSuite` plugin that `POST`s package text to `/api/v1/audit` and maps returned findings directly onto native red Cameo diagram badges!
+### Turnkey One-Command PowerShell Runner (`integrations/run_cameo_mcp_workflow.ps1`)
+Keep confidential files inside `private_work/` (automatically git-ignored!) and run the entire governed SE workflow in one command:
+```powershell
+# 1. Safe DRY-RUN (Screens CSV -> Audits .sysml via sysml-sdk -> Discovers Cameo MCP -> Saves Plan JSON)
+.\integrations\run_cameo_mcp_workflow.ps1 `
+    -ReqsFile .\private_work\my_private_reqs.csv `
+    -SysmlFile .\private_work\MySystem_bundled.sysml `
+    -Pack ears_incose_default `
+    -TargetPackage "PrivateDemo_Imported" `
+    -McpUrl "http://127.0.0.1:18740/mcp" -Mode auto
+
+# 2. LIVE PUSH into your open Cameo project (add -Execute after reviewing the dry-run plan)
+.\integrations\run_cameo_mcp_workflow.ps1 `
+    -ReqsFile .\private_work\my_private_reqs.csv `
+    -SysmlFile .\private_work\MySystem_bundled.sysml `
+    -Pack ears_incose_default `
+    -TargetPackage "PrivateDemo_Imported" `
+    -McpUrl "http://127.0.0.1:18740/mcp" -Mode auto -Execute
+```
+*(Want custom domain terms/safety levels? Copy `packs/ears_incose_default/` to `packs/private_mydomain/`—also git-ignored!—drop in your `glossary.yaml` from Prompt #1, and refresh Studio to see it appear automatically in Row 2's `Pack:` dropdown!)*
+
+## 10.3 Prompt #1 — Convert Private Requirements to ModelHarness Format (Offline / Private AI)
+Paste this into your local Ollama or company-approved private AI alongside your confidential requirements. It outputs a ModelHarness-ready CSV and matching custom `glossary.yaml` while strictly refusing to hallucinate missing thresholds:
+
+```text
+You are a Senior Systems Engineer converting derived system/interface requirements for ModelHarness v2.1.
+RULES:
+1. NEVER invent numbers, hardware, thresholds, or signal names not in the source. If a metric or field is vague/missing, insert `[NEEDS_SME_INPUT: <detail>]` and list it under "SME Clarifications Required".
+2. NEVER output SysML v2 code. Output ONLY:
+   - Part A: RFC-4180 CSV with exact header:
+     req_id,parent_req_id,text,dal,verification_method,owner,category,spec_level,doc_section,rationale_note
+   - Part B: Matching `glossary.yaml` defining every `soi`, `internal`, and `external` entity (with `canonical_id`, `full_name`, `aliases`, `library_type`, `role`, `default_dal`, `description`).
+   - Part C: "SME Clarifications Required" list.
+3. Rewrite `text` in strict EARS syntax using mandatory `"shall"` (`While operating in <Mode>, when <Actor> detects/receives <Trigger> through <Port>, the <Actor> shall transmit <Payload> to <Target> within <N> <unit>.`), explicit units (`ms, s, kg, W, degC, K, h, pct, Mbps`), `dal` (`DAL-A..E, QM`), and `verification_method` (`Inspection, Analysis, Demonstration, Test`).
+
+Convert these private requirements:
+[PASTE YOUR PRIVATE REQUIREMENTS HERE]
+```
+
+## 10.4 Prompt #2 — Governed AI Agent Prompt for ModelHarness + Cameo MCP Push
+Give this prompt to an MCP-enabled AI model (Claude Desktop, Cursor, Antigravity, or local agent) when your Cameo project is open with MCP active on `http://127.0.0.1:18740/mcp`:
+
+```text
+You are an SE Automation Agent operating ModelHarness v2.1 with an open CATIA Magic / Cameo project via MCP (`http://127.0.0.1:18740/mcp`).
+GUARDRAILS:
+1. NEVER write raw `.sysml` text yourself—compile deterministically via `cli.py`.
+2. NEVER modify or overwrite existing Cameo packages/diagrams—insert ONLY into `<TARGET_PACKAGE>`.
+3. STOP immediately if `cli.py screen` quarantines rows or `cli.py check` reports any `MH-01..MH-14` error.
+
+STEPS:
+1. Run `.\.venv\Scripts\python.exe cli.py screen "<REQS_CSV>" --pack <PACK>` (must have 0 quarantined rows).
+2. If using a Gate-1 signed JSON, run `.\.venv\Scripts\python.exe cli.py compile "<SIGNED_JSON>" --out "<OUT_DIR>" --pack <PACK> --projection metadata_tags --bundle --reqs "<REQS_CSV>" --reports`.
+3. Run `.\.venv\Scripts\python.exe cli.py check "<BUNDLED_SYSML>" --profile strict --reqs "<REQS_CSV>"` and confirm PASS (0 errors).
+4. Discover live Cameo MCP tools: `.\.venv\Scripts\python.exe cli.py push-cameo --discover --mcp-url http://127.0.0.1:18740/mcp`.
+5. Run SAFE DRY-RUN first: `.\.venv\Scripts\python.exe cli.py push-cameo "<BUNDLED_SYSML>" --mcp-url http://127.0.0.1:18740/mcp --target-package "<TARGET_PACKAGE>" --mode auto --profile strict --reqs "<REQS_CSV>" --out-plan "<OUT_DIR>\cameo_mcp_plan.json"`. Show me the planned steps.
+6. After my approval, re-run with `--execute` and summarize inserted Requirements, Blocks, ~Conjugated Ports, TestCases, Traceability links, and receipt JSON path.
+```
+
+## 10.5 Prompt #3 — Cameo MCP Read-Only Post-Push Verification Prompt
+After pushing into Cameo, paste this prompt into an AI model connected to Cameo MCP to verify the live Containment Tree read-only:
+
+```text
+Inspect `<TARGET_PACKAGE>` inside my open CATIA Magic / Cameo project using read-only MCP query tools ONLY (modify nothing):
+1. Verify sub-packages `Requirements`, `Logical`, `Physical`, and `Verification` exist.
+2. List counts of inserted `Requirement`, `Block`, `ProxyPort` (flagging `isConjugated = true`), and `testCase` elements.
+3. Verify traceability closure (`DeriveReqt`, `Satisfy`, `Verify`) and confirm zero packages outside `<TARGET_PACKAGE>` were altered.
+```
+*(Full, unabridged copy-paste versions of Prompts #1, #2, and #3 live in [`docs/PRIVATE_SE_AND_CAMEO_MCP_PROMPTS.md`](docs/PRIVATE_SE_AND_CAMEO_MCP_PROMPTS.md).)*
 
 ---
 
-# Chapter 11: The Master Live Demo Playbook
+# Chapter 11: The Master Live Demo Playbook (Updated for the Upgraded UI)
 
-## Version A: The 5-Minute Executive Demo (High Impact, Zero Waiting)
-*Open `http://127.0.0.1:8090` beforehand with **Common Core Avionics (8 LRUs)** loaded.*
+> **What You'll Learn in This Chapter**
+> Ready-to-run **5-Minute Executive** and **15-Minute Deep-Dive** live demo scripts matched click-for-click to every button, panel, and shortcut in the upgraded 3-Tier Framed ModelHarness Studio UI.
 
-1. **0:00–0:45 — Hook & Overview (`Overview & TPMs`):**
+## Version A: The 5-Minute Executive Demo (Zero Waiting, Maximum Impact)
+*Pre-open `http://127.0.0.1:8091` in **Light** mode with **Common Core Avionics (8 LRUs) ★** loaded on **Diagrams → IBD Diagram**.*
+
+1. **0:00–0:50 — Instant Visual Hook (`Diagrams → IBD Diagram`):**
    - State the core rule: *"AI only reads English into structured tables; AI never writes SysML. Everything after human sign-off is 100% deterministic."*
-   - Point to the 4 green ISO 15288 gates, `100% / 100%` forward & reverse traceability, `225 / 500` Cameo budget, and the amber **`TIGHT`** TPM latency bars (`67 <= 70 ms`, `+3 ms` margin!).
-   - Click `gpmFlight` in the left tree → point to the Right Element Inspector showing attributes, blue `out` vs green `~in` conjugated ports, and SysML v2 source!
-2. **0:45–1:30 — Interactive IBD & Excel Reports (`Diagrams & Matrices`):**
-   - Open `IBD Diagram` → point to external `airDataSensor` entering the `CommonCoreSystem` boundary port cleanly.
-   - **Click directly on `rdcAirData` inside the SVG** → watch the Right Inspector jump to `rdcAirData` (`-60 degC` cold-soak rating!).
-   - Flash `SE Vee Closure` and point to `Export 4-Sheet Excel`.
-3. **1:30–2:30 — Quarantine Firewall (`Specs & Quality`):**
-   - Click **`Incoming Draft Specs (Quarantine Demo)`** in the left sidebar.
-   - Show `REQ-BAD-001` (*"quickly and safely"*) and `REQ-BAD-002` blocked in red **before AI ever touches them**, with guided dropdown fixes.
-   - Click **`Preview 3-Store RAG`** to show instant offline glossary/model/example grounding citations.
-4. **2:30–3:15 — Governance & 5/5 Determinism (`Allocate & SysML`):**
-   - Click **`Common Core Avionics (8 LRUs)`** → open **`Allocate & SysML`**.
-   - Show `SHA-256 Locked`, editable tables, dark syntax-highlighted SysML v2, and click **`5x Determinism Proof`** → highlight **5/5 identical SHA-256 hashes**!
-5. **3:15–5:00 — The Showstopper (`Day-2 Audit & ECR Lab`):**
-   - Run **Read-Only Audit** on `Fault Sample: broken_mh03_backwards_conjugation.sysml` → top bar turns red (`FAIL (2)`), catching plug-to-plug `MH-03` conjugation error with zero regex!
-   - Reload Pilot 3 → switch to **`What-If ECR & SPOF Simulator`** → select **`L2-CCS-005`**, change **`145 ms` → `40 ms`**, click **`Simulate ECR Impact`** → point to: (1) Red/green Word Diff, (2) Red **`BUDGET EXCEEDED (-15 ms)`**, (3) **`43` Impacted Elements & `3` V&V Test Cases**, and (4) **`MH-12` Suspect Link**!
-   - *(Optional final punch, 15s)*: Click **`Simulate Switch Outage`** on `ACS_B` → watch **`MH-09`** catch DAL-A SPOF while exempting DAL-D!
+   - Point out the clean 3-tier Cameo workbench: **`MODEL EXPLORER`** top-left, **`PROPERTIES INSPECTOR`** bottom-left, live **Cameo IBD Diagram** filling the center with live AST attribute compartments (`latency`, `mass`, `power`) right inside every block, and `PASS 14/14` in Row 2.
+   - **Click directly on `gpmFlight : GpmFlight` inside the IBD SVG** → show `PROPERTIES INSPECTOR` update (`30 ms`, `6 kg`, `55 W`), then click its **`Trace (15)`** and **`SysML v2`** tabs!
+   - Click **`N² Matrix`** in the canvas header (and optionally toggle **`Dark`** in the top-right for 5 seconds!) to show the framed Obsidian Dark interaction grid.
+2. **0:50–1:35 — Lifecycle Gates & TPM Budgets (`Overview`, press `2`):**
+   - Point to the 4 green ISO 15288 gates (`SRR → TRR/SVR`), `100% / 100%` bidirectional trace, `225 / 500` Cameo CE cap, and click the amber **`TIGHT`** `guidanceLoopLatencyBudget` bar (`67 <= 70 ms`, `+3 ms` margin!).
+   - Point to `.sysml`, `Excel`, and `HTML` right in the Row 2 context bar.
+3. **1:35–2:30 — Quarantine Firewall (`Specs`, select `Incoming Draft Specs`):**
+   - Switch **`Model:`** in Row 2 to **`Incoming Draft Specs (Quarantine Demo)`**.
+   - Show `REQ-BAD-001` (*"quickly and safely"*) and `REQ-BAD-002` blocked in red **before AI ever touches them**, with guided dropdown fixes and **`Fill Valid Example`**.
+   - Click **`Preview 3-Store RAG`** to show instant offline glossary/AST/example grounding citations.
+4. **2:30–3:20 — Human Sign-Off & 5/5 Determinism (`Allocate`, press `4`):**
+   - Switch **`Model:`** back to **`Common Core Avionics (8 LRUs) ★`** → press **`4`** (`Allocate`).
+   - Show **`SHA-256 Locked`**, editable allocation spreadsheets, dark syntax-highlighted SysML v2, and click **`5x Determinism Proof`** → highlight **5/5 identical SHA-256 hashes**!
+5. **3:20–5:00 — The Showstopper (`Audit & ECR`, press `5`):**
+   - Under **`Read-Only 14-Rule Audit`**, run validation on **`Fault Sample: broken_mh03_backwards_conjugation.sysml`** → Row 2 badge turns red (`FAIL (2)`), catching plug-to-plug `out → out` conjugation with zero regex!
+   - Reload **`Common Core Avionics (8 LRUs) ★`**, switch to **`What-If ECR & SPOF Lab`**, pick **`L2-CCS-005`**, click **`Preset: Tighten to 40 ms`**, and click **`Simulate ECR Impact`** → point to: (1) Red/Green Word Diff, (2) **`BUDGET EXCEEDED (-15 ms)`**, (3) **`43` Impacted Elements & `3` V&V Tests to Re-Run**, and (4) **`MH-12` Suspect Link**!
+   - *(Optional 15-second grand finale)*: Click **`Simulate Switch Outage`** on `ACS_B` → watch **`MH-09`** flag DAL-A SPOF while leaving DAL-D telemetry exempt!
 
-## Version B: Extended 15-Minute Deep-Dive Demo (For Professors, Architects & Review Boards)
-Run Version A above, and add these 4 live deep-dive moments:
-1. **Live Notation Projection Switch (1 min):** In the top navy command bar, switch **`Notation: @metadata_tags` → `#semantic_dsl`** → jump to `Allocate & SysML` and show `#resourceArtifact part ...` generated from the exact same model and still passing `14/14` rules!
-2. **Live Quarantine Repair (2 min):** On `Incoming Draft Specs`, fix `REQ-BAD-001` inline (replace *"quickly and safely"* with *"within 100 ms"*), fix `REQ-BAD-002` using the `DAL` and `IADT` dropdowns, click **`Apply Fixes & Re-Screen`** → watch Quarantine drop from `2` to **`0`**!
-3. **Live Local Ollama Extraction (2 min):** Switch to `Flight Alert (FMC -> CAS)`, go to `Specs & Quality`, click **`Extract Architecture`** to show live local `qwen2.5-coder:14b` extracting structured claims (with SQLite WAL caching on second run!) and opening Gate 1 review!
-4. **10-Bucket Semantic Diff & CLI Proof (2 min):** In `Day-2 Audit & ECR Lab → 10-Bucket AST Semantic Diff`, compare `Pilot 1` vs `broken_mh03_backwards_conjugation.sysml` to show the plain-English impact summary, and mention `mh watch` + `mh push-cameo` for Cameo/DESE integration!
+## Version B: Extended 15-Minute Deep-Dive Demo (For Architects & Review Boards)
+Run Version A above, plus these 4 live deep-dives:
+1. **Live Notation Projection Switch (1 min):** In Row 2, switch **`Notation:`** from `@metadata_tags` → **`#semantic_dsl`** → press `4` (`Allocate`) to show `#resourceArtifact part ...` emitted from the exact same model and still passing `14/14` rules!
+2. **Live Quarantine Repair (2 min):** On `Incoming Draft Specs`, click **`Fill Valid Example`** on both blocked rows (or repair manually with dropdowns) → click **`Apply Fixes & Re-Screen`** → watch Quarantine drop from **`2` → `0`**!
+3. **Quick Jump & Inspector Docking (1 min):** Press **`Ctrl+K`**, type `rdcAirData`, press `Enter` → press **`]`** to dock `PROPERTIES INSPECTOR` onto the right side, showing `-60 degC` affine cold-soak thermal budget!
+4. **Live Local Ollama Extraction & 10-Bucket Diff (3 min):** Switch to `Flight Alert (FMC → CAS)` → `Specs` → click **`Extract Architecture`** to show local `qwen2.5-coder:14b` extracting structured JSON + SQLite WAL caching, then run **`Audit & ECR → 10-Bucket AST Diff`** comparing `Pilot 1` vs `broken_mh03`.
 
 ---
 
-# Chapter 12: 20 Tough Questions & Complete A–Z Glossary
+# Chapter 12: 20 Tough Questions & Complete Plain-English A–Z Glossary
 
 ## 12.1 The 20 Toughest Questions Engineers, Managers & Professors Will Ask
 
 1. **Q: Why not just prompt GPT-4 / Claude / Llama to write `.sysml` directly?**
-   *A:* LLMs hallucinate syntax, drop `~` conjugations, invent non-existent ports, and are non-deterministic—making them uncertifiable under DO-178C/ARP4754A. Caging AI to structured JSON inside Layer 1 while keeping Layers 2–5 100% deterministic guarantees repeatability and formal validity.
+   *A:* LLMs hallucinate syntax, drop `~` conjugations, invent broken references, and are non-deterministic—making them uncertifiable under DO-178C/ARP4754A. Caging AI strictly to JSON extraction in Layer 1 while keeping Layers 2–5 100% deterministic guarantees repeatability and formal validity.
 2. **Q: How do you stop the LLM from outputting SysML anyway or hallucinating component names?**
-   *A:* Three defenses: (1) JSON Schema structured decoding at `temperature=0`, (2) a hard regex firewall (`RAW_SYSML_LEAK_RE`) raising `SysMLBoundaryViolationError`, and (3) a deterministic post-decode `verify_slot_grounding()` verifier that flags any ungrounded token as `UNGROUNDED_SLOT` for human review.
+   *A:* Three defenses: (1) JSON Schema structured decoding at `temperature=0`, (2) hard regex firewall `RAW_SYSML_LEAK_RE` raising `SysMLBoundaryViolationError`, and (3) deterministic post-decode `verify_slot_grounding()` flagging any ungrounded word as `UNGROUNDED_SLOT` for human review.
 3. **Q: What proves Layers 2–5 are truly deterministic?**
-   *A:* Automated tests (`test_10_of_10_bit_for_bit_determinism_sha256`) and the live **`5x Determinism Proof`** button in the UI compile the exact same signed baseline repeatedly and assert 100% identical 64-character SHA-256 hashes on UTF-8 LF bytes.
+   *A:* Automated tests (`test_10_of_10_bit_for_bit_determinism_sha256`) plus the live **`5x Determinism Proof`** button in Studio assert 100% identical 64-character SHA-256 hashes on canonical UTF-8 LF bytes.
 4. **Q: What happens if a requirement is vague or incomplete?**
-   *A:* Layer 0 blocks it in the **Quarantine Queue** before AI ever sees it, lists exact remediation hints, and provides dropdown fixes in the UI.
-5. **Q: What happens if a requirement describes an engineering pattern not in your rule tables?**
-   *A:* `zen-engine` returns an empty result `{}` and Layer 2 routes it to `UNMAPPED_PATTERN` Quarantine—it **never guesses**.
+   *A:* Layer 0 blocks it in the **Quarantine Hold Queue** before AI ever sees it, provides plain-English remediation hints, and offers guided dropdown repairs right in the UI.
+5. **Q: What happens if a requirement doesn't match any rule in the YAML Decision Tables?**
+   *A:* `zen-engine` returns `{}` and Layer 2 routes it to `UNMAPPED_PATTERN` Quarantine—it **never guesses**.
 6. **Q: Are you parsing SysML v2 with regex?**
-   *A:* Zero regex parsing. Everything parses via the official open-source **Open-MBEE `sysml-sdk 0.3.1`** (native Rust library + OMG Standard Library) plus a Stage 2 Deep Reference Walker.
-7. **Q: Why do you need a "Stage 2 Deep Reference Walker" if you use a real parser?**
-   *A:* During preflight testing, we discovered `sysml-sdk 0.3.1` catches syntax errors immediately on load, but silently tolerates unresolved type references until you actively dereference AST pointers (`UnresolvedReference`). Stage 2 walks every relationship so nothing slips past `MH-02`.
+   *A:* Zero regex parsing. Every parse, audit, diff, report, and SVG reads the official open-source **Open-MBEE `sysml-sdk 0.3.1`** AST + Stage 2 Deep Reference Walker.
+7. **Q: Why do you need a "Stage 2 Deep Reference Walker" if you already use a real parser?**
+   *A:* Preflight testing showed `sysml-sdk 0.3.1` catches syntax errors immediately on load, but silently tolerates unresolved type references until you actively dereference AST pointers (`UnresolvedReference`). Stage 2 traverses every relationship so `MH-02` catches 100% of broken links.
 8. **Q: Will ModelHarness overwrite our Cameo diagrams or manual work?**
-   *A:* No. Audit Mode is 100% read-only. And `--baseline` Day-2 merging extracts and preserves unmanaged Cameo packages verbatim across Windows CRLF and Linux LF files.
-9. **Q: What if our team already wrote a `.sysml` model by hand in Cameo without `@Provenance` tags?**
-   *A:* Run Audit Mode with `--profile general`! It skips `MH-12` provenance checks cleanly while still auditing syntax, deep references, port conjugation, boundaries, DAL-A redundancy, and unit-aware math.
+   *A:* Never. Audit Mode is 100% read-only, and `--baseline` Day-2 merging preserves unmanaged Cameo packages verbatim across Windows CRLF and Linux LF files.
+9. **Q: What if our team hand-authored a `.sysml` model in Cameo without `@Provenance` tags?**
+   *A:* Run Audit Mode with `--profile general`! It cleanly skips `MH-12` provenance checks while enforcing grammar, deep refs, `~Port` conjugation, boundaries, DAL-A redundancy, and unit-aware math.
 10. **Q: Does `MH-09` throw false alarms on non-critical maintenance links?**
-    *A:* No—redundancy is **DAL-gated**. `DAL-A` and `DAL-B` require dual switch-disjoint paths (and we even catch series-switch SPOFs like `fmc → acsA → acsB → cas`!). `DAL-C`/`DAL-D`/`DAL-E`/`QM` single-switch flows pass cleanly (proven by Pilot 2 `REQ-IMA-006` and Pilot 3 `L3-CCS-009`).
-11. **Q: How does unit conversion work for temperatures like `-55 degC`?**
-    *A:* Unlike mass or latency, Celsius-to-Kelvin is **affine** (`K = °C + 273.15`, not just multiplying!). `core/parser_adapter.py`'s `UnitSpec` handles both linear scaling (`ms/s`, `kg/lb`, `W/kW`, `MBps/Mbps`) and affine offsets (`degC ↔ K`), plus bilateral tolerances (`100 +/- 5 ms`) and availability products (`pct * pct`).
+    *A:* No—redundancy is **DAL-gated**. `DAL-A`/`DAL-B` require parallel switch-disjoint paths (catching series-switch SPOFs too), while `DAL-C`/`D`/`E`/`QM` single-switch flows pass cleanly.
+11. **Q: How does unit conversion handle temperatures like `-55 degC`?**
+    *A:* Celsius-to-Kelvin is **affine** (`K = °C + 273.15`), not simple scaling. `core/parser_adapter.py` handles both linear SI conversions (`ms/s`, `kg/lb`, `W/kW`, `MBps/Mbps`) and affine thermal offsets, plus bilateral ranges and `pct × pct` availability products.
 12. **Q: What prevents engineers from adding unrequested "gold-plated" hardware or actions?**
-    *A:* Rule `MH-05` computes **both Forward Coverage** (every requirement satisfied) and **Backward / Reverse Traceability (`SE-4`)** flagging untraced actions or blocks!
-13. **Q: Can we use this for a totally different industry like satellites, EVs, or robotics?**
-    *A:* Yes—just author a YAML **Governance Pack** under `packs/<domain>/`. We already prove zero-code portability with an automated **Spacecraft Thermal & Electrical Power** pack test.
-14. **Q: What if our company forbids local Ollama or requires our private enterprise LLM?**
-    *A:* Flip `.env` from `LLM_PROVIDER=ollama` to `LLM_PROVIDER=openai_compat` with your internal HTTPS base URL and API key. Zero code changes.
-15. **Q: Can this work 100% air-gapped with zero internet?**
-    *A:* Yes. Local Ollama + zero-dependency `rank-bm25` RAG + local Python/Rust runtime + loopback-only `127.0.0.1` server require zero external network calls.
-16. **Q: What if our DOORS/Polarion Excel export doesn't have exact column names like `req_id`?**
-    *A:* Our smart column alias mapper automatically recognizes standard DOORS/Polarion headers (`Object Identifier`, `Derived From`, `Requirement Text`, `Safety Level`, `Verification Method`, `Subsystem`) AND we natively parse **OMG ReqIF 1.2 (`.reqif` / `.reqifz`)**!
+    *A:* Rule `MH-05` measures both **Forward Coverage** and **Backward / Reverse Traceability (`SE-4`)**, flagging untraced blocks or actions.
+13. **Q: Can this work outside aerospace (e.g., satellites, EVs, robotics, medical devices)?**
+    *A:* Yes—just add a declarative YAML **Governance Pack** under `packs/<domain>/`. Zero-code portability is proven by an automated **Spacecraft Thermal & Power** test pack.
+14. **Q: Can we swap local Ollama for our private enterprise LLM?**
+    *A:* Yes—update `LLM_PROVIDER=openai_compat`, `LLM_BASE_URL`, and `LLM_API_KEY` in `.env` with zero code changes.
+15. **Q: Does ModelHarness work 100% air-gapped with zero internet?**
+    *A:* Yes. Local Ollama + offline `rank-bm25` RAG + local Python/Rust runtime + loopback-only `127.0.0.1` server require zero external internet access.
+16. **Q: What if our DOORS/Polarion spreadsheet uses different column headers?**
+    *A:* Layer 0 automatically maps standard DOORS/Polarion aliases (`Object Identifier`, `Derived From`, `Safety Level`, `Subsystem`) and natively parses **OMG ReqIF 1.2 (`.reqif` / `.reqifz`)**.
 17. **Q: Why does ModelHarness track the 500-element budget?**
-    *A:* CATIA Magic / MSOSA 2026x Community Edition caps projects at 500 elements. Rule `MH-11` tracks exact semantic and bundled element counts (and our Logical/Physical hygiene avoids fake duplicate mirror boxes) so models stay importable!
-18. **Q: How does ModelHarness push into an open Cameo project (like DESE)?**
-    *A:* Via `mh push-cameo` (`integrations/cameo_mcp_push.py`), which speaks standard MCP JSON-RPC 2.0 Streamable HTTP to open-source Cameo MCP plugins (`millserd/Cameo-mcp-full` or `ajhcs/cameo-mcp-bridge` on port `18740`), auto-discovering SysML v2 or SysML v1 tools and running Layer 4 validation before writing a single element.
-19. **Q: Why build a React Web App (`ModelHarness Studio`) instead of a Python PyQt desktop app?**
-    *A:* Zero workstation IT installation friction for enterprise teams, rich interactive SVG diagrams + syntax-highlighted code + 3-pane explorer, shared CCB governance, AND it runs locally on `127.0.0.1` with one command (`mh serve`)—and can be wrapped in Tauri/`pywebview` if an `.exe` is ever needed.
-20. **Q: What happens if someone tampers with a `SignedBaseline` JSON file after Gate 1 approval?**
-    *A:* `SignedBaseline.assert_valid_signature()` recomputes the canonical SHA-256 hash and immediately rejects it with `BaselineSignatureError` before Layer 2 ever executes.
+    *A:* CATIA Magic / MSOSA 2026x Community Edition caps projects at 500 elements. Rule `MH-11` tracks exact semantic and bundled counts (and Logical/Physical hygiene avoids fake duplicate boxes) so models always stay importable.
+18. **Q: How does `mh push-cameo` connect to an open Cameo project (like DESE)?**
+    *A:* `integrations/cameo_mcp_push.py` speaks standard MCP JSON-RPC 2.0 Streamable HTTP to open-source Cameo MCP plugins on port `18740`, validating first via `sysml-sdk` before pushing.
+19. **Q: Why build ModelHarness Studio as a React Web App instead of a desktop `.exe`?**
+    *A:* Zero IT workstation installer friction, crisp 3-tier framed Light & Dark workbench UX, live interactive Cameo-styled SVGs, instant `Ctrl+K` navigation, and local loopback execution via one command (`cli.py serve`).
+20. **Q: What happens if someone secretly edits a `SignedBaseline` JSON file after Gate 1 approval?**
+    *A:* `SignedBaseline.assert_valid_signature()` recomputes the canonical SHA-256 hash and immediately rejects it with `BaselineSignatureError` before Layer 2 runs.
 
 ---
 
-## 12.2 Complete A–Z Glossary
+## 12.2 Complete Plain-English A–Z Glossary
 
-- **ADT (Architecture Decision Table):** Human-readable YAML lookup tables (`packs/*/rules/*.yaml`) mapping extracted claims to SysML v2 constructs deterministically via `zen-engine`.
-- **ARINC 664 Part 7 (AFDX):** Deterministic, switched dual-redundant aerospace Ethernet standard used in modern aircraft avionics (Boeing 787, Airbus A350).
-- **ARP4754A:** SAE aerospace standard governing civil aircraft & systems development, safety assessment, and requirement traceability.
-- **AST (Abstract Syntax Tree):** The structured in-memory graph created when a real parser (`sysml-sdk`) reads a `.sysml` file—enabling exact, regex-free inspection.
-- **BFS (Breadth-First Search):** Graph traversal algorithm used by `validation/blast_radius.py` to find every downstream requirement, LRU, flow, and test impacted by a change.
-- **CCB (Configuration Control Board):** Formal engineering board responsible for reviewing, approving, and locking baseline changes (represented by Gate 1 SHA-256 sealing).
-- **CDR (Critical Design Review):** Milestone at the bottom of the V-Model approving the detailed SysML v2 baseline before build/test.
-- **DAL (Design Assurance Level):** Aerospace criticality classification (`DAL-A` Catastrophic → `DAL-E` No Safety Effect / `QM` Quality Managed).
-- **DO-178C / DO-254:** Aviation certification standards for airborne software and airborne electronic hardware.
-- **EARS:** *Easy Approach to Requirements Syntax* — standardized sentence templates (`While...`, `When...`, `If...`, `shall...`).
-- **ECR (Engineering Change Request):** Formal proposal to modify an already-approved requirement or design—simulated safely in Studio's What-If ECR Lab.
-- **IADT:** The 4 standard verification methods: **I**nspection, **A**nalysis, **D**emonstration, **T**est.
-- **IBD (Internal Block Diagram):** Diagram showing physical blocks inside a System-of-Interest, their ports (`out` vs `~in`), boundary ports, and interconnecting data flows.
-- **ICD (Interface Control Document):** Tabular specification of every signal/flow, source port, conjugated target port, payload type, assurance level, and latency margin.
-- **IMA (Integrated Modular Avionics):** Shared aerospace computing cabinets (`CCR`), processing modules (`GPM`), concentrators (`RDC`), and redundant switches (`ACS`/`ARS`).
+- **ADT (Architecture Decision Table):** Human-readable YAML lookup tables (`packs/*/rules/*.yaml`) executed deterministically in Rust `zen-engine` to map extracted facts to SysML v2 constructs.
+- **ARINC 664 Part 7 (AFDX):** Deterministic, dual-redundant switched aerospace Ethernet network used in modern aircraft.
+- **ARP4754A:** SAE aerospace standard governing civil aircraft systems engineering, safety, and traceability.
+- **AST (Abstract Syntax Tree):** Structured in-memory graph built by a real parser (`sysml-sdk`) so tools inspect exact meaning instead of fragile text regex.
+- **BFS (Breadth-First Search):** Graph traversal used by `blast_radius.py` to trace every downstream requirement, LRU, flow, and test affected by a change.
+- **CCB (Configuration Control Board):** Formal engineering board approving baseline changes (modeled by Gate 1 SHA-256 sign-off).
+- **CDR / PDR / SFR / SRR / SVR / TRR:** ISO/IEC/IEEE 15288 lifecycle milestones — System Requirements Review (`SRR`), System Functional Review (`SFR`), Preliminary Design Review (`PDR`), Critical Design Review (`CDR`), Test Readiness Review (`TRR`), and System Verification Review (`SVR`).
+- **DAL (Design Assurance Level):** Aerospace safety criticality grade from `DAL-A` (Catastrophic) to `DAL-E` / `QM`.
+- **DO-178C / DO-254:** Civil aviation certification standards for airborne software and electronic hardware.
+- **EARS:** *Easy Approach to Requirements Syntax* — standardized unambiguous templates (`While...`, `When...`, `If...`, `shall...`).
+- **ECR (Engineering Change Request):** Formal proposal to revise an approved requirement or design—simulated safely in Studio's What-If ECR Lab.
+- **IADT:** The 4 official verification methods: **I**nspection, **A**nalysis, **D**emonstration, **T**est.
+- **IBD (Internal Block Diagram):** Diagram showing internal hardware blocks, live attribute compartments, `out` vs `~in` ports, boundary ports, and interconnecting signal flows.
+- **ICD (Interface Control Document):** Master table listing every directed flow, sender port, conjugated receiver port, payload type, DAL, and latency margin.
+- **IMA (Integrated Modular Avionics):** Shared aerospace computer racks (`CCR`), CPU modules (`GPM`), sensor concentrators (`RDC`), and redundant switches (`ACS`/`ARS`).
 - **JDM (JSON Decision Model):** Executable decision table format run by GoRules Rust `zen-engine`.
-- **KerML:** Kernel Modeling Language — the formal mathematical foundation underneath OMG SysML v2.
-- **LRU (Line Replaceable Unit):** Modular physical avionics hardware unit replaceable on the flight line.
-- **MBSE:** *Model-Based Systems Engineering* — using a single formal, linked digital system model as the source of truth instead of disconnected documents.
-- **MCP (Model Context Protocol):** Open JSON-RPC 2.0 standard allowing external tools/clients to discover and invoke actions on an application (used by `mh push-cameo` to talk to open-source Cameo plugins).
-- **N² Matrix:** Square matrix showing all component-to-component signal interactions (senders on rows, receivers on columns).
-- **OMG:** *Object Management Group* — international standards consortium behind SysML v1, SysML v2, KerML, and ReqIF.
-- **Port Conjugation (`~Port`):** SysML v2 mechanism flipping a port definition's item directions (`out` → `in`) on the receiving end so signals flow cleanly plug-to-socket.
-- **RAG (Retrieval-Augmented Generation):** Providing curated reference snippets (ModelHarness's 3-Store RAG) to an LLM before extraction so it uses exact domain terminology.
-- **ReqIF (`.reqif` / `.reqifz`):** OMG Requirements Interchange Format — XML standard used by DOORS, Polarion, and Jama to export/import requirements hierarchies.
-- **RTM (Requirements Traceability Matrix):** Master verification table proving every requirement traces forward to design (`satisfy`) and testing (`verify`).
-- **SFR / PDR / SRR / SVR / TRR:** ISO/IEC/IEEE 15288 engineering review gates — System Requirements Review (`SRR`), System Functional Review (`SFR`), Preliminary Design Review (`PDR`), Test Readiness Review (`TRR`), System Verification Review (`SVR`).
-- **SHA-256:** 256-bit cryptographic fingerprint used to seal approved baselines (`bundle_sha256`), prove 10/10 determinism (`emitted_sha256`), and detect Suspect Links (`source_text_hash`).
-- **SoI (System of Interest):** The top-level boundary block separating internal subsystems from external actors (`ExternalActor`).
-- **SPOF (Single Point of Failure):** A single component whose failure brings down a safety-critical function (caught by `MH-09`).
-- **Suspect Link:** Alert triggered by `MH-12` when a requirement's current text hash differs from the hash recorded in the `.sysml` model's `@Provenance`.
-- **TPM (Technical Performance Measure):** Tracked quantitative engineering metric with units and margins (latency, mass, power, temperature, availability).
-- **WAL (Write-Ahead Logging):** SQLite concurrency mode used by `pipeline/extraction_cache.py` for fast, safe local caching.
+- **KerML:** Kernel Modeling Language — the formal mathematical foundation underlying OMG SysML v2.
+- **LRU (Line Replaceable Unit):** Modular physical hardware unit replaceable on the aircraft flight line.
+- **MBSE:** *Model-Based Systems Engineering* — using one linked, computer-readable engineering model as the source of truth instead of disconnected Word/PowerPoint/Excel files.
+- **MCP (Model Context Protocol):** Open JSON-RPC 2.0 standard enabling external tools (`mh push-cameo`) to talk to open-source Cameo plugins.
+- **N² Matrix:** Grid showing which physical component (row) sends which signals to which receiving component (column), with components along the diagonal.
+- **OMG:** *Object Management Group* — international standards consortium governing SysML v1, SysML v2, KerML, and ReqIF.
+- **Port Conjugation (`~Port`):** SysML v2 operator (`~`) that flips a port's item direction (`out` → `in`) on the receiver so plugs mate cleanly into sockets.
+- **RAG (Retrieval-Augmented Generation):** Providing curated reference facts (ModelHarness's 3-Store RAG) to Layer 1 AI so it uses approved names and examples.
+- **ReqIF (`.reqif` / `.reqifz`):** OMG Requirements Interchange Format used by IBM DOORS Next, Polarion, and Jama.
+- **RTM (Requirements Traceability Matrix):** Master table proving every requirement traces forward to design (`satisfy`) and testing (`verify`).
+- **SHA-256:** Cryptographic 256-bit fingerprint used to seal Gate 1 baselines, prove 10/10 deterministic builds, and detect `MH-12` Suspect Links.
+- **SoI (System of Interest):** Top-level boundary block separating internal subsystems from external actors (`ExternalActor`).
+- **SPOF (Single Point of Failure):** Any single component whose outage breaks a safety-critical path (caught by `MH-09`).
+- **Suspect Link:** Warning raised by `MH-12` when a requirement's current text hash no longer matches the hash sealed in the `.sysml` model.
+- **TPM (Technical Performance Measure):** Tracked numeric engineering budget with scientific units and pass/fail margins (latency, mass, power, temperature, availability).
+- **WAL (Write-Ahead Logging):** Fast, crash-safe SQLite journaling mode used by `pipeline/extraction_cache.py`.

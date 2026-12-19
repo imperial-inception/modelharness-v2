@@ -22,7 +22,7 @@
 - **Chapter 4:** Reading SysML v2 Like Plain English *(Line-by-Line Using a Real File)*
 - **Chapter 5:** Why AI Must Be Caged — The 5 Guardrails & 6-Layer Pipeline *(Layer 0 → Layer 5)*
 - **Chapter 6:** All 14 Formal Verification Rules Explained (`MH-01` Through `MH-14`)
-- **Chapter 7:** Enterprise Capabilities Made Simple *(Packs, 3 Projections, Day-2 Merge, Diff & Blast Radius)*
+- **Chapter 7:** Feature-by-Feature Engineering Deep Dive *(Why We Built Each Feature, Technical Internals & Worked Examples)*
 - **Chapter 8:** Complete Walkthrough of All 4 Built-In Projects *(Pilots 1, 2, 3 & Quarantine Demo)*
 - **Chapter 9:** Full Software Architecture, Codebase Map & CLI Reference
 - **Chapter 10:** End-to-End SE Process, Private Requirements Prompts & Cameo MCP Automation
@@ -44,7 +44,28 @@
 >
 > **MBSE (Model-Based Systems Engineering)** replaces those disconnected papers with **one live, computer-readable digital model**—just like Google Maps. Every requirement, function, hardware box, connector plug, wire, timing budget, and verification test is a **linked object** in one blueprint. Diagrams and reports are generated live from that model, and a computer can automatically check the wiring, verify the math, and compute the exact domino effect whenever a requirement changes.
 
-## 1.2 Why Building an Airplane Is Harder Than Building a Mobile App
+## 1.2 Our Mission: What We Are Trying to Achieve (Before vs. After)
+Before looking at any code or UI screens, understand **the exact real-world goal ModelHarness was built to achieve**.
+
+In modern aerospace, defense, automotive, and robotics engineering, there is a painful **"Text-to-Formal-Model Chasm"**:
+- Systems engineers spend **weeks** reading hundreds of derived requirement rows in IBM DOORS, Polarion, or Excel and manually re-typing every block, port, `~` conjugation, wire, math constraint, and verification test into CATIA Magic / Cameo—and then manually building Excel RTM, ICD, and N² spreadsheets on the side.
+- Conversely, teams who try to shortcut this with raw ChatGPT / LLM prompts hit a brick wall: **hallucinated SysML syntax, broken wiring, silent guessing on vague requirements, zero repeatability, and overwritten Cameo diagrams.**
+
+**What ModelHarness Achieves:** It bridges that chasm safely—accelerating formal SysML v2 modeling and continuous verification from **weeks down to seconds**, while remaining **100% deterministic, mathematically auditable for ARP4754A / DO-178C, and 100% non-destructive to CATIA Magic / Cameo.**
+
+| Engineering Task | Before ModelHarness (Manual / Raw AI) | With ModelHarness v2.1 (Governed Deterministic Pipeline) |
+| :--- | :--- | :--- |
+| **Vague / Incomplete Specs** | Slip into modeling; raw AI silently invents numbers (`"quickly" → 50 ms`). | **Layer 0 Quarantine Gate** blocks defects *before* AI with exact remediation hints. |
+| **Building SysML v2 Models** | 2–3 weeks of manual typing/drawing, or non-deterministic LLM guesswork. | **Bounded Layer 1 JSON + Gate 1 SHA-256 + Deterministic Layers 2–5** produce **10/10 bit-for-bit identical** `.sysml` in seconds. |
+| **Catching Wiring & Unit Bugs** | Discovered months later in hardware lab testing (`out → out` pins, `s` vs `ms`, SPOFs). | **Layer 4 Open-MBEE `sysml-sdk` Auditor (`MH-01`–`MH-14`)** proves syntax, deep refs, `~` conjugation, parallel redundancy, and SI/affine math instantly. |
+| **RTM, ICD & N² Deliverables** | Hand-maintained Excel tabs that go stale the moment a diagram changes. | **AST-Generated 4-Sheet Excel, HTML & Cameo SVGs** derived live from the parsed model. |
+| **Day-2 Spec Changes (ECRs)** | Hours of manual impact meetings guessing which lab tests must re-run. | **What-If ECR Lab + BFS Blast Radius + `MH-12` Suspect Links** compute exact budget margins and V&V re-test scope in 1 click. |
+| **Working With CATIA Magic** | Scripts overwrite manual diagrams; CE's 500-element cap gets blown silently. | **100% Read-Only Audit Sidecar**, **Lossless `--baseline` Merge**, live `<500` element tracking, and **Cameo MCP Push**. |
+
+> **Honest Engineering Boundary — What ModelHarness Intentionally Does NOT Do**
+> ModelHarness accelerates formal modeling **after** engineers derive architectural and interface requirements. It **never** invents hardware boxes out of vague business wishes, **never** lets an LLM write `.sysml` text, and **never** silently auto-fixes validation failures behind an engineer's back.
+
+## 1.3 Why Building an Airplane Is Harder Than Building a Mobile App
 When a mobile app has a bug, a developer ships a hotfix ten minutes later. Inside a commercial passenger jet:
 - **500+ engineers** across 20 teams design sensors, flight computers, cockpit displays, power racks, cooling systems, and safety tests simultaneously.
 - **10,000+ formal rules** (called **Requirements**) specify what every subsystem must do, how fast it must react (`<= 70 ms`), how heavy it can be (`<= 28 kg`), how cold it must survive at 40,000 feet (`-55°C`), and how it survives hardware failures mid-flight.
@@ -55,7 +76,7 @@ When a mobile app has a bug, a developer ships a hotfix ten minutes later. Insid
   4. **Quantitative Math Closure:** Every latency, mass, power, temperature, and availability budget adds up safely with explicit margins.
   5. **Formal V&V Closure:** Every requirement has a named verification test proving it works.
 
-## 1.3 The Systems Engineering "V-Model" Made Simple
+## 1.4 The Systems Engineering "V-Model" Made Simple
 Every systems engineer works along a lifecycle shaped like the letter **V** (standardized in **ISO/IEC/IEEE 15288** and aerospace standard **ARP4754A**). You can view this live inside ModelHarness under **Diagrams → SE Vee**.
 
 ```mermaid
@@ -74,12 +95,12 @@ flowchart TB
 - **At the Bottom Apex (Build):** Synthesize the deterministic, SHA-256-sealed **SysML v2** model.
 - **Up the Right Wing (Verify):** Each step on the Right mathematically proves the matching step across from it on the Left (`V-R3` proves wiring & budgets, `V-R2` proves 100% traceability, `V-R1` proves testing & provenance).
 
-## 1.4 Two Modes on One Shared Core
+## 1.5 Two Modes on One Shared Core
 ModelHarness is intentionally honest about what it does and never invents hardware out of vague wishes. It provides **two clean modes** built on one deterministic engine:
 1. **Build Mode (Greenfield & Delta Acceleration):** Takes *already-derived* architectural/interface requirements (`.csv`, `.xlsx`, `.reqif`, `.reqifz`), screens out vague/incomplete specs, uses **bounded AI strictly to extract structured JSON**, lets a human engineer review & cryptographically sign off, and then **deterministically compiles** connected, validated `.sysml` models + Excel/HTML reports.
 2. **Audit Mode (Day-2 CATIA Magic Sidecar):** Runs **100% read-only** on *any* `.sysml` file exported from CATIA Magic / Cameo 2026x to verify grammar, deep references, port conjugation, unit-aware math, redundancy, V-model closure, plain-English diffs, and Suspect Links—**never overwriting Cameo diagrams**.
 
-## 1.5 Requirements Engineering 101: `shall`, EARS, Hierarchy & IADT
+## 1.6 Requirements Engineering 101: `shall`, EARS, Hierarchy & IADT
 Before requirements enter any model, they follow four simple, universal rules:
 
 1. **The Mandatory Word — `shall`:** In engineering contracts, **`shall`** means *mandatory*. Soft words like *"should"*, *"may"*, or *"will"* are not testable obligations.
@@ -532,38 +553,186 @@ ModelHarness's AST validator catches `MH-03 ERROR (direction_mismatch)` immediat
 
 ---
 
-# Chapter 7: Enterprise Capabilities Made Simple
+# Chapter 7: Feature-by-Feature Engineering Deep Dive (Why We Built It, Technical Internals & Worked Examples)
 
 > **What You'll Learn in This Chapter**
-> The 7 enterprise capabilities that move ModelHarness beyond a demo into a production MBSE platform: pluggable YAML Governance Packs, 3 live SysML v2 notation styles, lossless Day-2 Cameo merging, plain-English AST diffs, BFS Blast Radius, What-If ECR simulation, and AST-generated reports.
+> The engineering rationale behind **every major capability** inside ModelHarness v2.1. For each of the 9 core features, you will see: (1) **Why we built it** (the real industry failure it prevents), (2) **How it works technically under the hood** (exact modules, algorithms, AST structures, and formulas), and (3) **A concrete worked technical example** showing exact inputs, step-by-step execution, and outputs.
 
-## 7.1 Zero-Code Domain Portability via YAML Governance Packs (`packs/`)
-Instead of hardcoding avionics rules inside Python, ModelHarness separates **Engine (Python + Rust)** from **Policy (YAML Packs under `packs/<pack_id>/`)**:
-- **`ears_incose_default`:** Clean ISO/IEC/IEEE 29148 + INCOSE + EARS baseline (Pilots 1 & 2).
-- **`structured_slot_profile`:** Strict 4-category anatomy matrix, 13 typed slots, co-required event triads, and 3-tier vertical conservation laws (Pilot 3).
-- **Proven Third-Domain Portability:** Automated test `test_vr2_zero_code_third_domain_spacecraft_thermal_and_power_pack_portability` builds and verifies a brand-new **Spacecraft Thermal & Electrical Power** pack (`-135 degC` cryogenic + bus `W`) with **zero Python edits**!
+---
 
-## 7.2 Three Live SysML v2 Notation Projections
-Switch the **`Notation:`** dropdown in Row 2 of Studio at any time to re-emit the exact same underlying model in three valid OMG SysML v2 styles (all passing `14/14` rules):
-1. **`vanilla`** — Pure standard SysML v2 (`part gpmFlight : GpmFlight;`).
-2. **`metadata_tags`** — Rich ontology annotations (`@ResourceArtifact;`, `#refine connection`, `@Rationale`).
-3. **`semantic_dsl`** — Domain-specific keywords via OMG `SemanticMetadata` (`#resourceArtifact part gpmFlight : GpmFlight;`).
+## 7.1 Feature 1 — Layer 0 Quality Gate, Smart Column Mapper, Anatomy Triads & ReqIF Security
+*Modules: [`pipeline/quality_gate.py`](pipeline/quality_gate.py), [`pipeline/reqif_loader.py`](pipeline/reqif_loader.py)*
 
-## 7.3 Lossless Day-2 Cameo Baseline Merging (`--baseline`)
-When mechanical or thermal teams add custom packages (`package UserExtensions`, trade studies) inside CATIA Magic, running `mh compile --baseline existing_cameo.sysml` extracts unmanaged human-authored slices byte-accurately across **Windows CRLF** and **Linux LF**, updates only changed requirements, and preserves all custom Cameo packages verbatim—with mathematical **idempotency** (`merge(merge(B, D), D) == merge(B, D)`).
+> **Why We Built This Feature**
+> In real aerospace and defense programs, requirement exports from IBM DOORS, Polarion, or Excel never share identical column headers, often contain untestable buzzwords (*"quickly"*, *"safely"*, *"robust"*), and frequently omit mandatory fields like DAL or verification method. Passing defective text straight to an LLM guarantees silent hallucinations. Additionally, raw OMG ReqIF XML files from external suppliers can harbor XML Entity Expansion ("Billion Laughs") denial-of-service payloads.
 
-## 7.4 Plain-English 10-Bucket AST Semantic Diff (`validation/semantic_diff.py`)
-Compares two parsed `sysml-sdk` ASTs across 10 engineering buckets (Parts, Ports & Conjugation, Connections, Flows, Constraints, Requirements, Satisfy, Verify, States/Actions, Allocations/Derivations) and prints plain-English summaries like *"Port conjugation modified on `CAS::alertIn`: `~AlertPort` → `AlertPort`."*
+> **Technical Mechanism Under the Hood**
+> - **Smart Alias Mapping (`detect_column_mapping`):** Normalizes arbitrary header labels (`Object Identifier` → `req_id`, `Derived From` → `parent_req_id`, `Requirement Text` → `text`, `Safety Level` → `dal`, `Subsystem` → `owner`) deterministically before screening.
+> - **Pure-Python Screening (Zero AI):** Checks mandatory metadata, active `shall` imperative, EARS clause classification, pack-defined vague-word blacklists, `SE-6` assurance rigor advisories (flagging `DAL-A`/`B` quantitative specs mistakenly assigned `Inspection`), and `strict`-mode **co-required anatomy triads** (e.g., an event-triggered functional requirement must provide `[event_trigger, input_interface, response_timing]`).
+> - **ReqIF XXE Firewall (`SA-3`):** Inspects raw `.reqif`/`.reqifz` byte streams for `<!DOCTYPE` or `<!ENTITY` declarations and aborts with `ReqIFSecurityError` *before* handing XML to `xml.etree.ElementTree`.
 
-## 7.5 Transitive BFS Blast Radius & Interactive What-If ECR Lab
-When a requirement changes (e.g., tightening `L2-CCS-005` from `145 ms` to `40 ms`), ModelHarness runs a **Breadth-First Search (BFS)** over the parsed AST dependency graph (`derive`, `trace`, `satisfy`, `allocate`, `refine`, `flow`, `verify`) to list every affected child requirement, LRU, wire, and **exact V&V test case that must be re-run**.
-In Studio's **Audit & ECR → What-If ECR & SPOF Lab**, you can test both spec tightening and **DAL-A switch outages (`ACS_B`)** safely in an isolated temporary copy before touching your Cameo model!
+> **Worked Technical Example (Catching & Repairing Bad Specs Before AI)**
+> - **Input Row (`REQ-BAD-002` from `demo_mixed_reqs.csv`):**
+>   `text = "The flight system should minimize latency efficiently and adequately."` | `dal = ""` | `verification_method = "Review"` | `owner = ""`
+> - **Layer 0 Computation:** Missing `shall` (`shall_imperative`), 3 blacklisted vague terms (`minimize (unbounded)`, `efficiently`, `adequately`), invalid IADT method (`Review` not in `{Inspection, Analysis, Demonstration, Test}`), missing `dal` and `owner`.
+> - **Output:** Routed to **Quarantine Hold Queue** (`passed = False`, blocked from reaching Layer 1 AI) with exact remediation hints. Once repaired in Studio (`"When FMC detects SensorFailure through FaultPort, the FMC shall transmit FailureAlert to CAS within 100 ms."`, `DAL-A`, `Test`, `Avionics_SE`), re-screening yields `passed = True` and unlocks Layer 1!
 
-## 7.6 AST-Driven Excel/HTML Deliverables & Upgraded Cameo SVGs
-Every export comes directly from the validated `sysml-sdk` AST (available in one click from Row 2 of Studio):
-- **4-Sheet Excel Workbook (`.xlsx`):** `RTM`, `ICD`, `N2_Matrix`, and `Audit_Log`.
-- **Standalone HTML Report (`.html`):** Self-contained executive review page embedding crisp diagrams and tables.
-- **3 Cameo-Styled Interactive XML SVGs:** `IBD Diagram` (chamfered OMG pentagon frame, live AST attribute compartments inside blocks, `Base Port (out)` vs `Conjugated (~in)` ports, `>20`-part scoping), `Req Trace`, and `SE Vee Closure`.
+---
+
+## 7.2 Feature 2 — Purpose-Built 3-Store RAG, SQLite WAL Cache & AI Boundary Firewall
+*Modules: [`pipeline/retriever.py`](pipeline/retriever.py), [`pipeline/extraction_cache.py`](pipeline/extraction_cache.py), [`pipeline/llm_adapter.py`](pipeline/llm_adapter.py), [`pipeline/extractor.py`](pipeline/extractor.py)*
+
+> **Why We Built This Feature**
+> Teams that dump a 1,000-page SysML v2 PDF into a generic vector database still get syntax hallucinations and inconsistent component names across requirements (`"Flight Management Computer"` in Req 1 vs. `"FMC"` in Req 4). Furthermore, calling an LLM repeatedly on unchanged requirements wastes minutes and risks output drift—and without an explicit firewall, LLMs occasionally try to output raw SysML code snippets inside JSON fields.
+
+> **Technical Mechanism Under the Hood**
+> - **3 Curated Stores (Zero Grammar PDFs):**
+>   1. **Store 1 (Glossary & Libraries):** Canonical IDs, human aliases, boundary roles (`soi | internal | external`), and library base types.
+>   2. **Store 2 (Dynamic Active Model AST):** Live symbols parsed via `sysml-sdk` from earlier requirements in the batch or an existing Cameo baseline.
+>   3. **Store 3 (Approved Few-Shot Bank):** Curated `(English → IntentBundle JSON)` compound examples.
+> - **Retrieval Engine:** Zero-dependency offline **`rank-bm25`** by default; automatically upgrades to **Hybrid BM25 + ChromaDB MMR** fused via **Reciprocal Rank Fusion** (`score(d) = Σ 1 / (60 + rank(d))`) whenever `EMBEDDING_MODEL` is configured.
+> - **Composite-Key SQLite WAL Cache:** Computes `cache_key = SHA-256(req_row || pack_sha256 || store1_2_digest || schema_version)`. Editing a single requirement word or YAML pack rule automatically invalidates only the affected cache keys.
+> - **Dual Defenses Against Hallucination:** `RAW_SYSML_LEAK_RE` immediately raises `SysMLBoundaryViolationError` if SysML syntax leaks into LLM output, and `verify_slot_grounding()` verifies every extracted slot token against the raw requirement text + Store 1/2 glossary, tagging ungrounded guesses as `UNGROUNDED_SLOT`.
+
+> **Worked Technical Example (Grounding + Cache Hit + Hallucination Catch)**
+> - **Input:** `REQ-FMC-001` referencing `"Flight Management Computer"` and `"Crew Alerting System"`.
+> - **Step 1 (RAG):** Store 1 retrieves `FMC` (`aliases: ["Flight Management Computer"]`, `role: internal`, `type: LRU`) and `CAS` (`role: internal`, `type: LRU`); Store 3 retrieves a compound event-trigger example. Citations are logged directly in `IntentBundle.rag_citations` for Gate 1 visibility.
+> - **Step 2 (Cache & Firewall):** Run #1 calls Ollama (`temperature=0`, strict JSON Schema) and writes the validated `IntentBundle` to `.cache/extractions.sqlite3`. Run #2 hits the exact composite SHA-256 key in `< 1 ms` (`cache_hits_delta = 1`).
+> - **Step 3 (Grounding Catch):** If an LLM hypothetically hallucinates `"port_type_name": "QuantumHyperBus"` when `"QuantumHyperBus"` appears neither in the requirement text nor in Store 1/2, `verify_slot_grounding()` automatically appends `UNGROUNDED_SLOT:input_interface` to `ambiguity_flags` so the human reviewer sees an amber alert in Gate 1!
+
+---
+
+## 7.3 Feature 3 — Gate 1 Bidirectional SE Tables & Cryptographic SHA-256 Baseline Sealing
+*Modules: [`pipeline/human_gate.py`](pipeline/human_gate.py), [`core/schemas.py`](core/schemas.py)*
+
+> **Why We Built This Feature**
+> No aerospace chief engineer will sign off on a 400-line nested JSON file during a Preliminary Design Review (PDR), and safety regulators require tamper-evident proof of *who* approved an architectural allocation, *when*, and *why* any AI extraction was overridden.
+
+> **Technical Mechanism Under the Hood**
+> - **Bidirectional Projection:** `Gate1Session.bundle_to_se_tables()` flattens every `IntentBundle` into 4 clean engineering spreadsheets (`Blocks/Functions/Modes`, `Ports/Flows/Switches`, `Parametric Budgets`, `Anatomy Slots`); `apply_se_tables_edit()` reconstructs strictly validated Pydantic objects and **rejects any edit lacking a non-empty `override_rationale`** (`BaselineSignatureError`).
+> - **Tamper-Evident Sealing (`SignedBaseline.seal()`):** Serializes all approved bundles (`frozen=True`, `strict=True`, `extra="forbid"`) into canonical key-sorted JSON and stamps a 64-character `bundle_sha256` alongside `pack_id`, `pack_sha256`, `reviewer_id`, `timestamp`, and `rationale`. Before Layer 2 starts, `assert_valid_signature()` recomputes the hash and halts immediately on any mismatch.
+
+> **Worked Technical Example (Override Governance & Tamper Detection)**
+> - **Scenario:** In Studio's **Allocate** tab, the reviewer edits `FMC` processing latency from `40` → `45` ms.
+> - **Result 1 (Audit Trail):** UI badge immediately switches from green `SHA-256 Locked` to amber `1 Unsaved Edit — Re-Seal`, requiring a rationale (e.g., *"Updated from vendor Rev C datasheet"*). Clicking **Approve & Build SysML v2** generates a new 64-char `bundle_sha256`.
+> - **Result 2 (Tamper Proof):** If someone later opens `pilot1_signed.json` in Notepad and secretly changes `45` back to `40` without re-sealing, `cli.py compile` recomputes the SHA-256, detects the mismatch, and immediately aborts with `BaselineSignatureError`!
+
+---
+
+## 7.4 Feature 4 — Declarative YAML Governance Packs & Rust `zen-engine` Decision Tables
+*Modules: [`core/pack_loader.py`](core/pack_loader.py), [`pipeline/adt/compile_jdm.py`](pipeline/adt/compile_jdm.py), [`pipeline/adt/engine.py`](pipeline/adt/engine.py), `packs/`*
+
+> **Why We Built This Feature**
+> Hardcoding avionics mapping rules inside Python `if/elif` chains makes rules impossible for non-coding systems engineers to audit in pull requests—and forces a full software rewrite whenever a company applies the tool to a new domain (satellites, EVs, robotics, or medical devices).
+
+> **Technical Mechanism Under the Hood**
+> - **Mechanism vs. Policy Separation:** Every domain's safety levels, vague words, hierarchy tiers, conservation laws, glossary aliases, and SysML mapping rules live declaratively in `packs/<pack_id>/` (protected against path traversal `SA-2` and SHA-256 fingerprinted).
+> - **YAML → GoRules Rust `zen-engine`:** `compile_jdm.py` compiles human-readable YAML tables (`01_entities.yaml` .. `05_relationships.yaml`) into JDM JSON evaluated natively in Rust (~12 µs/rule), supporting both `hit_policy: first` (single best construct) and `hit_policy: collect` (multiple traceability edges firing together). Unmatched patterns return `{}` and raise `UnmappedPatternError` (Quarantine)—zero guessing.
+
+> **Worked Technical Example (DAL-Gated Routing + Zero-Code Spacecraft Portability)**
+> - **Avionics Example (`02_interfaces.yaml`):**
+>   - Input 1: `{verb: "transmit", dal: "DAL-A", is_boundary_crossing: false, has_dual_switches: true}` → fires **`ADT-IF-003`** → emits `arinc664_dual_channel_flow` (`ChannelA` + `ChannelB`, `MH-09` enforced).
+>   - Input 2: `{verb: "publish", dal: "DAL-D", is_boundary_crossing: false, has_dual_switches: false}` → fires **`ADT-IF-007`** → emits `arinc664_single_channel_flow` (`single_channel_exempt`).
+> - **Zero-Code Third-Domain Proof (`test_vr2_zero_code_third_domain_spacecraft_thermal_and_power_pack_portability`):** Creating a brand-new YAML folder for a **Spacecraft Thermal & Electrical Power** domain (`Mission → Spacecraft → Payload`, `-135 degC` cryogenic survival + bus `W` power conservation) compiles and passes all 14 validation rules with **zero Python edits**!
+
+---
+
+## 7.5 Feature 5 — Canonical Multi-Requirement Assembler, Hygiene & Unilateral Port Auto-Wiring (`SE-2`)
+*Modules: [`core/assembler.py`](core/assembler.py)*
+
+> **Why We Built This Feature**
+> Compiling requirements one-by-one produces fragmented mini-models with duplicate `part def` declarations (`FMC`, `FMC_1`, `FlightManagementComputer`) and fails when real-world interface specifications split sender and receiver statements across two different requirement documents. Additionally, creating a fake "Logical" duplicate box for every physical hardware unit clutters diagrams and burns through CATIA Magic Community Edition's 500-element cap.
+
+> **Technical Mechanism Under the Hood**
+> - **Canonical Graph Merging (`SemanticModelGraph`):** Resolves every alias via Store 1 into one canonical `EntityNode`, deduplicates ports/flows, keeps `Logical` strictly to genuine behaviors/states/items (`allocate`d onto `Physical` blocks), and supports `SE-1` black-box SoI satisfaction.
+> - **Unilateral Boundary Auto-Wiring (`SE-2`):** Tracks open unilateral `transmit`/`output` ports (sender known, receiver unspecified) and unilateral `receive`/`input` ports (receiver known, sender unspecified). When both match on `port_type_name` or `payload`, Layer 3 deterministically pairs them into a complete conjugated connection + directed flow across requirements!
+
+> **Worked Technical Example (Cross-Requirement Auto-Wiring)**
+> - **Requirement A (Sensor Spec):** *"The `RDC` shall transmit `NavStateFrame` via `NavStatePort`."* *(No receiver named!)*
+> - **Requirement B (Compute Spec):** *"The `GPM` shall receive `NavStateFrame` via `NavStatePort`."* *(No sender named!)*
+> - **Assembler Result:** Layer 3 detects the matching unilateral `NavStatePort` / `NavStateFrame` pair across Requirements A & B, emits base `NavStatePort` on `RDC`, conjugated `~NavStatePort` on `GPM`, and automatically wires `connect rdc.navStateOut to gpm.navStateIn` + `flow of NavStateFrame`—producing one cohesive architecture!
+
+---
+
+## 7.6 Feature 6 — Multi-Projection Canonical Emitter & Lossless Day-2 Cameo Merge
+*Modules: [`core/emitter.py`](core/emitter.py), [`core/baseline_merger.py`](core/baseline_merger.py)*
+
+> **Why We Built This Feature**
+> Three painful operational problems stop MBSE tools from surviving past Day 1: (1) different programs mandate different SysML v2 notation profiles (`vanilla` vs. `@metadata` vs. `#semantic_dsl`), (2) Windows CRLF (`\r\n`) vs. Linux LF (`\n`) breaks deterministic SHA-256 hashes, and (3) re-compiling after a Day-2 requirement update normally overwrites custom packages engineers built inside CATIA Magic.
+
+> **Technical Mechanism Under the Hood**
+> - **3 Projections from 1 Graph:** `core/emitter.py` renders the exact same neutral `SemanticModelGraph` into `vanilla`, `metadata_tags`, or `semantic_dsl`, normalized to canonical UTF-8 LF (`write_canonical_utf8_lf`), guaranteeing **10/10 bit-for-bit identical SHA-256** hashes across OSes. Also supports `--bundle` (1-click Cameo CE import) and `--partition-by owner` (team-sharded Git files).
+> - **Byte-Accurate Lossless Merger (`SA-5`):** `extract_unmanaged_slices()` locates all human-authored packages outside ModelHarness's managed sections (`Requirements`, `Logical`, `Physical`, `Verification`) using exact byte-offset slicing across both CRLF and LF, merges only delta requirement changes, and re-injects human packages verbatim with mathematical **idempotency**: `SHA256(merge(merge(B, D), D)) == SHA256(merge(B, D))`.
+
+> **Worked Technical Example (3 Live Projections + Preserving Custom Cameo Work)**
+> - **Same `gpmFlight` part emitted across all 3 notations (toggle live in Row 2 `Notation:` dropdown):**
+>   - `vanilla`: `part gpmFlight : GpmFlight { attribute :>> processingLatency = 30 [ms]; }`
+>   - `metadata_tags`: `part gpmFlight : GpmFlight { @ResourceArtifact; attribute :>> processingLatency = 30 [ms]; }`
+>   - `semantic_dsl`: `#resourceArtifact part gpmFlight : GpmFlight { attribute :>> processingLatency = 30 [ms]; }`
+> - **Day-2 Lossless Merge:** Suppose a thermal engineer adds `package UserExtensions { part thermalBracket; }` inside Cameo and exports `cameo_rev2.sysml`. Running `cli.py compile delta_signed.json --baseline cameo_rev2.sysml` updates the changed requirement while keeping `package UserExtensions { part thermalBracket; }` **100% untouched, byte-for-byte**!
+
+---
+
+## 7.7 Feature 7 — 3-Stage Open-MBEE `sysml-sdk` Auditor (Deep Refs, Conjugation, Graph SPOF & Affine Unit Math)
+*Modules: [`core/parser_adapter.py`](core/parser_adapter.py), [`validation/rules.py`](validation/rules.py)*
+
+> **Why We Built This Feature**
+> Regex linters fail on nested SysML v2 syntax. Even more subtly, during preflight testing we discovered that Open-MBEE `sysml-sdk 0.3.1` catches grammar errors on load **but loads unresolved type references silently until traversed**. Meanwhile, naive switch-count rules can be fooled by two switches wired in *series* (which is still a Single Point of Failure!), and naive unit multipliers compute completely wrong temperatures when comparing Celsius (`degC`) to Kelvin (`K`).
+
+> **Technical Mechanism Under the Hood**
+> - **Stage 1 & 2 AST Hygiene:** Wraps every Rust `sysml-sdk` parse inside a **16 MB Windows thread stack** (`threading.stack_size(16 * 1024 * 1024)`) with deterministic C-heap session cleanup (`LoadedModel.close()`), followed by a recursive **Deep Reference Walker** checking every `ownedTyping`, port, flow, connection, allocation, and requirement target for `UnresolvedReference` (`MH-02`).
+> - **AST Port Conjugation (`MH-03`):** Inspects real `ConjugatedPortTyping` nodes—never text search—to guarantee base `out` connects only to conjugated `~in`.
+> - **Graph Cut-Vertex SPOF Proof (`MH-09`):** Builds a directed connectivity graph per `DAL-A`/`DAL-B` flow and tests whether removing **any single switch node** disconnects source from destination! Smartly exempts `DAL-C`/`D`/`E`/`QM` flows so maintenance links never trigger false alarms.
+> - **SI + Affine Unit Math Engine (`MH-10`):** Evaluates `assert constraint` expressions using `UnitSpec(scale, offset)` where `v_base = v × scale + offset`—handling linear conversions (`ms ↔ s`, `kg ↔ lb`, `W ↔ kW`, `MBps ↔ Mbps`), affine temperature offsets (`K = °C + 273.15`), bilateral ranges (`100 +/- 5 ms`), and probabilistic series products (`pct × pct`).
+
+> **Worked Technical Examples (4 Real Bugs & Proofs Caught Mathematically)**
+> 1. **Stage 2 Deep Reference (`MH-02`):** `port badPort : GhostPort;` loads with 0 syntax errors in Stage 1, but Stage 2 dereferences `badPort.ownedTyping` → catches `UnresolvedReference("GhostPort")` → **FAIL (`MH-02`)**.
+> 2. **Graph SPOF (`MH-09`):**
+>    - Series chain `FMC → ACS_A → ACS_B → CAS` has 2 switches, yet removing `ACS_A` leaves **0 paths** → **FAIL (`MH-09` SPOF!)**.
+>    - Parallel paths `RDC → ACS_A → GPM` AND `RDC → ACS_B → GPM` survive removing either switch → **PASS (`MH-09`)**.
+>    - `DAL-D` flow `GPM → ACS_A → NMS_Server` uses 1 switch → **PASS (DAL-D exempt!)**.
+> 3. **Mixed SI + Affine + Product Math (`MH-10`):**
+>    - Mixed timing: `0.05 [s] + 40 [ms] + 60 [ms]` → `50 + 40 + 60 = 150 ms <= 200 ms` (**Margin `+50 ms`, PASS**).
+>    - Affine cold-soak: `-60 [degC] <= -55 [degC]` → `213.15 K <= 218.15 K` (**Margin `+5 K / +5 degC`, PASS**).
+>    - Availability product: `99.85 [pct] * 99.85 [pct]` → `0.9985 × 0.9985 = 99.7002% >= 99.5%` (**Margin `+0.2002%`, PASS**).
+
+---
+
+## 7.8 Feature 8 — Day-2 Change Intelligence: 10-Bucket AST Diff, BFS Blast Radius & What-If ECR Lab
+*Modules: [`validation/semantic_diff.py`](validation/semantic_diff.py), [`validation/blast_radius.py`](validation/blast_radius.py), [`service/studio_ops.py`](service/studio_ops.py)*
+
+> **Why We Built This Feature**
+> When a requirement changes six months into a program, `git diff` floods reviewers with harmless whitespace or ordering noise, and teams spend days in meetings guessing which hardware boxes and certification lab tests are impacted. Engineers need a safe sandbox to test an Engineering Change Request (ECR) *before* touching their Cameo baseline.
+
+> **Technical Mechanism Under the Hood**
+> - **10-Bucket AST Comparator:** Parses both `.sysml` revisions into `sysml-sdk` ASTs and diffs semantic engineering objects across 10 categories (Parts, Ports/Conjugation, Connections, Flows, Constraints, Requirements, Satisfy, Verify, States/Actions, Allocations/Derivations).
+> - **Transitive BFS Blast Radius:** Constructs an adjacency graph from parsed AST relationships (`derive`, `trace`, `satisfy`, `allocate`, `refine`, `flow`, `verify`) and runs Breadth-First Search from changed/suspect requirement IDs to compute the exact closure of downstream requirements, LRUs, interfaces, and V&V test cases to re-execute.
+> - **Isolated What-If ECR & Switch Outage Simulator:** Mutates an in-memory copy of the model/CSV (never modifying disk or Cameo), runs `difflib` word-level diff, recomputes `MH-10` margins and `MH-12` Suspect Link hashes, or deletes a selected switch (`ACS_B`) and re-runs `MH-09` live!
+
+> **Worked Technical Example (Tightening Pilot 3 `L2-CCS-005` From `145 ms` to `40 ms`)**
+> - **Action:** In Studio **Audit & ECR → What-If ECR & SPOF Lab**, select `L2-CCS-005`, click **Preset: Tighten to 40 ms**, and run **Simulate ECR Impact**.
+> - **Live Output Computed in < 1 Second:**
+>   1. **Word Diff:** `...transport latency <= ` ~~`145 ms`~~ **`40 ms`**
+>   2. **Proposed Budget Impact (`MH-10`):** `airDataTransportLatencyBudget` Actual `55 ms` vs. Proposed `40 ms` → **`-15 ms (BUDGET EXCEEDED)`**!
+>   3. **Suspect Link (`MH-12`):** Stored `source_text_hash` no longer matches revised SHA-256 → flags **`SUSPECT LINK`** on `L2-CCS-005`.
+>   4. **BFS Blast Radius:** Traverses `L2-CCS-005 → L3-CCS-006, L3-CCS-007` → **6 impacted LRUs** (`rdcAirData`, `gpmFlight`, `acsA`, `acsB`, `fcmPrimary`, `gduPrimary`) → **3 exact V&V test cases to re-run** (`VerifyL2Ccs005`, `VerifyL3Ccs006`, `VerifyL3Ccs007`) — **43 total impacted elements**!
+
+---
+
+## 7.9 Feature 9 — Framed 3-Tier Cameo Studio UI, AST-Driven SVGs & Cameo MCP Push
+*Modules: `frontend/src/`, [`validation/svg_views.py`](validation/svg_views.py), [`validation/reports.py`](validation/reports.py), [`integrations/cameo_mcp_push.py`](integrations/cameo_mcp_push.py)*
+
+> **Why We Built This Feature**
+> CLI logs and raw JSON don't work for cross-disciplinary design reviews, and generic SaaS card dashboards hide engineering diagrams behind bulky KPI boxes. Teams need an authentic, zero-install desktop-grade workbench (Light & Dark), diagrams generated directly from the real AST so visuals never drift from code, and a safe path to push validated models into CATIA Magic / Cameo without overwriting existing work.
+
+> **Technical Mechanism Under the Hood**
+> - **3-Tier Framed Desktop Architecture:** React 19 + TypeScript SPA served locally by stdlib `ThreadingHTTPServer` (`service/api.py`, `10 MB` DoS cap). Uses a recessed structural well (`7px` gutters) separating `MODEL EXPLORER`, dockable `PROPERTIES INSPECTOR`, and the elevated Main Document Window—plus `Ctrl+K` Quick Jump and single-pass SysML syntax highlighting with automatic dedenting.
+> - **Zero-Dependency Cameo-Styled SVGs (`svg_views.py`):** Renders valid XML SVGs straight from the parsed `LoadedModel` with chamfered OMG pentagon frames, live AST attribute compartments inside blocks, de-overlapped orthogonal Manhattan connectors, `>20`-part neighborhood scoping (`SA-6`), and `data-element-id` DOM hooks for instant click-to-inspect.
+> - **Cameo MCP Bridge (`cameo_mcp_push.py`):** Stdlib JSON-RPC 2.0 Streamable HTTP client discovering live Cameo MCP tools (`tools/list`), enforcing Layer 4 validation before push, generating dry-run plans, and supporting both `sysml2` textual import and `sysml1` element-by-element insertion (`run_cameo_mcp_workflow.ps1`).
+
+> **Worked Technical Example (End-to-End Click-to-Inspect & Dry-Run MCP Plan)**
+> - **Studio Interaction:** Clicking the yellow `gpmFlight : GpmFlight` block (`latency = 30 ms`, `mass = 6 kg`, `power = 55 W`) inside the IBD SVG triggers `closest("[data-element-id]")`, resolves `snapshot.elements["gpmFlight"]`, highlights `gpmFlight` in `MODEL EXPLORER`, populates the 2-column `Property / Value` sheet, lists all 7 conjugated/base ports in `Trace (15)`, and displays dedented SysML v2 code in `SysML v2`.
+> - **Cameo MCP Push:** Running `.\integrations\run_cameo_mcp_workflow.ps1 -SysmlFile Pilot3_ModularAvionics_CCS_bundled.sysml -OfflinePlan` passes `14/14` strict rules and emits a structured JSON plan (`sysml2_import_text` for `9` reqs, `13` parts, `15` flows, `9` V&V cases into an isolated target package) ready for `--execute`!
 
 ---
 

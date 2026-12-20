@@ -71,7 +71,7 @@ export const DiagramsTab: React.FC<Props> = ({ snapshot, onSelectElement, onRefr
 
   return (
     <div style={{ display: "flex", flexDirection: "column", flex: 1, minHeight: 0 }}>
-      {/* Unified Aligned 34px Document Window Header (Sub-Views Left | Context Controls Right) */}
+      {/* Band 1: Aligned 34px Document Tab Strip (Matches Explorer & Inspector Headers — Zero Scrollbars) */}
       <div className="canvas-viewbar">
         <div className="view-switcher" role="tablist" aria-label="Diagram and Matrix Views">
           {views.map((v) => (
@@ -89,16 +89,18 @@ export const DiagramsTab: React.FC<Props> = ({ snapshot, onSelectElement, onRefr
             </button>
           ))}
         </div>
+      </div>
 
-        {/* Right View-Specific Controls (Zero Duplicate Export Buttons!) */}
-        <div style={{ display: "flex", alignItems: "center", gap: 6, flexShrink: 0 }}>
+      {/* Band 2: Aligned 32px View Controls Sub-Bar (Matches Explorer & Inspector Sub-Tabs Pixel-for-Pixel) */}
+      <div className="canvas-toolbar">
+        <div className="canvas-toolbar-left">
           {view === "ibd" && (
             <>
-              <div style={{ position: "relative", width: 190 }}>
+              <div style={{ position: "relative", width: 185, flexShrink: 0 }}>
                 <Search size={12} className="search-box-icon" />
                 <input
                   className="cameo-filter-input"
-                  style={{ height: 23, paddingLeft: 23 }}
+                  style={{ height: 22, paddingLeft: 23 }}
                   placeholder="Scope filter (gpm, rdc)..."
                   value={ibdFilter}
                   onChange={(e) => setIbdFilter(e.target.value)}
@@ -108,7 +110,7 @@ export const DiagramsTab: React.FC<Props> = ({ snapshot, onSelectElement, onRefr
               <button
                 type="button"
                 className="tb-btn"
-                style={{ borderColor: "var(--border)" }}
+                style={{ height: 22, borderColor: "var(--border)" }}
                 onClick={() => onRefreshSvg({ ibd_filter: ibdFilter })}
               >
                 Scope
@@ -117,6 +119,7 @@ export const DiagramsTab: React.FC<Props> = ({ snapshot, onSelectElement, onRefr
                 <button
                   type="button"
                   className="tb-btn"
+                  style={{ height: 22 }}
                   onClick={() => {
                     setIbdFilter("");
                     onRefreshSvg({ ibd_filter: "" });
@@ -125,15 +128,16 @@ export const DiagramsTab: React.FC<Props> = ({ snapshot, onSelectElement, onRefr
                   Clear
                 </button>
               )}
-              <span className="tb-sep" />
+              <span className="canvas-toolbar-hint">Click any hardware block or TPM card to inspect</span>
             </>
           )}
 
           {view === "trace" && (
             <>
-              <span className="tb-label">Focus:</span>
+              <span className="tb-label">Focus Requirement:</span>
               <select
                 className="tb-select mono"
+                style={{ height: 22 }}
                 value={snapshot.focus_req_id ?? ""}
                 onChange={(e) => {
                   onRefreshSvg({ focus_req_id: e.target.value });
@@ -144,28 +148,55 @@ export const DiagramsTab: React.FC<Props> = ({ snapshot, onSelectElement, onRefr
                   <option key={r.id} value={r.id}>{r.id}</option>
                 ))}
               </select>
-              <span className="tb-sep" />
+              <span className="canvas-toolbar-hint">Click any node to open its full specification</span>
             </>
           )}
 
-          {(view === "rtm" || view === "icd") && (
-            <div style={{ position: "relative", width: 220 }}>
-              <Search size={12} className="search-box-icon" />
-              <input
-                className="cameo-filter-input"
-                style={{ height: 23, paddingLeft: 23 }}
-                placeholder={view === "rtm" ? "Search RTM rows..." : "Search ICD flows & ports..."}
-                value={tableSearch}
-                onChange={(e) => setTableSearch(e.target.value)}
-              />
-            </div>
+          {view === "vee" && (
+            <span className="canvas-toolbar-hint">
+              ISO/IEC/IEEE 15288 V-Model Verification Closure · Click any gate or requirement to inspect
+            </span>
           )}
 
+          {(view === "rtm" || view === "icd") && (
+            <>
+              <div style={{ position: "relative", width: 230 }}>
+                <Search size={12} className="search-box-icon" />
+                <input
+                  className="cameo-filter-input"
+                  style={{ height: 22, paddingLeft: 23 }}
+                  placeholder={view === "rtm" ? "Search RTM rows..." : "Search ICD flows & ports..."}
+                  value={tableSearch}
+                  onChange={(e) => setTableSearch(e.target.value)}
+                />
+              </div>
+              {tableSearch && (
+                <button type="button" className="tb-btn" style={{ height: 22 }} onClick={() => setTableSearch("")}>
+                  Clear
+                </button>
+              )}
+              <span className="canvas-toolbar-hint">
+                {view === "rtm"
+                  ? `Showing ${filteredRtm.length} of ${snapshot.rtm_rows.length} requirements`
+                  : `Showing ${filteredIcd.length} of ${snapshot.icd_rows.length} directed interface flows`}
+              </span>
+            </>
+          )}
+
+          {view === "n2" && (
+            <span className="canvas-toolbar-hint">
+              Row = Source → Column = Target · Click any diagonal component or shaded signal cell to inspect
+            </span>
+          )}
+        </div>
+
+        <div className="canvas-toolbar-right">
           {isSvgView && (
             <>
               <button
                 type="button"
                 className="tb-btn"
+                style={{ height: 22 }}
                 onClick={() => setZoom((z) => Math.max(0.6, +(z - 0.15).toFixed(2)))}
                 aria-label="Zoom out"
                 title="Zoom out"
@@ -178,16 +209,23 @@ export const DiagramsTab: React.FC<Props> = ({ snapshot, onSelectElement, onRefr
               <button
                 type="button"
                 className="tb-btn"
+                style={{ height: 22 }}
                 onClick={() => setZoom((z) => Math.min(2.0, +(z + 0.15).toFixed(2)))}
                 aria-label="Zoom in"
                 title="Zoom in"
               >
                 <ZoomIn size={12.5} />
               </button>
-              <button type="button" className="tb-btn" onClick={() => setZoom(1)} title="Reset zoom to 100%">
+              <button type="button" className="tb-btn" style={{ height: 22 }} onClick={() => setZoom(1)} title="Reset zoom to 100%">
                 <Maximize2 size={12} /> Fit
               </button>
             </>
+          )}
+
+          {view === "n2" && (
+            <span className="mono" style={{ fontSize: 10.6, color: "var(--text-secondary)", fontWeight: 600 }}>
+              {snapshot.n2.components.length} blocks · {activeN2Pairs} active links
+            </span>
           )}
         </div>
       </div>

@@ -13,6 +13,7 @@ from __future__ import annotations
 import csv
 import difflib
 import io
+import json
 import re
 import tempfile
 import textwrap
@@ -866,7 +867,7 @@ def run_rag_preview_api(
 ) -> dict[str, Any]:
     """Run offline 3-Store BM25 retrieval preview for requirements."""
     pack = PackRegistry.load(pack_id)
-    req_rows = [RequirementRow.model_validate(r) for r in rows]
+    req_rows = [RequirementRow.model_validate_json(json.dumps(r)) for r in rows]
     passed, _ = screen_batch(req_rows, pack=pack)
     ret = ThreeStoreRetriever.from_pack(pack, embedding_model="")
     items = []
@@ -886,7 +887,7 @@ def run_extract_api(
 ) -> dict[str, Any]:
     """Run Layer 1 RAG-grounded AI extraction and return bundles + editable SE tables."""
     pack = PackRegistry.load(pack_id)
-    req_rows = [RequirementRow.model_validate(r) for r in rows]
+    req_rows = [RequirementRow.model_validate_json(json.dumps(r)) for r in rows]
     passed, quarantined = screen_batch(req_rows, pack=pack, slot_profile="strict" if slot_profile == "strict" else "standard")
     if not passed:
         raise ValueError("No PASS requirements available for extraction. Resolve Quarantine rows first.")
@@ -932,7 +933,7 @@ def seal_and_compile_studio(
 ) -> dict[str, Any]:
     """Apply optional table edits, seal SHA-256 baseline, compile deterministically & return full snapshot."""
     pack = PackRegistry.load(pack_id)
-    raw_bundles = [IntentBundle.model_validate(it["bundle"]) for it in items]
+    raw_bundles = [IntentBundle.model_validate_json(json.dumps(it["bundle"])) for it in items]
     gate = Gate1Session.from_extraction(
         package_name=package_name,
         soi_name=soi_name,

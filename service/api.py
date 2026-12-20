@@ -647,6 +647,8 @@ class _ModelHarnessRequestHandler(BaseHTTPRequestHandler):
             self._handle_exception(exc)
 
     def _handle_exception(self, exc: Exception) -> None:
+        if isinstance(exc, (BrokenPipeError, ConnectionResetError, ConnectionAbortedError)):
+            return  # Client closed connection before response completed
         if isinstance(exc, PayloadTooLargeError):
             self._send_json(
                 HTTPStatus.REQUEST_ENTITY_TOO_LARGE,

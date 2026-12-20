@@ -139,6 +139,7 @@ export const App: React.FC = () => {
 
   const [whatIfResult, setWhatIfResult] = useState<WhatIfResponse | null>(null);
   const [diffResult, setDiffResult] = useState<DiffResponse | null>(null);
+  const [compileError, setCompileError] = useState<string | null>(null);
   const [busyAction, setBusyAction] = useState<string | null>(null);
   const [statusMsg, setStatusMsg] = useState<StatusMsg>({
     tone: "info",
@@ -217,6 +218,7 @@ export const App: React.FC = () => {
       setRagPreview(null);
       setWhatIfResult(null);
       setDiffResult(null);
+      setCompileError(null);
       if (res.snapshot) {
         const firstEl = res.snapshot.tree.physical[0]?.id ?? res.snapshot.tree.requirements[0]?.id ?? null;
         setSelectedElementId(firstEl);
@@ -352,6 +354,7 @@ export const App: React.FC = () => {
       setSelectedElementId(null);
       setWhatIfResult(null);
       setDiffResult(null);
+      setCompileError(null);
       setRawRows(res.raw_rows);
       setCsvText(rowsToCsvText(res.raw_rows));
       setColMap(res.column_mapping);
@@ -418,11 +421,13 @@ export const App: React.FC = () => {
 
   const handleUpdateGateItems = (items: GateItem[], markDirty: boolean) => {
     if (!gate) return;
+    setCompileError(null);
     setGate({ ...gate, items, bundle_sha256: markDirty ? "" : gate.bundle_sha256 });
   };
 
   const handleRevertGateItems = () => {
     if (!gate || !savedGateItems) return;
+    setCompileError(null);
     setGate({ ...gate, items: JSON.parse(JSON.stringify(savedGateItems)) });
     notify("info", "Reverted unsaved allocation table edits.");
   };
@@ -430,6 +435,7 @@ export const App: React.FC = () => {
   const handleSealAndCompile = async (reviewer: string, rationale: string, verifyRepeatability: boolean) => {
     if (!gate) return;
     setBusyAction("compile");
+    setCompileError(null);
     try {
       const res = await api.sealAndCompile({
         package_name: gate.package_name,
@@ -459,7 +465,9 @@ export const App: React.FC = () => {
         `Compiled '${gate.package_name}' deterministically (SHA-256: ${res.bundled_sha256.slice(0, 12)}…) — ${res.snapshot.validation.passed ? "ALL RULES PASS" : "DIAGNOSTICS FLAGGED"}.`
       );
     } catch (err) {
-      notify("fail", err instanceof Error ? err.message : "Deterministic build halted");
+      const msg = err instanceof Error ? err.message : "Deterministic build halted";
+      setCompileError(msg);
+      notify("fail", msg);
     } finally {
       setBusyAction(null);
     }
@@ -884,7 +892,9 @@ export const App: React.FC = () => {
                 snapshot={snapshot}
                 selectedElementId={selectedElementId}
                 busyAction={busyAction}
+                compileError={compileError}
                 canRevert={Boolean(savedGateItems)}
+                onClearCompileError={() => setCompileError(null)}
                 onUpdateGateItems={handleUpdateGateItems}
                 onRevertGateItems={handleRevertGateItems}
                 onSealAndCompile={handleSealAndCompile}

@@ -29,7 +29,9 @@ interface Props {
   snapshot: ModelSnapshot | null;
   selectedElementId: string | null;
   busyAction: string | null;
+  compileError?: string | null;
   canRevert?: boolean;
+  onClearCompileError?: () => void;
   onUpdateGateItems: (items: GateItem[], markDirty: boolean) => void;
   onRevertGateItems?: () => void;
   onSealAndCompile: (reviewer: string, rationale: string, verifyRepeatability: boolean) => void;
@@ -41,7 +43,9 @@ export const AllocateTab: React.FC<Props> = ({
   snapshot,
   selectedElementId,
   busyAction,
+  compileError,
   canRevert,
+  onClearCompileError,
   onUpdateGateItems,
   onRevertGateItems,
   onSealAndCompile,
@@ -169,6 +173,57 @@ export const AllocateTab: React.FC<Props> = ({
             </button>
           </div>
         </div>
+
+        {compileError && (() => {
+          const matchedReq = items.find((i) => compileError.includes(i.req_id));
+          return (
+            <div
+              role="alert"
+              style={{
+                marginTop: 12,
+                padding: "11px 14px",
+                borderRadius: 5,
+                background: "var(--fail-bg)",
+                border: "1px solid var(--fail-bd)",
+                color: "var(--fail-fg)",
+                display: "flex",
+                flexDirection: "column",
+                gap: 6,
+              }}
+            >
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
+                <span style={{ display: "flex", alignItems: "center", gap: 7, fontWeight: 700, fontSize: 12.2 }}>
+                  <AlertTriangle size={14} /> Build Halted by Deterministic Gate (Refused to Guess)
+                </span>
+                <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                  {matchedReq && (
+                    <button
+                      type="button"
+                      className="btn btn-sm"
+                      onClick={() => {
+                        setSelectedRid(matchedReq.req_id);
+                        setGroup("architecture_rows");
+                      }}
+                    >
+                      Jump to {matchedReq.req_id} →
+                    </button>
+                  )}
+                  {onClearCompileError && (
+                    <button type="button" className="btn btn-ghost btn-sm" onClick={onClearCompileError}>
+                      Dismiss
+                    </button>
+                  )}
+                </div>
+              </div>
+              <div className="mono" style={{ fontSize: 11.2, wordBreak: "break-word" }}>
+                {compileError}
+              </div>
+              <div style={{ fontSize: 11.4, color: "var(--text-secondary)" }}>
+                Fix the flagged row in the editable table below (for example: set <code>Boundary Role</code> to <code>soi</code> for a <code>SystemOfInterest</code>, or set <code>Base Type</code> to an approved library type like <code>LRU</code> / <code>GPM</code> / <code>RDC</code> / <code>ACS</code>), add a short Edit Rationale, and click <strong>Approve &amp; Build SysML v2</strong> again.
+              </div>
+            </div>
+          );
+        })()}
 
         {gate.repeatability_hashes && gate.repeatability_hashes.length === 5 && new Set(gate.repeatability_hashes).size === 1 && (
           <div className="toast-bar toast-ok" style={{ marginTop: 12, marginBottom: 0 }}>

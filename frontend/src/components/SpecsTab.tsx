@@ -1,4 +1,4 @@
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   AlertCircle,
   BookOpen,
@@ -52,6 +52,17 @@ export const SpecsTab: React.FC<Props> = ({
   const [soiName, setSoiName] = useState("CommonCoreSystem");
   const [showAddForm, setShowAddForm] = useState(false);
   const [showColMap, setShowColMap] = useState(false);
+
+  // Keep default SoI aligned with active pack when user hasn't entered a custom SoI name
+  useEffect(() => {
+    if (!activePack) return;
+    setSoiName((prev) => {
+      if (prev === "CommonCoreSystem" || prev === "IMAPlatform" || !prev.trim()) {
+        return activePack.pack_id === "ears_incose_default" ? "IMAPlatform" : "CommonCoreSystem";
+      }
+      return prev;
+    });
+  }, [activePack]);
   const [newRow, setNewRow] = useState<RequirementRow>({
     req_id: "REQ-NEW-001",
     parent_req_id: null,

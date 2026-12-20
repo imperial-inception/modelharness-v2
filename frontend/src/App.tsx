@@ -69,6 +69,26 @@ const TAB_TITLES: Record<MainTab, string> = {
   audit: "Day-2 Read-Only Audit, What-If ECR & Semantic Diff Lab",
 };
 
+function rowsToCsvText(rows: RequirementRow[]): string {
+  const cols: (keyof RequirementRow)[] = [
+    "req_id",
+    "parent_req_id",
+    "text",
+    "dal",
+    "verification_method",
+    "owner",
+    "category",
+    "spec_level",
+    "doc_section",
+    "rationale_note",
+  ];
+  const esc = (v: unknown) => {
+    const s = v == null ? "" : String(v);
+    return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  };
+  return [cols.join(","), ...rows.map((r) => cols.map((c) => esc(r[c])).join(","))].join("\n") + "\n";
+}
+
 function fileToBase64(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -93,6 +113,7 @@ export const App: React.FC = () => {
   const [catalog, setCatalog] = useState<PresetsCatalog | null>(null);
   const [activeTab, setActiveTab] = useState<MainTab>("diagrams");
   const [activeProjectId, setActiveProjectId] = useState<string>("pilot3");
+  const [importedFileName, setImportedFileName] = useState<string>("");
   const [activePackId, setActivePackId] = useState<string>("structured_slot_profile");
   const [projection, setProjection] = useState<ProjectionMode>("metadata_tags");
   const [slotProfile, setSlotProfile] = useState<"standard" | "strict">("standard");
@@ -183,6 +204,7 @@ export const App: React.FC = () => {
     try {
       const res = await api.loadPreset(presetId, overrideProj);
       setActiveProjectId(presetId);
+      setImportedFileName("");
       setActivePackId(res.pack_id);
       setProjection(res.projection_mode);
       setRawRows(res.raw_rows);
@@ -297,6 +319,7 @@ export const App: React.FC = () => {
   const handleRescreen = async (updatedRows: RequirementRow[], nextSlotProfile?: "standard" | "strict") => {
     const sp = nextSlotProfile ?? slotProfile;
     setRawRows(updatedRows);
+    setCsvText(rowsToCsvText(updatedRows));
     setSlotProfile(sp);
     try {
       const res = await api.screenRows(updatedRows, activePackId, sp);
@@ -320,8 +343,17 @@ export const App: React.FC = () => {
         pack_id: activePackId,
         slot_profile: slotProfile,
       });
+      // Starting a fresh uploaded spec project: clear any previously loaded baseline/snapshot so old projects never linger!
       setActiveProjectId("");
+      setImportedFileName(file.name);
+      setSnapshot(null);
+      setGate(null);
+      setSavedGateItems(null);
+      setSelectedElementId(null);
+      setWhatIfResult(null);
+      setDiffResult(null);
       setRawRows(res.raw_rows);
+      setCsvText(rowsToCsvText(res.raw_rows));
       setColMap(res.column_mapping);
       setScreening(res.screening);
       setRagPreview(null);
@@ -359,6 +391,8 @@ export const App: React.FC = () => {
         soi_name: soiName,
         slot_profile: slotProfile,
       });
+      setSnapshot(null);
+      setSelectedElementId(null);
       setGate({
         package_name: res.package_name,
         soi_name: res.soi_name,
@@ -654,7 +688,9 @@ export const App: React.FC = () => {
             disabled={busyAction === "load"}
             onChange={(e) => e.target.value && loadProject(e.target.value)}
           >
-            {!activeProjectId && <option value="">Imported Spec File</option>}
+            {!activeProjectId && (
+              <option value="">{importedFileName ? `Draft: ${importedFileName}` : "Imported Spec File"}</option>
+            )}
             {(catalog?.projects ?? []).map((p) => (
               <option key={p.id} value={p.id}>
                 {p.title}{p.id === "pilot3" ? " ★" : ""}

@@ -290,14 +290,39 @@ export const AllocateTab: React.FC<Props> = ({
           <div className="card-hdr">
             <span className="card-title">OMG SysML v2 Textual Notation</span>
             <span className="mono" style={{ fontSize: 11, color: "var(--text-muted)" }}>
-              {gate.standard_sha256 ? `SHA: ${gate.standard_sha256.slice(0, 12)}…` : "Not compiled"}
+              {gate.standard_sha256 ? `SHA: ${gate.standard_sha256.slice(0, 12)}…` : "Pending Gate-1 Approval"}
             </span>
           </div>
-          <SysmlCodeViewer
-            code={gate.standard_sysml || snapshot?.sysml_text || ""}
-            height={520}
-            highlightToken={selectedElementId}
-          />
+          {gate.standard_sysml ? (
+            <SysmlCodeViewer
+              code={gate.standard_sysml}
+              height={520}
+              highlightToken={selectedElementId}
+            />
+          ) : (
+            <div
+              style={{
+                padding: "36px 24px",
+                textAlign: "center",
+                border: "1px dashed var(--border-strong)",
+                borderRadius: 6,
+                background: "var(--bg-subtle)",
+                color: "var(--text-secondary)",
+                lineHeight: 1.65,
+              }}
+            >
+              <div style={{ fontWeight: 700, color: "var(--text-primary)", marginBottom: 6, fontSize: 13 }}>
+                Not Compiled Yet — Waiting for Human Sign-Off
+              </div>
+              <p style={{ margin: "0 auto 10px", maxWidth: 460, fontSize: 12 }}>
+                Layer 1 AI only populated the editable allocation tables above (AI never writes raw <code>.sysml</code> code).
+              </p>
+              <p style={{ margin: 0, fontSize: 12 }}>
+                Review your allocations for <strong>{gate.package_name}</strong>, then click{" "}
+                <strong>Approve &amp; Build SysML v2</strong> to seal with <code>SHA-256</code> and compile deterministically.
+              </p>
+            </div>
+          )}
         </div>
       </div>
     </div>
